@@ -1,11 +1,11 @@
-{
+﻿{
   "name": "Karteikarten",
   "slug": "flashcards",
   "scheme": "flashcards",
   "version": "0.1.0",
-  "iosBundleIdentifier": "de.example.flashcards",
-  "androidPackage": "de.example.flashcards",
+  "iosBundleIdentifier": "de.alireza.karteikarten",
+  "androidPackage": "de.alireza.karteikarten",
   "primaryColor": "#2E9E6B",
   "supportEmail": "",
-  "easProjectId": ""
+  "easProjectId": "ac316c5a-6bf9-4f75-8550-2f998552ad2e"
 }

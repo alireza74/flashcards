@@ -16,7 +16,7 @@ Uebergreifendes: `../MY-APPS-Wissen.md`.
 ## 1. Stand und naechste Schritte
 
 - 27.11.2026: Fachkonzept fuer Version 1 besprochen (Abschnitt 2-6), Klon angelegt:
-  Name Karteikarten, Kennung `de.example.flashcards` (Platzhalter), Farbe `#2E9E6B`,
+  Name Karteikarten, Kennung `de.alireza.karteikarten` (festgelegt 27.11. fuer die erste APK; vorher Platzhalter de.example.flashcards), Farbe `#2E9E6B`,
   App-Version 0.1.0, lokales Supabase `project_id = "flashcards"`, `supportEmail` leer (Feedback-Knopf aus),
   `easProjectId` leer bis `eas init`.
 - Naechste Schritte:
@@ -247,3 +247,11 @@ offizielle Schnittstelle bekannt - pruefen.
 - 27.11.2026 - Statistikseite: Ueberblick, Niveau-Balken, Serie (Tag zaehlt ab 1 Karte), 7-Tage-Leiste,
   Aktivitaet 30 Tage, Vorschau 14 Tage, Trefferquote/Ziel/Test. Kartei-Box-Farben auf gepruefte Gruenstufen
   umgestellt. 2 neue Tests (128 gruen), 65 ms bei 12 800 Karten. Im Browser (Testkonto) angesehen.
+- 27.11.2026 - Vorbereitung erste APK: App-Kennung `de.alireza.karteikarten`. Eigenes Supabase-Cloud-Projekt
+  `flashcards-staging` (Ref `prdbzjfugoykjumkrbjq`, URL https://prdbzjfugoykjumkrbjq.supabase.co, Free-Plan) -
+  die WandAkte nutzt dagegen das Staging der Grundapp mit. Migrationen 0001-0008 + flashcards per CLI
+  uebertragen (`supabase login`, `link --project-ref`, `db push --include-all --remote`).
+  **Supabase-CLI v3: `db push` ohne `--remote` zielt auf die LOKALE Datenbank.**
+  Expo-Projekt `@alireza_expo/flashcards` (ID ac316c5a-6bf9-4f75-8550-2f998552ad2e; `eas init` kann
+  app.config.ts nicht beschreiben -> ID von Hand in app-identity.json), preview-Variablen gesetzt.
+  GitHub-Ablauf "Deploy Staging" fuer flashcards noch nicht eingerichtet (Secrets fehlen).
