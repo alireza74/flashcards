@@ -255,3 +255,7 @@ offizielle Schnittstelle bekannt - pruefen.
   Expo-Projekt `@alireza_expo/flashcards` (ID ac316c5a-6bf9-4f75-8550-2f998552ad2e; `eas init` kann
   app.config.ts nicht beschreiben -> ID von Hand in app-identity.json), preview-Variablen gesetzt.
   GitHub-Ablauf "Deploy Staging" fuer flashcards noch nicht eingerichtet (Secrets fehlen).
+- 27.11.2026 - **Erste APK** (EAS, Profil preview, Version 0.1.0, versionCode 1): Build 3bd2b276
+  (https://expo.dev/accounts/alireza_expo/projects/flashcards/builds/3bd2b276-dba6-46cf-92b6-13f372e9bbc9),
+  ca. 25 min. Signierschluessel beim ersten Build von EAS erzeugt (Alireza bestaetigt), liegt im Expo-Konto.
+  Kanal/Zweig preview angelegt -> spaetere JS-Aenderungen per `npx eas-cli update --channel preview --environment preview`.
