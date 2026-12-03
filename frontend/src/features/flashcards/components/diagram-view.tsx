@@ -27,7 +27,7 @@ export function DiagramView({ diagram, renderInline }: Props) {
           {stepIndex > 0 ? (
             <View style={styles.arrowRow}>
               <View style={styles.arrowSide} />
-              <Text style={[styles.arrow, { color: palette.textSecondary }]}>↓</Text>
+              <Text style={[styles.arrow, { color: palette.text }]}>↓</Text>
               <View style={styles.arrowSide}>
                 {step.arrowLabel ? (
                   <Text style={[styles.arrowLabel, { color: palette.textSecondary }]}>
@@ -74,6 +74,6 @@ const styles = StyleSheet.create({
   // und bricht dort um (lange Texte laufen nicht aus dem Bildschirm)
   arrowRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.xs },
   arrowSide: { flex: 1, minWidth: 0 },
-  arrow: { fontSize: 20, lineHeight: 24, marginHorizontal: spacing.sm },
+  arrow: { fontSize: 26, lineHeight: 30, fontWeight: '700', marginHorizontal: spacing.sm },
   arrowLabel: { fontSize: 13, lineHeight: 18 },
 });
