@@ -19,6 +19,7 @@ export const IMPORT_NOTE_TYPE_IDS = [
   SYSTEM_NOTE_TYPE_IDS.basic,
   SYSTEM_NOTE_TYPE_IDS.basicReverse,
   SYSTEM_NOTE_TYPE_IDS.vocabulary,
+  SYSTEM_NOTE_TYPE_IDS.knowledge,
 ] as const;
 
 export function targetFieldKeys(noteTypeId: string): string[] {
@@ -81,6 +82,20 @@ const NAME_HINTS: Record<string, string[]> = {
     'answer',
     'antwort',
   ],
+  question: ['question', 'frage', 'front', 'vorderseite', 'term', 'begriff'],
+  answer: ['answer', 'antwort', 'back', 'rueckseite', 'rückseite', 'definition', 'meaning', 'bedeutung'],
+  explanation: [
+    'explanation',
+    'erklaerung',
+    'erklärung',
+    'extra',
+    'backextra',
+    'details',
+    'hintergrund',
+    'notes',
+    'notizen',
+  ],
+  source: ['source', 'quelle', 'reference', 'referenz', 'link'],
   example: [
     'example',
     'examples',
@@ -100,6 +115,9 @@ function simplify(name: string): string {
 
 function suggestNoteType(model: AnkiModel, deckKind: DeckKind): string {
   if (deckKind === 'vocabulary' || deckKind === 'phrases') return SYSTEM_NOTE_TYPE_IDS.vocabulary;
+  // Feld "Erklaerung"/"Extra" o. ae. -> Fachkarte (Frage, Antwort, Erklaerung, Quelle)
+  const explanationNames = NAME_HINTS.explanation.map(simplify);
+  if (model.fields.some((field) => explanationNames.includes(simplify(field.name)))) return SYSTEM_NOTE_TYPE_IDS.knowledge;
   return model.templateCount >= 2 ? SYSTEM_NOTE_TYPE_IDS.basicReverse : SYSTEM_NOTE_TYPE_IDS.basic;
 }
 

@@ -43,7 +43,7 @@ describe('lokales Datenbankschema', () => {
       .prepare('SELECT key FROM note_types WHERE organization_id IS NULL ORDER BY key')
       .all()
       .map((row) => (row as { key: string }).key);
-    expect(keys).toEqual(['basic', 'basic_reverse', 'vocabulary']);
+    expect(keys).toEqual(['basic', 'basic_reverse', 'knowledge', 'vocabulary']);
 
     const templates = db
       .prepare('SELECT count(*) AS n FROM card_templates WHERE note_type_id = ?')

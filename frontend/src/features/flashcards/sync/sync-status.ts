@@ -8,6 +8,8 @@ export type SyncPhase = 'idle' | 'syncing' | 'offline' | 'error';
 export type SyncStatus = {
   phase: SyncPhase;
   lastSyncedAt: number | null;
+  /** Zeitpunkt des letzten Abgleichs, der lokal etwas geaendert hat (dann wird die Anzeige neu geladen) */
+  lastChangedAt: number | null;
   pendingCount: number;
   failedCount: number;
   lastError: string | null;
@@ -16,6 +18,7 @@ export type SyncStatus = {
 let status: SyncStatus = {
   phase: 'idle',
   lastSyncedAt: null,
+  lastChangedAt: null,
   pendingCount: 0,
   failedCount: 0,
   lastError: null,
@@ -35,6 +38,7 @@ export function resetSyncStatus(): void {
   setSyncStatus({
     phase: 'idle',
     lastSyncedAt: null,
+    lastChangedAt: null,
     pendingCount: 0,
     failedCount: 0,
     lastError: null,

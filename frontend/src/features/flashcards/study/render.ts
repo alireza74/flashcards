@@ -1,7 +1,13 @@
 // Kartenvorlage ausfuellen: {{word}} -> Inhalt des Feldes "word". Leere Felder hinterlassen keine Leerzeilen.
+// Abschnitte wie bei Anki: {{#source}}Quelle: {{source}}{{/source}} erscheint nur, wenn "source" gefuellt ist;
+// {{^source}}...{{/source}} nur, wenn es leer ist.
 
 export function renderTemplate(template: string, fields: Record<string, string>): string {
+  const filled = (key: string) => (fields[key] ?? '').trim() !== '';
   return template
+    .replace(/\{\{([#^])\s*([a-z][a-z0-9_]*)\s*\}\}([\s\S]*?)\{\{\/\s*\2\s*\}\}/g, (_match, mode: string, key: string, inner: string) =>
+      (mode === '#') === filled(key) ? inner : '',
+    )
     .replace(/\{\{\s*([a-z][a-z0-9_]*)\s*\}\}/g, (_match, key: string) => (fields[key] ?? '').trim())
     .replace(/\n{3,}/g, '\n\n')
     .trim();

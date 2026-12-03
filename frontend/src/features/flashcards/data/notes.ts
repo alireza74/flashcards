@@ -4,7 +4,11 @@ import type { LocalDb } from '../db/local-db-types';
 import { markDeleted, saveRow } from '../sync/local-write';
 import type { LocalRow } from '../sync/table-specs';
 import type { DataContext } from './context';
+import { normalizeDedupeKey } from './dedupe-key';
 import { getDeckPath } from './decks';
+
+// Vergleichsschluessel liegt in dedupe-key.ts (ohne App-Abhaengigkeiten, auch vom Sende-Skript genutzt)
+export { normalizeDedupeKey };
 
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export type Level = (typeof LEVELS)[number];
@@ -16,37 +20,6 @@ export async function getNoteTypeFields(db: LocalDb, noteTypeId: string): Promis
     'SELECT field_key, name, ord FROM note_type_fields WHERE note_type_id = ? AND deleted_at IS NULL ORDER BY ord',
     [noteTypeId],
   );
-}
-
-// Artikel und Zusaetze, die beim Duplikat-Vergleich wegfallen ("the house" = "house", "to go" = "go").
-const LEADING_WORDS: Record<string, string[]> = {
-  en: ['the', 'a', 'an', 'to'],
-  de: ['der', 'die', 'das', 'ein', 'eine'],
-  fr: ['le', 'la', 'les', 'un', 'une', "l'"],
-  es: ['el', 'la', 'los', 'las', 'un', 'una'],
-  it: ['il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'una', "l'"],
-};
-
-/** Bereinigter Vergleichsschluessel: ohne HTML, Klein, ohne Artikel, Leerzeichen zusammengefasst. */
-export function normalizeDedupeKey(text: string, lang: string | null): string {
-  let key = text
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-  const words = LEADING_WORDS[lang?.split('-')[0] ?? ''] ?? [];
-  for (const word of words) {
-    if (word.endsWith("'") && key.startsWith(word)) {
-      key = key.slice(word.length).trim();
-      break;
-    }
-    if (key.startsWith(`${word} `)) {
-      key = key.slice(word.length + 1).trim();
-      break;
-    }
-  }
-  return key;
 }
 
 export type Duplicate = { noteId: string; deckPath: string[] };

@@ -1,0 +1,132 @@
+// Lesebildschirm einer Lektion: Text (RichText, variant "document"), Quellen, Fortschritt der Karten.
+// Unten: ungelesen -> "Gelesen, Karten freischalten" (setzt read_at); gelesen -> "Karten lernen"
+// (Lernsitzung nur mit den Karten dieser Lektion: /study?lesson=<id>).
+
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/shared/ui/app-text';
+import { Button } from '@/shared/ui/button';
+import { BackButton } from '@/shared/ui/header-buttons';
+import { Screen } from '@/shared/ui/screen';
+import { ErrorState, LoadingState } from '@/shared/ui/states';
+import { spacing, usePalette } from '@/shared/ui/theme';
+
+import { LessonProgressBar } from '../components/lesson-progress-bar';
+import { RichText } from '../components/rich-text';
+import { getLesson, markLessonRead } from '../data/lessons';
+import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
+import { loadStudyCards } from '../study/queue';
+
+export function LessonScreen() {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const palette = usePalette();
+  const { id } = useLocalSearchParams<{ id: string }>();
+
+  const details = useLocalQuery(['lesson', id], async (db) => {
+    const lesson = await getLesson(db, id);
+    if (!lesson) return null;
+    // Wie viele Karten dieser Lektion kaemen jetzt in einer Sitzung (nach dem Lesen)?
+    const decks = await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', []);
+    const load = await loadStudyCards(
+      db,
+      decks.map((deck) => deck.id),
+      lesson.deckId,
+      Date.now(),
+      { lessonId: lesson.id },
+    );
+    return { lesson, studyCount: load.learning.length + load.queue.length };
+  });
+  const markRead = useLocalMutation((ctx, lessonId: string) => markLessonRead(ctx, lessonId));
+
+  if (details.isPending) {
+    return (
+      <Screen title={t('flashcards.lessons.title')} headerLeft={<BackButton />}>
+        <LoadingState />
+      </Screen>
+    );
+  }
+  if (details.isError || !details.data) {
+    return (
+      <Screen title={t('flashcards.lessons.title')} headerLeft={<BackButton />}>
+        <ErrorState
+          message={t(details.isError ? 'flashcards.lessons.loadError' : 'flashcards.lessons.notFound')}
+          onRetry={() => details.refetch()}
+        />
+      </Screen>
+    );
+  }
+
+  const { lesson, studyCount } = details.data;
+  const read = lesson.readAt !== null;
+
+  const footer = read ? (
+    <View style={styles.footer}>
+      {studyCount === 0 ? (
+        <AppText tone="secondary" style={styles.center}>
+          {t('flashcards.lessons.nothingToStudy')}
+        </AppText>
+      ) : null}
+      <Button
+        title={t('flashcards.lessons.studyCount', { count: studyCount })}
+        disabled={studyCount === 0}
+        onPress={() => router.push({ pathname: '/study', params: { lesson: lesson.id } })}
+      />
+    </View>
+  ) : (
+    <Button
+      title={t('flashcards.lessons.markRead')}
+      loading={markRead.isPending}
+      onPress={() => markRead.mutate(lesson.id)}
+    />
+  );
+
+  return (
+    <Screen title={lesson.code} headerLeft={<BackButton />} footer={footer}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.head}>
+          <AppText variant="title">{lesson.title}</AppText>
+          <AppText tone="secondary">
+            {t(`flashcards.lessons.tracks.${lesson.track}`)} · {t('flashcards.lessons.level', { level: lesson.level })}
+            {' · '}
+            {read
+              ? t('flashcards.lessons.readOn', {
+                  date: new Date(lesson.readAt!).toLocaleDateString(i18n.language),
+                })
+              : t('flashcards.lessons.unread')}
+          </AppText>
+        </View>
+
+        <RichText source={lesson.body} variant="document" />
+
+        {lesson.sources ? (
+          <View style={styles.section}>
+            <AppText variant="heading">{t('flashcards.lessons.sources')}</AppText>
+            <RichText source={lesson.sources} variant="document" />
+          </View>
+        ) : null}
+
+        {lesson.progress.total > 0 ? (
+          <View style={[styles.section, styles.progress, { borderColor: palette.border }]}>
+            <AppText variant="heading">{t('flashcards.lessons.progressTitle')}</AppText>
+            <LessonProgressBar progress={lesson.progress} />
+            {!read ? (
+              <AppText tone="secondary">{t('flashcards.lessons.lockedHint', { count: lesson.progress.total })}</AppText>
+            ) : null}
+          </View>
+        ) : null}
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { gap: spacing.lg, paddingBottom: spacing.lg },
+  head: { gap: spacing.xs },
+  section: { gap: spacing.sm },
+  progress: { borderTopWidth: 1, paddingTop: spacing.md },
+  footer: { gap: spacing.sm },
+  center: { textAlign: 'center' },
+});

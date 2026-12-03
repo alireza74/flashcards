@@ -28,27 +28,40 @@ import { intervalLabel, renderTemplate } from '../study/render';
 import { answerCard, schedulerConfigOf, undoAnswer, type AnswerRecord } from '../study/review';
 import { previewDue, type Rating } from '../study/scheduler';
 import { startOfNextStudyDay } from '../study/study-day';
+import { RichText } from '../components/rich-text';
 import { requestSync } from '../sync/sync-triggers';
 
 export function StudyScreen() {
   const { t } = useTranslation();
-  const { deck } = useLocalSearchParams<{ deck?: string }>();
+  const { deck, lesson } = useLocalSearchParams<{ deck?: string; lesson?: string }>();
   const context = useDataContext();
-  const load = useLocalQuery(['study-load', deck ?? 'all'], async (db) => {
-    const deckIds = deck
-      ? await getDeckTreeIds(db, deck)
-      : (await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', [])).map((d) => d.id);
-    return { deckIds, load: await loadStudyCards(db, deckIds, deck ?? null, Date.now()) };
-  });
+  // Kartenauswahl einmal beim Start; danach nicht neu berechnen (die Sitzung nutzt nur den Startwert,
+  // und eine neue Berechnung wuerde die Datenbank belegen, waehrend Antworten warten).
+  const [started, setStarted] = useState<{ deckIds: string[]; load: StudyLoad } | null>(null);
+  const load = useLocalQuery(
+    ['study-load', deck ?? 'all', lesson ?? ''],
+    async (db) => {
+      const deckIds = deck
+        ? await getDeckTreeIds(db, deck)
+        : (await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', [])).map((d) => d.id);
+      // lesson: nur die Karten dieser Lektion (Knopf "Karten lernen" auf dem Lesebildschirm)
+      const filter = lesson ? { lessonId: lesson } : {};
+      return { deckIds, load: await loadStudyCards(db, deckIds, deck ?? null, Date.now(), filter) };
+    },
+    started === null,
+  );
+  // Nur frisch geladene Daten uebernehmen, nie einen alten Stand aus dem Cache einer frueheren Sitzung
+  // (Zustand waehrend des Renderns anpassen - erlaubtes React-Muster, laeuft nur einmal)
+  if (started === null && load.data && !load.isFetching) setStarted(load.data);
 
-  if (load.isPending || context.isPending || !load.data || !context.data) {
+  if (!started || context.isPending || !context.data) {
     return (
       <Screen title={t('flashcards.study.title')} headerLeft={<BackButton />}>
         <LoadingState />
       </Screen>
     );
   }
-  return <StudyRun initial={load.data.load} deckIds={load.data.deckIds} ctx={context.data} />;
+  return <StudyRun initial={started.load} deckIds={started.deckIds} ctx={context.data} />;
 }
 
 type Stats = { answered: number; firstSeen: Set<string>; firstCorrect: number; startedAt: number };
@@ -255,11 +268,11 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
         style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}
       >
         <ScrollView contentContainerStyle={styles.cardContent}>
-          <AppText style={[styles.cardText, { color: palette.text }]}>{view.data?.front ?? ''}</AppText>
+          <RichText source={view.data?.front ?? ''} />
           {revealed ? (
             <>
               <View style={[styles.divider, { backgroundColor: palette.border }]} />
-              <AppText style={[styles.cardText, { color: palette.text }]}>{view.data?.back ?? ''}</AppText>
+              <RichText source={view.data?.back ?? ''} />
             </>
           ) : (
             <AppText tone="secondary">{t('flashcards.study.tapToShow')}</AppText>
@@ -330,7 +343,6 @@ const styles = StyleSheet.create({
   progressFill: { height: 6 },
   card: { flex: 1, borderWidth: 1, borderRadius: radius.md, marginVertical: spacing.md, minHeight: 240 },
   cardContent: { padding: spacing.lg, gap: spacing.lg, alignItems: 'center' },
-  cardText: { fontSize: 24, lineHeight: 32, textAlign: 'center' },
   divider: { height: 1, alignSelf: 'stretch' },
   answerRow: { flexDirection: 'row', gap: spacing.sm },
   answerButton: { flex: 1 },

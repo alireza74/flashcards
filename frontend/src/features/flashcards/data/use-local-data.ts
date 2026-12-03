@@ -2,7 +2,7 @@
 // - Lesen: useLocalQuery - Cache-Schluessel beginnt mit ['local', userId], damit nie Daten zweier Nutzer
 //   vermischt werden und alles auf einmal neu geladen werden kann.
 // - Schreiben: useLocalMutation - danach wird ['local', userId] neu geladen und ein Abgleich angestossen.
-// - Nach jedem erfolgreichen Abgleich laedt SyncTriggers ['local', userId] ebenfalls neu.
+// - Nach einem Abgleich, der lokal etwas geaendert hat, laedt SyncTriggers ['local', userId] ebenfalls neu.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
@@ -55,8 +55,9 @@ export function useLocalMutation<TInput, TResult>(write: (ctx: DataContext, inpu
       if (!ctx) throw new Error('no organization yet');
       return write(ctx, input);
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: localQueryKey(userId) });
+    // Neu laden anstossen, aber nicht abwarten: Gespeichert ist schon, die Oberflaeche geht sofort weiter.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: localQueryKey(userId) });
       requestSync();
     },
   });

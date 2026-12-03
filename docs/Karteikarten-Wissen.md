@@ -182,6 +182,11 @@ offizielle Schnittstelle bekannt - pruefen.
 | `shared/ui/text-field.tsx` | `outlineOffset: -2` (Fokusrahmen nach innen) | Aenderung an Basis-Datei; Kandidat fuer base-app |
 | `study/queue.ts` `limitingDecks` | Tageslimit je Deck; Bereich ohne Gesamtlimit | Erklaerung `docs/lernen/15-lernpensum.md` |
 | `frontend/src/features/flashcards/import/` | Anki-Import: lesen, Zuordnung, Richtung, Vorschau, Speichern | Erklaerung `docs/lernen/14-anki-import.md` |
+| `study/rich-text.ts` + `components/rich-text.tsx` | Formatierter Kartentext (fett, Code, Codeblock, Liste, Trennlinie) | eigene Markdown-Teilmenge, kein `_kursiv_` (SAP-Namen); Erklaerung `docs/lernen/19-fachkarte-formatierung.md` |
+| `20261203090000_knowledge_note_type.sql` | eingebauter Notiztyp Fachkarte | muss in der Cloud sein, BEVOR eine App mit Fachkarten abgleicht |
+| `20261203120000_lessons.sql` | Tabelle `lessons`, Spalte `notes.lesson_id`, RLS wie notes, Export | muss in der Cloud sein, BEVOR die App mit Lektionen abgleicht oder `cards:send` Lektionen sendet |
+| `study/lesson-lock.ts` | Karten ungelesener Lektionen gesperrt (nicht ueber `suspended`) | in queue.ts und pensum.ts eingebaut; Erklaerung `docs/lernen/21-lektionen.md` |
+| `data/lessons.ts` + `screens/lessons-screen.tsx`, `lesson-screen.tsx` | Lektionsliste (Spur, Stufe, Fortschritt), Lesen, "gelesen" | Routen `/lessons`, `/lessons/[id]`, `/study?lesson=<id>` |
 
 ## 8. Fehler und Loesungen
 
@@ -193,6 +198,7 @@ offizielle Schnittstelle bekannt - pruefen.
 | 27.11.2026 | Jest fuehrt `app/test.tsx` als Testdatei aus | Name passt auf das Jest-Muster fuer Tests | Route `app/quiz.tsx` |
 | 27.11.2026 | `FSRSValidationError: both stabilities must be positive` im Test | Testdaten ohne `stability_fast` | gelernte Karten in Tests mit `stability_fast > 0` |
 | 27.11.2026 | (vorab vermieden) `withExclusiveTransactionAsync` | gibt es im Browser nicht (expo-sqlite-Doku) | eigene Schreibsperre `writeTransaction` mit `withTransactionAsync` |
+| 29.11.2026 | Handy: erste Antwort beim Lernen und Anlegen von Karte/Bereich langsam, danach flott | eine DB-Verbindung, alles nacheinander: nach jedem Abgleich (App-Start) wurde ALLES neu geladen, auch die Kartenauswahl der laufenden Sitzung; Anlegen wartete aufs Neuladen aller Seiten; Holen schrieb 1000 Zeilen je Transaktion | Neuladen nur, wenn der Abgleich lokal etwas geaendert hat (`lastChangedAt`); Mutation wartet nicht aufs Neuladen; Kartenauswahl je Sitzung eingefroren; Holen in Transaktionen zu 100 Zeilen. Ursache aus dem Code abgeleitet, am Handy noch nicht bestaetigt |
 
 ## 9. Chronik
 
@@ -259,3 +265,7 @@ offizielle Schnittstelle bekannt - pruefen.
   (https://expo.dev/accounts/alireza_expo/projects/flashcards/builds/3bd2b276-dba6-46cf-92b6-13f372e9bbc9),
   ca. 25 min. Signierschluessel beim ersten Build von EAS erzeugt (Alireza bestaetigt), liegt im Expo-Konto.
   Kanal/Zweig preview angelegt -> spaetere JS-Aenderungen per `npx eas-cli update --channel preview --environment preview`.
+- 29.11.2026 - Erste Schritte langsam (Lernen, Anlegen): Neuladen nach Abgleich nur bei Aenderungen, kein Warten aufs Neuladen, Kartenauswahl eingefroren, Holen in 100er-Transaktionen (siehe Abschnitt 8).
+- 03.12.2026 - Formatierte Karten + Fachkarte (Frage, Antwort, Erklaerung, Quelle) fuer Fachwissen wie SAP TM; Import behaelt fett/Code/Listen/pre; lokale Migration 2; tsc/eslint ohne Befund, 89 Tests gruen. Am Handy noch nicht geprueft. Naechster Schritt: Sende-Skript PC -> Cloud (Machbarkeit geprueft, siehe docs/lernen/19).
+- 03.12.2026 - Sende-Skript `npm run cards:send` (frontend/scripts/send-cards.ts, tsx): Lektionsdateien aus `lektionen/` als Fachkarten in die Cloud, Anmeldung mit normalem Konto, Duplikate uebersprungen, Bereiche nach Pfad. Prompt `docs/fachkarten-prompt.md` (Prozess- und Technik-Lektionen). Ziel `frontend/.env.cloud` aus EAS preview. Leser/Plan 5 Tests gruen; gegen einen echten Server noch nicht gelaufen (Docker aus, Cloud-Migration offen). Erklaerung docs/lernen/20-karten-senden.md.
+- 03.12.2026 - Baustein Lektionen: abgeglichene Tabelle `lessons` (Server-Migration 20261203120000 + pgTAP 11_lessons, lokale Migration 3), `notes.lesson_id`; Karten ungelesener Lektionen nicht im Lernstapel/Tageszahlen/Pensum; Fortschritt je Lektion (gelernt, sicher >= 21 Tage); Liste mit Spuren und Stufen, Lesebildschirm mit "Gelesen, Karten freischalten" und "Karten lernen"; RichText mit Ueberschriften und Links; `cards:send` liest Lektionstext (`nummer`, `stufe`, `quellen`) und aktualisiert gleiche Nummer im Bereich. Jest 154 gruen, tsc/eslint ohne Befund. pgTAP nicht gelaufen (Docker aus), `database.types.ts` von Hand nachgezogen - beim naechsten `npm run db:types` pruefen. Am Handy noch nicht geprueft; Cloud-Migration offen. Erklaerung docs/lernen/21-lektionen.md.

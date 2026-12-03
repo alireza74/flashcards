@@ -30,7 +30,7 @@ select set_config('request.jwt.claims',
 
 select results_eq(
   $$ select key from public.note_types where organization_id is null order by key $$,
-  array['basic', 'basic_reverse', 'vocabulary'],
+  array['basic', 'basic_reverse', 'knowledge', 'vocabulary'],
   'Eingebaute Notiztypen sind lesbar'
 );
 

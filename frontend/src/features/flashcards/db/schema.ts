@@ -20,24 +20,26 @@ const SYNC_COLUMNS = `
 
 const sqlString = (value: string) => `'${value.replace(/'/g, "''")}'`;
 
-function systemNoteTypeInserts(): string {
+/** Eingebaute Notiztypen der Migration `migration`. Ab Migration 2 "OR IGNORE": der Abgleich koennte sie schon geholt haben. */
+function systemNoteTypeInserts(migration: number): string {
   const now = 0; // eingebaute Datensaetze: fester Zeitpunkt, damit sie nie "neuer" als der Server sind
+  const insert = migration === 1 ? 'INSERT INTO' : 'INSERT OR IGNORE INTO';
   const rows: string[] = [];
-  for (const type of SYSTEM_NOTE_TYPES) {
+  for (const type of SYSTEM_NOTE_TYPES.filter((t) => t.migration === migration)) {
     rows.push(
-      `INSERT INTO note_types (id, organization_id, key, name, kind, created_at, updated_at)
+      `${insert} note_types (id, organization_id, key, name, kind, created_at, updated_at)
        VALUES (${sqlString(type.id)}, NULL, ${sqlString(type.key)}, ${sqlString(type.name)}, 'standard', ${now}, ${now});`,
     );
     for (const field of type.fields) {
       rows.push(
-        `INSERT INTO note_type_fields (id, organization_id, note_type_id, ord, field_key, name, created_at, updated_at)
+        `${insert} note_type_fields (id, organization_id, note_type_id, ord, field_key, name, created_at, updated_at)
          VALUES (${sqlString(field.id)}, NULL, ${sqlString(type.id)}, ${field.ord}, ${sqlString(field.fieldKey)},
                  ${sqlString(field.name)}, ${now}, ${now});`,
       );
     }
     for (const template of type.templates) {
       rows.push(
-        `INSERT INTO card_templates (id, organization_id, note_type_id, ord, name, front_template, back_template,
+        `${insert} card_templates (id, organization_id, note_type_id, ord, name, front_template, back_template,
                                      created_at, updated_at)
          VALUES (${sqlString(template.id)}, NULL, ${sqlString(type.id)}, ${template.ord}, ${sqlString(template.name)},
                  ${sqlString(template.front)}, ${sqlString(template.back)}, ${now}, ${now});`,
@@ -196,11 +198,37 @@ CREATE TABLE local_meta (
   value TEXT
 );
 
-${systemNoteTypeInserts()}
+${systemNoteTypeInserts(1)}
+`;
+
+// Migration 2 (03.12.2026): eingebauter Notiztyp "Fachkarte"
+const MIGRATION_2 = systemNoteTypeInserts(2);
+
+// Migration 3 (03.12.2026): Lektionen; Notizen koennen zu einer Lektion gehoeren.
+// Karten einer Notiz mit Lektion kommen erst nach "gelesen" (read_at) in den Lernstapel (study/lesson-lock.ts).
+const MIGRATION_3 = `
+CREATE TABLE lessons (
+  id              TEXT PRIMARY KEY NOT NULL,
+  organization_id TEXT NOT NULL,
+  deck_id         TEXT NOT NULL REFERENCES decks (id),
+  code            TEXT NOT NULL,
+  track           TEXT NOT NULL CHECK (track IN ('process', 'technical')),
+  level           INTEGER NOT NULL CHECK (level BETWEEN 1 AND 3),
+  title           TEXT NOT NULL,
+  body            TEXT NOT NULL DEFAULT '',
+  sources         TEXT,
+  position        INTEGER NOT NULL DEFAULT 0,
+  read_at         INTEGER,
+  ${SYNC_COLUMNS}
+);
+CREATE INDEX lessons_deck_idx ON lessons (deck_id);
+
+ALTER TABLE notes ADD COLUMN lesson_id TEXT REFERENCES lessons (id);
+CREATE INDEX notes_lesson_idx ON notes (lesson_id) WHERE lesson_id IS NOT NULL;
 `;
 
 /** Migrationen in Reihenfolge; Index + 1 = Versionsnummer in PRAGMA user_version. */
-export const LOCAL_DB_MIGRATIONS: readonly string[] = [MIGRATION_1];
+export const LOCAL_DB_MIGRATIONS: readonly string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3];
 
 /** Tabellen, die mit Supabase abgeglichen werden - in der Reihenfolge, in der gesendet wird (Fremdschluessel). */
 export const SYNCED_TABLES = [
@@ -209,6 +237,7 @@ export const SYNCED_TABLES = [
   'note_types',
   'note_type_fields',
   'card_templates',
+  'lessons',
   'notes',
   'cards',
   'review_logs',

@@ -75,6 +75,20 @@ export const TABLE_COLUMNS: Record<SyncedTable, Columns> = {
     back_template: 'text',
     ...SYNC_COLUMNS,
   },
+  lessons: {
+    id: 'text',
+    organization_id: 'text',
+    deck_id: 'text',
+    code: 'text',
+    track: 'text',
+    level: 'number',
+    title: 'text',
+    body: 'text',
+    sources: 'text',
+    position: 'number',
+    read_at: 'time',
+    ...SYNC_COLUMNS,
+  },
   notes: {
     id: 'text',
     organization_id: 'text',
@@ -88,6 +102,7 @@ export const TABLE_COLUMNS: Record<SyncedTable, Columns> = {
     lang: 'text',
     dedupe_key: 'text',
     external_guid: 'text',
+    lesson_id: 'text',
     ...SYNC_COLUMNS,
   },
   cards: {

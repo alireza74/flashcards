@@ -27,12 +27,13 @@ export function SyncTriggers() {
   const userId = session?.user.id;
   const lastForegroundSync = useRef(0);
   const queryClient = useQueryClient();
-  const { lastSyncedAt } = useSyncStatus();
+  const { lastChangedAt } = useSyncStatus();
 
-  // Nach jedem erfolgreichen Abgleich die Anzeige aus der lokalen Datenbank neu laden.
+  // Hat ein Abgleich lokal etwas geaendert (Neues vom Server), die Anzeige neu laden. Sonst nicht:
+  // Neuladen belegt die Datenbank, und Antworten beim Lernen muessten warten.
   useEffect(() => {
-    if (lastSyncedAt !== null) void queryClient.invalidateQueries({ queryKey: ['local', userId] });
-  }, [lastSyncedAt, queryClient, userId]);
+    if (lastChangedAt !== null) void queryClient.invalidateQueries({ queryKey: ['local', userId] });
+  }, [lastChangedAt, queryClient, userId]);
 
   useEffect(() => {
     if (!userId) {

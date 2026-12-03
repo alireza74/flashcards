@@ -10,6 +10,7 @@
 // die anderen Decks bleiben unveraendert.
 
 import type { LocalDb } from '../db/local-db-types';
+import { unlockedCardSql } from '../study/lesson-lock';
 import { DEFAULT_CONFIG } from '../study/queue';
 import { saveRows } from '../sync/local-write';
 import type { LocalRow } from '../sync/table-specs';
@@ -21,7 +22,7 @@ export type PensumRow = {
   name: string;
   newPerDay: number;
   reviewsPerDay: number;
-  /** neue Karten, die noch warten (im Bereich der Zeile) */
+  /** neue Karten, die noch warten (im Bereich der Zeile; ohne Karten ungelesener Lektionen) */
   waitingNew: number;
   /** Zeile fuer die Karten DIREKT im Bereich (nicht in seinen Unterdecks) */
   direct: boolean;
@@ -40,7 +41,8 @@ async function countNew(db: LocalDb, deckIds: string[]): Promise<number> {
   if (deckIds.length === 0) return 0;
   const row = await db.getFirstAsync<{ n: number }>(
     `SELECT count(*) AS n FROM cards
-     WHERE deleted_at IS NULL AND suspended = 0 AND state = 0 AND deck_id IN (${deckIds.map(() => '?').join(', ')})`,
+     WHERE deleted_at IS NULL AND suspended = 0 AND state = 0 AND ${unlockedCardSql('cards')}
+       AND deck_id IN (${deckIds.map(() => '?').join(', ')})`,
     deckIds,
   );
   return row?.n ?? 0;

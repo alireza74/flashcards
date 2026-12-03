@@ -6,6 +6,8 @@
 //     jeweils begrenzt durch die Tageslimits der Decks (siehe "Tageslimits" unten)
 //   - Gegenrichtung: hatte eine andere Karte derselben Notiz heute schon eine Antwort, bleibt diese
 //     Karte (neu oder Wiederholung) bis morgen liegen; je Notiz hoechstens eine neue/Wiederholungskarte
+//   - Karten ungelesener Lektionen bleiben draussen (study/lesson-lock.ts)
+//   - optional nur die Karten einer Lektion (Knopf "Karten lernen" auf dem Lesebildschirm)
 //
 // Tageslimits (neu pro Tag, Wiederholungen pro Tag) gelten je Deck:
 //   - Ein Deck begrenzt sich selbst und alle seine Unterdecks zusammen ("Vokabeln" 20 = alle Lektionen zusammen).
@@ -17,6 +19,7 @@
 // StudySession (ohne Datenbank, testbar): liefert die naechste Karte und nimmt Antworten entgegen.
 
 import type { LocalDb } from '../db/local-db-types';
+import { unlockedCardSql } from './lesson-lock';
 import type { CardState } from './scheduler';
 import { startOfNextStudyDay, startOfStudyDay } from './study-day';
 
@@ -161,11 +164,17 @@ function limitCounter(
   };
 }
 
+export type StudyFilter = {
+  /** nur Karten der Notizen dieser Lektion */
+  lessonId?: string;
+};
+
 export async function loadStudyCards(
   db: LocalDb,
   deckIds: string[],
   startDeckId: string | null,
   now: number,
+  filter: StudyFilter = {},
 ): Promise<StudyLoad> {
   const config = await loadConfig(db, startDeckId);
   const configRows = await db.getAllAsync<DeckConfig & { id: string }>(
@@ -176,8 +185,14 @@ export async function loadStudyCards(
   if (deckIds.length === 0) return { learning: [], queue: [], config, configs };
   const dayStart = startOfStudyDay(now);
   const decks = inList(deckIds);
+  // Freigeschaltet (Lektion gelesen) und optional nur eine Lektion
+  const lessonSql = filter.lessonId
+    ? 'AND c.note_id IN (SELECT id FROM notes WHERE lesson_id = ? AND deleted_at IS NULL)'
+    : '';
+  const lessonParams = filter.lessonId ? [filter.lessonId] : [];
+  const available = `AND ${unlockedCardSql('c')} ${lessonSql}`;
   const base = `FROM cards c JOIN decks d ON d.id = c.deck_id
-    WHERE c.deleted_at IS NULL AND c.suspended = 0 AND c.deck_id IN (${decks})`;
+    WHERE c.deleted_at IS NULL AND c.suspended = 0 AND c.deck_id IN (${decks}) ${available}`;
 
   // Deckbaum und Lernoptionen fuer die Tageslimits
   const deckRows = await db.getAllAsync<DeckLimitInfo>(
@@ -199,7 +214,7 @@ export async function loadStudyCards(
 
   const learning = await db.getAllAsync<StudyCard>(
     `SELECT ${CARD_COLUMNS} ${base} AND c.state IN (1, 3) AND c.due_at <= ? ORDER BY c.due_at`,
-    [...deckIds, now + LEARN_AHEAD_MS],
+    [...deckIds, ...lessonParams, now + LEARN_AHEAD_MS],
   );
 
   // Heute schon gelernt, je Deck (in ALLEN Decks - Limits gelten unabhaengig vom Startdeck)
@@ -236,7 +251,7 @@ export async function loadStudyCards(
 
   const reviewCandidates = await db.getAllAsync<StudyCard>(
     `SELECT ${CARD_COLUMNS} ${base} AND c.state = 2 AND c.due_at < ? ORDER BY c.due_at`,
-    [...deckIds, startOfNextStudyDay(now)],
+    [...deckIds, ...lessonParams, startOfNextStudyDay(now)],
   );
   const reviews = pick(reviewCandidates, reviewLimit);
 
@@ -249,9 +264,9 @@ export async function loadStudyCards(
     if (room <= 0) continue;
     const rows = await db.getAllAsync<StudyCard & { created_at: number }>(
       `SELECT ${CARD_COLUMNS}, c.created_at FROM cards c JOIN decks d ON d.id = c.deck_id
-       WHERE c.deleted_at IS NULL AND c.suspended = 0 AND c.deck_id = ? AND c.state = 0
+       WHERE c.deleted_at IS NULL AND c.suspended = 0 AND c.deck_id = ? AND c.state = 0 ${available}
        ORDER BY c.created_at, c.template_ord LIMIT ?`,
-      [deckId, room * 2 + answeredNoteIds.size + usedNotes.size],
+      [deckId, ...lessonParams, room * 2 + answeredNoteIds.size + usedNotes.size],
     );
     newCandidates.push(...rows);
   }

@@ -4,6 +4,7 @@
 // wenn mindestens eine ihrer Karten in dem Fach liegt (Vokabel = zwei Karten, je Richtung eine).
 
 import type { LocalDb, SqlValue } from '../db/local-db-types';
+import { richTextToPlain } from '../study/rich-text';
 import { saveRows } from '../sync/local-write';
 import type { LocalRow } from '../sync/table-specs';
 import type { DataContext } from './context';
@@ -92,8 +93,9 @@ export async function browseNotes(db: LocalDb, filter: NoteFilter, limit: number
     const fields = JSON.parse(row.fields) as Record<string, string>;
     result.push({
       id: row.id,
-      title: fields[order[0]?.field_key ?? ''] ?? '',
-      subtitle: fields[order[1]?.field_key ?? ''] ?? '',
+      // Liste zeigt reinen Text (ohne **, ` und Codezaun)
+      title: richTextToPlain(fields[order[0]?.field_key ?? ''] ?? ''),
+      subtitle: richTextToPlain(fields[order[1]?.field_key ?? ''] ?? ''),
       level: row.level,
       deckId: row.deck_id,
     });

@@ -6,7 +6,7 @@
 
 import type { SyncedTable } from '../db/schema';
 import { createMigratedTestDb, type TestDb } from '../test-helpers/node-local-db';
-import { cardRow, deckRow, reviewLogRow, vocabularyNoteRow } from '../test-helpers/rows';
+import { cardRow, deckRow, lessonRow, reviewLogRow, vocabularyNoteRow } from '../test-helpers/rows';
 import { markDeleted, saveRow } from './local-write';
 import { pullChanges, PULL_OVERLAP_MS } from './pull';
 import { pushChanges } from './push';
@@ -267,5 +267,31 @@ describe('holen', () => {
     expect(result.error).toBeUndefined();
     const count = await device2.getFirstAsync<{ n: number }>('SELECT count(*) AS n FROM notes', []);
     expect(count?.n).toBe(1203);
+  });
+});
+
+describe('Lektionen abgleichen', () => {
+  it('Lektion und Notiz mit lesson_id kommen auf ein zweites Geraet, "gelesen" wird weitergegeben', async () => {
+    const device1 = await createMigratedTestDb();
+    const device2 = await createMigratedTestDb();
+    const remote = new FakeRemote();
+    await saveRow(device1, 'decks', deckRow('d1', ORG, 'SAP TM'), 1000);
+    await saveRow(device1, 'lessons', lessonRow('l1', ORG, 'd1', 'P001'), 1000);
+    await saveRow(device1, 'notes', { ...vocabularyNoteRow('n1', ORG, 'd1', 'otr'), lesson_id: 'l1' }, 1000);
+    await pushChanges(device1, remote);
+    expect(remote.table('lessons').get('l1')).toMatchObject({ code: 'P001', read_at: null });
+    expect(remote.table('notes').get('n1')?.lesson_id).toBe('l1');
+
+    // Geraet 2 holt alles (Lektion vor Notiz, Fremdschluessel)
+    expect((await pullChanges(device2, remote)).error).toBeUndefined();
+    const note = await device2.getFirstAsync<{ lesson_id: string }>("SELECT lesson_id FROM notes WHERE id = 'n1'", []);
+    expect(note?.lesson_id).toBe('l1');
+
+    // Geraet 2 liest die Lektion, Geraet 1 erfaehrt es
+    await saveRow(device2, 'lessons', { ...lessonRow('l1', ORG, 'd1', 'P001'), read_at: 5000, created_at: 1000 }, 5000);
+    await pushChanges(device2, remote);
+    await pullChanges(device1, remote);
+    const lesson = await device1.getFirstAsync<{ read_at: number }>("SELECT read_at FROM lessons WHERE id = 'l1'", []);
+    expect(lesson?.read_at).toBe(5000);
   });
 });

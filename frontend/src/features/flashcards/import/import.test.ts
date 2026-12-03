@@ -264,7 +264,7 @@ describe('Vorschau', () => {
     expect(casa.fields).toEqual({ word: 'la casa', meaning: 'das Haus', example: 'Mi casa es tu casa.' });
     expect(casa.dedupeKey).toBe('casa');
     expect(casa.deckPath).toEqual([]);
-    expect(plan.notes.find((n) => n.guid === 'g3')!.fields.word).toBe('gato');
+    expect(plan.notes.find((n) => n.guid === 'g3')!.fields.word).toBe('**gato**') // Fett bleibt erhalten;
     expect(plan.notes.find((n) => n.guid === 'g6')!.group).toBe('variant');
   });
 

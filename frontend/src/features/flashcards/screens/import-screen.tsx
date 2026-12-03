@@ -43,10 +43,11 @@ const NO_LEVEL = 'none';
 const EMPTY_FIELD = 'empty';
 type LevelChoice = Level | typeof NO_LEVEL;
 
-const NOTE_TYPE_LABEL_KEYS: Record<string, 'basic' | 'basicReverse' | 'vocabulary'> = {
+const NOTE_TYPE_LABEL_KEYS: Record<string, 'basic' | 'basicReverse' | 'vocabulary' | 'knowledge'> = {
   [SYSTEM_NOTE_TYPE_IDS.basic]: 'basic',
   [SYSTEM_NOTE_TYPE_IDS.basicReverse]: 'basicReverse',
   [SYSTEM_NOTE_TYPE_IDS.vocabulary]: 'vocabulary',
+  [SYSTEM_NOTE_TYPE_IDS.knowledge]: 'knowledge',
 };
 
 type Step =

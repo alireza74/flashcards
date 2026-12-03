@@ -17,32 +17,48 @@ import { isMutableTable, parseServerTime, toLocalRow, type ServerRow } from './t
 
 export const PULL_PAGE_SIZE = 1000;
 export const PULL_OVERLAP_MS = 5 * 60 * 1000;
+/** Zeilen je Schreibtransaktion: klein, damit Antworten beim Lernen nicht lange warten (alle Schreibvorgaenge
+ * laufen nacheinander, siehe db/transactions.ts). */
+export const PULL_WRITE_CHUNK = 100;
 
 export type PullResult = {
   received: number;
   applied: number;
+  /** davon wirklich neu oder geaendert (nicht nur die eigene, schon vorhandene Zeile zurueckgeholt) */
+  changed: number;
   error?: RemoteError;
 };
 
-async function applyRows(db: LocalDb, table: SyncedTable, rows: ServerRow[]): Promise<number> {
-  let applied = 0;
-  await writeTransaction(db, async () => {
-    // Fremdschluessel erst am Ende der Transaktion pruefen (z. B. Unterdeck vor Elterndeck geliefert).
-    await db.execAsync('PRAGMA defer_foreign_keys = ON');
-    for (const serverRow of rows) {
-      const local = toLocalRow(table, serverRow);
-      if (isMutableTable(table)) {
-        const existing = await db.getFirstAsync<{ updated_at: number }>(
-          `SELECT updated_at FROM ${table} WHERE id = ?`,
-          [local.id],
-        );
-        if (existing && Number(local.updated_at) < existing.updated_at) continue; // lokal neuer
+async function applyRows(
+  db: LocalDb,
+  table: SyncedTable,
+  rows: ServerRow[],
+): Promise<{ applied: number; changed: number }> {
+  const counts = { applied: 0, changed: 0 };
+  for (let start = 0; start < rows.length; start += PULL_WRITE_CHUNK) {
+    const chunk = rows.slice(start, start + PULL_WRITE_CHUNK);
+    await writeTransaction(db, async () => {
+      // Fremdschluessel erst am Ende der Transaktion pruefen (z. B. Unterdeck vor Elterndeck geliefert).
+      await db.execAsync('PRAGMA defer_foreign_keys = ON');
+      for (const serverRow of chunk) {
+        const local = toLocalRow(table, serverRow);
+        if (isMutableTable(table)) {
+          const existing = await db.getFirstAsync<{ updated_at: number }>(
+            `SELECT updated_at FROM ${table} WHERE id = ?`,
+            [local.id],
+          );
+          if (existing && Number(local.updated_at) < existing.updated_at) continue; // lokal neuer
+          if (!existing || Number(local.updated_at) > existing.updated_at) counts.changed += 1;
+        } else {
+          const existing = await db.getFirstAsync<{ id: string }>(`SELECT id FROM ${table} WHERE id = ?`, [local.id]);
+          if (!existing) counts.changed += 1;
+        }
+        await upsertLocalRow(db, table, local);
+        counts.applied += 1;
       }
-      await upsertLocalRow(db, table, local);
-      applied += 1;
-    }
-  });
-  return applied;
+    });
+  }
+  return counts;
 }
 
 async function pullTable(db: LocalDb, remote: SyncRemote, table: SyncedTable): Promise<PullResult> {
@@ -53,7 +69,7 @@ async function pullTable(db: LocalDb, remote: SyncRemote, table: SyncedTable): P
   const lastPulledAt = state?.last_pulled_at ?? null;
   const since = lastPulledAt ? new Date(parseServerTime(lastPulledAt) - PULL_OVERLAP_MS).toISOString() : null;
 
-  const result: PullResult = { received: 0, applied: 0 };
+  const result: PullResult = { received: 0, applied: 0, changed: 0 };
   let after: PullCursor | null = null;
   let newest = lastPulledAt;
 
@@ -63,7 +79,9 @@ async function pullTable(db: LocalDb, remote: SyncRemote, table: SyncedTable): P
     if (page.rows.length === 0) break;
 
     result.received += page.rows.length;
-    result.applied += await applyRows(db, table, page.rows);
+    const counts = await applyRows(db, table, page.rows);
+    result.applied += counts.applied;
+    result.changed += counts.changed;
 
     const last = page.rows[page.rows.length - 1];
     after = {
@@ -87,11 +105,12 @@ async function pullTable(db: LocalDb, remote: SyncRemote, table: SyncedTable): P
 }
 
 export async function pullChanges(db: LocalDb, remote: SyncRemote): Promise<PullResult> {
-  const total: PullResult = { received: 0, applied: 0 };
+  const total: PullResult = { received: 0, applied: 0, changed: 0 };
   for (const table of SYNCED_TABLES) {
     const result = await pullTable(db, remote, table);
     total.received += result.received;
     total.applied += result.applied;
+    total.changed += result.changed;
     if (result.error) return { ...total, error: result.error };
   }
   return total;

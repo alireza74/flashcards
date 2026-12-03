@@ -419,6 +419,76 @@ export type Database = {
         };
         Relationships: [];
       };
+      lessons: {
+        Row: {
+          body: string;
+          code: string;
+          created_at: string;
+          deck_id: string;
+          deleted_at: string | null;
+          id: string;
+          level: number;
+          organization_id: string;
+          position: number;
+          read_at: string | null;
+          server_updated_at: string;
+          sources: string | null;
+          title: string;
+          track: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string;
+          code: string;
+          created_at?: string;
+          deck_id: string;
+          deleted_at?: string | null;
+          id?: string;
+          level: number;
+          organization_id: string;
+          position?: number;
+          read_at?: string | null;
+          server_updated_at?: string;
+          sources?: string | null;
+          title: string;
+          track: string;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          code?: string;
+          created_at?: string;
+          deck_id?: string;
+          deleted_at?: string | null;
+          id?: string;
+          level?: number;
+          organization_id?: string;
+          position?: number;
+          read_at?: string | null;
+          server_updated_at?: string;
+          sources?: string | null;
+          title?: string;
+          track?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lessons_organization_id_deck_id_fkey";
+            columns: ["organization_id", "deck_id"];
+            isOneToOne: false;
+            referencedRelation: "decks";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "lessons_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       note_type_fields: {
         Row: {
           created_at: string;
@@ -529,6 +599,7 @@ export type Database = {
           fields: NonNullable<Json>;
           id: string;
           lang: string | null;
+          lesson_id: string | null;
           level: string | null;
           note_type_id: string;
           organization_id: string;
@@ -548,6 +619,7 @@ export type Database = {
           fields?: NonNullable<Json>;
           id?: string;
           lang?: string | null;
+          lesson_id?: string | null;
           level?: string | null;
           note_type_id: string;
           organization_id: string;
@@ -566,6 +638,7 @@ export type Database = {
           fields?: NonNullable<Json>;
           id?: string;
           lang?: string | null;
+          lesson_id?: string | null;
           level?: string | null;
           note_type_id?: string;
           organization_id?: string;
@@ -596,6 +669,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "organizations";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notes_organization_id_lesson_id_fkey";
+            columns: ["organization_id", "lesson_id"];
+            isOneToOne: false;
+            referencedRelation: "lessons";
+            referencedColumns: ["organization_id", "id"];
           },
         ];
       };

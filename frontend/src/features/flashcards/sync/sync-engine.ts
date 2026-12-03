@@ -22,13 +22,16 @@ export async function getStoredOrganizationId(db: LocalDb): Promise<string | nul
 }
 
 /** Aktive Organisation vom Server holen und lokal merken, damit offline geschrieben werden kann. */
-async function refreshOrganizationId(db: LocalDb, client: SupabaseClient, userId: string): Promise<void> {
+/** true = die gespeicherte Organisation hat sich geaendert (z. B. erster Abgleich nach der Anmeldung). */
+async function refreshOrganizationId(db: LocalDb, client: SupabaseClient, userId: string): Promise<boolean> {
   const { data, error } = await client.from('profiles').select('active_organization_id').eq('id', userId).single();
-  if (error || !data?.active_organization_id) return; // offline: gespeicherten Wert behalten
+  if (error || !data?.active_organization_id) return false; // offline: gespeicherten Wert behalten
+  if ((await getStoredOrganizationId(db)) === data.active_organization_id) return false;
   await db.runAsync(
     `INSERT INTO local_meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
     [ORGANIZATION_KEY, data.active_organization_id as string],
   );
+  return true;
 }
 
 async function updateCounts(db: LocalDb): Promise<void> {
@@ -64,9 +67,13 @@ async function syncSignedInUser(): Promise<SyncOutcome> {
   setSyncStatus({ phase: 'syncing' });
   try {
     const db = await getLocalDb(userId);
-    await refreshOrganizationId(db, supabase, userId);
-    const outcome = await runSync(db, createSupabaseRemote(supabase));
+    let changed = await refreshOrganizationId(db, supabase, userId);
+    const outcome = await runSync(db, createSupabaseRemote(supabase), (pulled) => {
+      if (pulled > 0) changed = true;
+    });
     await updateCounts(db);
+    // Anzeige nur neu laden, wenn der Abgleich lokal etwas geaendert hat (SyncTriggers)
+    if (changed) setSyncStatus({ lastChangedAt: Date.now() });
     if (outcome === 'done') {
       setSyncStatus({
         phase: 'idle',

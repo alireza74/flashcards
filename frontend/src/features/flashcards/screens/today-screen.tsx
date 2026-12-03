@@ -1,5 +1,5 @@
 // Startseite "Heute": Fortschrittsring (heute erledigt / offen, gruen wenn geschafft), ein grosser Knopf,
-// darunter die Bereiche.
+// darunter (falls vorhanden) der Einstieg "Lektionen" und die Bereiche.
 // Ohne Decks geht es direkt zur Einrichtung "Was moechtest du lernen?".
 
 import { Redirect, useRouter } from 'expo-router';
@@ -17,6 +17,7 @@ import { spacing, usePalette } from '@/shared/ui/theme';
 
 import { SyncNotice } from '../components/sync-notice';
 import { getDeckTreeIds, listChildDecks } from '../data/decks';
+import { countUnreadLessons } from '../data/lessons';
 import { getDeckCounts, getTodayCounts, getTodayProgress, type TodayProgress } from '../data/stats';
 import { ProgressRing } from '../components/progress-ring';
 import { useBoxColors } from '../components/box-bar';
@@ -43,7 +44,7 @@ export function TodayScreen() {
     const totals = await getTodayCounts(db, now);
     const progress = await getTodayProgress(db, now, totals);
     if (progress.status === 'done') await markDayDone(db, now, null); // fuer die 7-Tage-Leiste der Statistik
-    return { totals, progress, decks: withCounts };
+    return { totals, progress, decks: withCounts, lessons: await countUnreadLessons(db) };
   });
 
   if (overview.isPending || context.isPending) {
@@ -71,7 +72,7 @@ export function TodayScreen() {
     return <Redirect href="/setup" />;
   }
 
-  const { totals, progress, decks } = overview.data;
+  const { totals, progress, decks, lessons } = overview.data;
   const finished = progress.status === 'done';
   const dueNow = totals.due + totals.newToday;
 
@@ -142,6 +143,14 @@ export function TodayScreen() {
         </Pressable>
 
         <Button title={t('flashcards.today.learn')} onPress={() => router.push('/study')} disabled={dueNow === 0} />
+
+        {lessons.total > 0 ? (
+          <ListRow
+            title={t('flashcards.lessons.title')}
+            subtitle={t('flashcards.lessons.todaySubtitle', { unread: lessons.unread, total: lessons.total })}
+            onPress={() => router.push('/lessons')}
+          />
+        ) : null}
 
         <AppText variant="heading">{t('flashcards.today.areas')}</AppText>
         {decks.map(({ deck, counts, progress: area }) => (

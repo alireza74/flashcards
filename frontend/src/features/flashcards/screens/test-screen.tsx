@@ -25,7 +25,9 @@ import type { DataContext } from '../data/context';
 import { getDeck } from '../data/decks';
 import { LEVELS, type Level } from '../data/notes';
 import { localQueryKey, useDataContext, useLocalQuery } from '../data/use-local-data';
+import { RichText } from '../components/rich-text';
 import { renderTemplate } from '../study/render';
+import { richTextToPlain } from '../study/rich-text';
 import {
   pickTestCards,
   recordTestAnswer,
@@ -318,11 +320,11 @@ function TestRun({
         style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}
       >
         <ScrollView contentContainerStyle={styles.cardContent}>
-          <AppText style={[styles.cardText, { color: palette.text }]}>{view.data?.front ?? ''}</AppText>
+          <RichText source={view.data?.front ?? ''} />
           {revealed ? (
             <>
               <View style={[styles.divider, { backgroundColor: palette.border }]} />
-              <AppText style={[styles.cardText, { color: palette.text }]}>{view.data?.back ?? ''}</AppText>
+              <RichText source={view.data?.back ?? ''} />
             </>
           ) : (
             <AppText tone="secondary">{t('flashcards.study.tapToShow')}</AppText>
@@ -372,8 +374,9 @@ function TestResult({
       const fields = JSON.parse(row?.fields ?? '{}') as Record<string, string>;
       result.push({
         id: card.id,
-        front: renderTemplate(row?.front_template ?? '', fields),
-        back: renderTemplate(row?.back_template ?? '', fields).split('\n')[0],
+        // In der Liste nur reiner Text: erste Zeile der Antwort, ohne Formatzeichen
+        front: richTextToPlain(renderTemplate(row?.front_template ?? '', fields)),
+        back: richTextToPlain(renderTemplate(row?.back_template ?? '', fields)).split('\n')[0],
       });
     }
     return result;
@@ -458,7 +461,6 @@ const styles = StyleSheet.create({
   progressFill: { height: 6 },
   card: { flex: 1, borderWidth: 1, borderRadius: radius.md, marginVertical: spacing.md, minHeight: 240 },
   cardContent: { padding: spacing.lg, gap: spacing.lg, alignItems: 'center' },
-  cardText: { fontSize: 24, lineHeight: 32, textAlign: 'center' },
   divider: { height: 1, alignSelf: 'stretch' },
   answerRow: { flexDirection: 'row', gap: spacing.sm },
   answerButton: { flex: 1 },

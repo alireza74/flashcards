@@ -19,6 +19,25 @@ export function deckRow(id: string, organizationId: string, name = 'Deck'): Loca
   };
 }
 
+export function lessonRow(id: string, organizationId: string, deckId: string, code = 'P001'): LocalRow {
+  return {
+    id,
+    organization_id: organizationId,
+    deck_id: deckId,
+    code,
+    track: code.startsWith('T') ? 'technical' : 'process',
+    level: 1,
+    title: `Lektion ${code}`,
+    body: '# Lernziel\nText',
+    sources: null,
+    position: Number(code.slice(1)),
+    read_at: null,
+    created_at: null,
+    updated_at: null,
+    deleted_at: null,
+  };
+}
+
 export function vocabularyNoteRow(id: string, organizationId: string, deckId: string, word: string): LocalRow {
   return {
     id,
@@ -33,6 +52,7 @@ export function vocabularyNoteRow(id: string, organizationId: string, deckId: st
     lang: 'en',
     dedupe_key: word.toLowerCase(),
     external_guid: null,
+    lesson_id: null,
     created_at: null,
     updated_at: null,
     deleted_at: null,

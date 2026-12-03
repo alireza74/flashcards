@@ -1,6 +1,7 @@
 // Karte anlegen (/cards/new?deck=...) und bearbeiten (/cards/<noteId>).
-// - Notiztyp aus dem Deck: Vokabel- und Redewendungs-Decks -> "Vokabel", sonst "Einfach"
-//   (beim Anlegen waehlbar: nur vorwaerts / beide Richtungen).
+// - Notiztyp aus dem Deck: Vokabel- und Redewendungs-Decks -> "Vokabel", sonst waehlbar:
+//   nur vorwaerts / beide Richtungen / Fachkarte (Frage, Antwort, Erklaerung, Quelle).
+// - Felder duerfen Formatzeichen enthalten (**fett**, `Code`, ```-Codeblock, - Liste) - siehe study/rich-text.ts.
 // - Niveau nur bei Decks mit Sprache.
 // - Duplikat-Hinweis beim Tippen (blockiert nicht).
 // - "Speichern und naechste": Deck und Niveau bleiben, Fokus zurueck ins erste Feld.
@@ -13,6 +14,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 import { ChipSelect } from '@/shared/ui/chip-select';
 import { ConfirmButton } from '@/shared/ui/confirm-button';
@@ -49,9 +51,12 @@ function fieldRows(text: string, minimum: number): number {
   return Math.min(8, Math.max(minimum, lines));
 }
 
-function noteTypeForDeck(deck: Deck, reverse: boolean): string {
+type CardKind = 'forward' | 'both' | 'knowledge';
+
+function noteTypeForDeck(deck: Deck, kind: CardKind): string {
   if (deck.kind === 'vocabulary' || deck.kind === 'phrases') return SYSTEM_NOTE_TYPE_IDS.vocabulary;
-  return reverse ? SYSTEM_NOTE_TYPE_IDS.basicReverse : SYSTEM_NOTE_TYPE_IDS.basic;
+  if (kind === 'knowledge') return SYSTEM_NOTE_TYPE_IDS.knowledge;
+  return kind === 'both' ? SYSTEM_NOTE_TYPE_IDS.basicReverse : SYSTEM_NOTE_TYPE_IDS.basic;
 }
 
 export function NoteEditorScreen() {
@@ -118,7 +123,7 @@ function NoteForm({ title, note, initialDeckId, deckOptions }: NoteFormProps) {
   const editingId = note?.id;
 
   const [deckId, setDeckId] = useState(initialDeckId);
-  const [reverse, setReverse] = useState(false);
+  const [cardKind, setCardKind] = useState<CardKind>('forward');
   const [fields, setFields] = useState<Record<string, string>>(note?.fields ?? {});
   const [level, setLevel] = useState<LevelChoice>(note?.level ?? NO_LEVEL);
   const [message, setMessage] = useState<{
@@ -128,7 +133,7 @@ function NoteForm({ title, note, initialDeckId, deckOptions }: NoteFormProps) {
   const [formKey, setFormKey] = useState(0); // neu setzen = Felder neu aufbauen, erstes Feld bekommt Fokus
 
   const deck = useLocalQuery(['deck-only', deckId], (db) => getDeck(db, deckId));
-  const noteTypeId = note?.note_type_id ?? (deck.data ? noteTypeForDeck(deck.data, reverse) : undefined);
+  const noteTypeId = note?.note_type_id ?? (deck.data ? noteTypeForDeck(deck.data, cardKind) : undefined);
   const fieldDefs = useLocalQuery(
     ['note-type-fields', noteTypeId],
     (db) => getNoteTypeFields(db, noteTypeId!),
@@ -224,13 +229,14 @@ function NoteForm({ title, note, initialDeckId, deckOptions }: NoteFormProps) {
         ) : null}
 
         {!editingId && isBasicDeck ? (
-          <ChipSelect<'no' | 'yes'>
-            label={t('flashcards.note.direction')}
-            value={reverse ? 'yes' : 'no'}
-            onChange={(value) => setReverse(value === 'yes')}
+          <ChipSelect<CardKind>
+            label={t('flashcards.note.cardType')}
+            value={cardKind}
+            onChange={setCardKind}
             options={[
-              { value: 'no', label: t('flashcards.note.forwardOnly') },
-              { value: 'yes', label: t('flashcards.note.bothWays') },
+              { value: 'forward', label: t('flashcards.note.forwardOnly') },
+              { value: 'both', label: t('flashcards.note.bothWays') },
+              { value: 'knowledge', label: t('flashcards.note.knowledge') },
             ]}
           />
         ) : null}
@@ -258,6 +264,9 @@ function NoteForm({ title, note, initialDeckId, deckOptions }: NoteFormProps) {
             />
           ))}
         </View>
+        <AppText variant="caption" tone="secondary">
+          {t('flashcards.note.formatHint')}
+        </AppText>
 
         {duplicates.data && duplicates.data.length > 0 ? (
           <FormMessage
