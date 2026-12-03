@@ -5,6 +5,7 @@
 // - nach einer Trennlinie (---): kleiner und grau (Erklaerung, Quelle) - nur bei Karten
 // - variant="document" (Lektionstext): immer Lesegroesse, Trennlinie ist nur eine Linie
 // - Ueberschriften (#, ##, ###) und Links [Text](https://...); Links oeffnen den Browser (Linking)
+// - ```diagram: Ablaufdiagramm mit Kaesten und Pfeilen (components/diagram-view.tsx)
 
 import { Fragment, useMemo } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -12,6 +13,7 @@ import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { radius, spacing, usePalette } from '@/shared/ui/theme';
 
 import { isShortText, parseRichText, type Inline } from '../study/rich-text';
+import { DiagramView } from './diagram-view';
 
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 
@@ -89,6 +91,8 @@ export function RichText({ source, variant = 'card' }: { source: string; variant
                 ))}
               </View>
             );
+          case 'diagram':
+            return <DiagramView key={index} diagram={block.diagram} renderInline={renderInline} />;
           case 'code':
             return (
               <ScrollView

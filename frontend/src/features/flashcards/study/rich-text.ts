@@ -2,6 +2,7 @@
 //
 // Bloecke (je Zeile erkannt):
 //   ```            Codeblock bis zur naechsten ```-Zeile (Inhalt bleibt genau so, wie er ist)
+//   ```diagram     Ablaufdiagramm (Kaesten und Pfeile), Regeln in study/diagram.ts
 //   # / ## / ###   Ueberschrift (Stufe 1-3, Leerzeichen nach # noetig)
 //   - / * / 1.     Listenpunkt
 //   ---            Trennlinie; alles danach ist "Nebeninfo" (kleiner, grau) - z. B. Erklaerung, Quelle
@@ -13,6 +14,8 @@
 // Bewusst NICHT: _kursiv_ (Unterstriche stehen in SAP-Namen wie /SCMTMS/C_PLN_UI). Bilder kommen spaeter.
 // Links nur mit http:// oder https:// - alles andere bleibt normaler Text.
 
+import { diagramToPlain, parseDiagram, type Diagram } from './diagram';
+
 export type Inline = { text: string; bold?: boolean; code?: boolean; link?: string };
 
 export type Block =
@@ -20,6 +23,7 @@ export type Block =
   | { type: 'heading'; level: 1 | 2 | 3; text: Inline[] }
   | { type: 'list'; ordered: boolean; items: Inline[][] }
   | { type: 'code'; text: string; lang: string | null }
+  | { type: 'diagram'; diagram: Diagram }
   | { type: 'rule' };
 
 const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
@@ -100,7 +104,11 @@ export function parseRichText(source: string): Block[] {
       if (end !== -1) {
         closeParagraph();
         closeList();
-        blocks.push({ type: 'code', text: lines.slice(i + 1, end).join('\n'), lang: fence[1] || null });
+        const text = lines.slice(i + 1, end).join('\n');
+        const diagram = fence[1].toLowerCase() === 'diagram' ? parseDiagram(text) : null;
+        // Ein Diagramm ohne Schritt bleibt als Codeblock sichtbar (statt leer)
+        if (diagram && diagram.steps.length > 0) blocks.push({ type: 'diagram', diagram });
+        else blocks.push({ type: 'code', text, lang: fence[1] || null });
         i = end;
         continue;
       }
@@ -160,6 +168,8 @@ export function richTextToPlain(source: string): string {
           return block.items.map((item, index) => `${block.ordered ? `${index + 1}.` : '-'} ${inlineText(item)}`).join('\n');
         case 'code':
           return block.text;
+        case 'diagram':
+          return diagramToPlain(block.diagram);
         case 'rule':
           return '';
       }
