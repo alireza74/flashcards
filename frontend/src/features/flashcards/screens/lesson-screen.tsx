@@ -3,8 +3,11 @@
 // (Lernsitzung nur mit den Karten dieser Lektion: /study?lesson=<id>).
 // Am Ende: "Lektion loeschen" mit Rueckfrage (Lektion, ihre Notizen und Karten; data/lessons.ts deleteLesson).
 // Tageslektion (Spur daily): Datum statt Nummer, keine Stufe.
+// Quiz (:::quiz im Text): "Gelesen" erst, wenn jede Quizfrage einmal beantwortet ist (richtig oder falsch);
+// gezaehlt nur in diesem Bildschirm, nichts wird gespeichert.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -22,6 +25,7 @@ import { RichText } from '../components/rich-text';
 import { dailyLessonDate, deleteLesson, getLesson, markLessonRead } from '../data/lessons';
 import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 import { loadStudyCards } from '../study/queue';
+import { countQuizzes } from '../study/rich-text';
 
 export function LessonScreen() {
   const { t, i18n } = useTranslation();
@@ -45,6 +49,11 @@ export function LessonScreen() {
   });
   const markRead = useLocalMutation((ctx, lessonId: string) => markLessonRead(ctx, lessonId));
   const remove = useLocalMutation((ctx, lessonId: string) => deleteLesson(ctx, lessonId));
+  const body = details.data?.lesson.body ?? '';
+  const quizTotal = useMemo(() => countQuizzes(body), [body]);
+  const [answered, setAnswered] = useState<ReadonlySet<number>>(new Set());
+  const onQuizAnswered = (quizId: number) =>
+    setAnswered((previous) => (previous.has(quizId) ? previous : new Set(previous).add(quizId)));
 
   if (details.isPending) {
     return (
@@ -67,6 +76,8 @@ export function LessonScreen() {
   const { lesson, studyCount } = details.data;
   const read = lesson.readAt !== null;
   const date = lesson.track === 'daily' ? dailyLessonDate(lesson.code) : null;
+  const answeredCount = Math.min(answered.size, quizTotal);
+  const quizOpen = quizTotal - answeredCount;
 
   const footer = read ? (
     <View style={styles.footer}>
@@ -82,11 +93,19 @@ export function LessonScreen() {
       />
     </View>
   ) : (
-    <Button
-      title={t('flashcards.lessons.markRead')}
-      loading={markRead.isPending}
-      onPress={() => markRead.mutate(lesson.id)}
-    />
+    <View style={styles.footer}>
+      {quizOpen > 0 ? (
+        <AppText tone="secondary" style={styles.center}>
+          {t('flashcards.lessons.quizHint', { answered: answeredCount, total: quizTotal })}
+        </AppText>
+      ) : null}
+      <Button
+        title={t('flashcards.lessons.markRead')}
+        loading={markRead.isPending}
+        disabled={quizOpen > 0}
+        onPress={() => markRead.mutate(lesson.id)}
+      />
+    </View>
   );
 
   return (
@@ -107,7 +126,7 @@ export function LessonScreen() {
           </AppText>
         </View>
 
-        <RichText source={lesson.body} variant="document" />
+        <RichText source={lesson.body} variant="document" onQuizAnswered={read ? undefined : onQuizAnswered} />
 
         {lesson.sources ? (
           <View style={styles.section}>

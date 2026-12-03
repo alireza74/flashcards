@@ -109,6 +109,41 @@ export function dailyLessons(lessons: LessonSummary[]): LessonSummary[] {
     .sort((a, b) => b.position - a.position || b.code.localeCompare(a.code));
 }
 
+/**
+ * Bereiche der Tageslektionen fuer den Filter: je Lektion die obersten Bereiche (Wurzel-Decks, z. B.
+ * "SAP GTT", "Expo"), in denen ihre Karten liegen. Ergebnis: Lektions-ID -> Bereichsnamen (sortiert).
+ */
+export async function dailyLessonAreas(db: LocalDb): Promise<Map<string, string[]>> {
+  const rows = await db.getAllAsync<{ lesson_id: string; area: string }>(
+    `WITH RECURSIVE roots(id, root_name) AS (
+       SELECT id, name FROM decks WHERE parent_id IS NULL AND deleted_at IS NULL
+       UNION ALL
+       SELECT d.id, r.root_name FROM decks d JOIN roots r ON d.parent_id = r.id WHERE d.deleted_at IS NULL
+     )
+     SELECT DISTINCT n.lesson_id AS lesson_id, r.root_name AS area
+     FROM notes n
+     JOIN lessons l ON l.id = n.lesson_id AND l.track = 'daily' AND l.deleted_at IS NULL
+     JOIN cards c ON c.note_id = n.id AND c.deleted_at IS NULL
+     JOIN roots r ON r.id = c.deck_id
+     WHERE n.deleted_at IS NULL
+     ORDER BY r.root_name`,
+    [],
+  );
+  const result = new Map<string, string[]>();
+  for (const row of rows) result.set(row.lesson_id, [...(result.get(row.lesson_id) ?? []), row.area]);
+  return result;
+}
+
+/** Alle Bereichsnamen aus dailyLessonAreas, alphabetisch (fuer die Filter-Chips). */
+export function areaNames(areas: Map<string, string[]>): string[] {
+  return [...new Set([...areas.values()].flat())].sort((a, b) => a.localeCompare(b));
+}
+
+/** Tageslektionen mit Karten im Bereich area (null = alle). */
+export function filterByArea(lessons: LessonSummary[], areas: Map<string, string[]>, area: string | null): LessonSummary[] {
+  return area === null ? lessons : lessons.filter((lesson) => areas.get(lesson.id)?.includes(area) ?? false);
+}
+
 /** Datum einer Tageslektion aus der Nummer: D20261203 -> 03.12.2026 (sonst null). */
 export function dailyLessonDate(code: string): string | null {
   const match = /^D(\d{4})(\d{2})(\d{2})$/i.exec(code);

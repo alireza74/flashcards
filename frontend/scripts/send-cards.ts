@@ -3,6 +3,8 @@
 // Bereiche an, legt die Lektion (mit Lektionstext) an oder aktualisiert sie, ueberspringt Karten, die es schon
 // gibt, und schreibt den Rest als Fachkarten in Supabase (Notizen mit lesson_id).
 // Das Handy holt alles beim naechsten Abgleich. Erklaerung: docs/lernen/20-karten-senden.md, 21-lektionen.md
+// Bilder (![Text](bilder/x.png)) laedt es vorher in den privaten Bucket lesson-images und schreibt das Ziel
+// auf storage:lesson-images/... um (docs/lernen/24-quiz-bilder-filter.md).
 //
 // Aufruf (im Ordner frontend):
 //   npm run cards:send                       alle .md aus ../lektionen, danach nach ../lektionen/gesendet
@@ -15,7 +17,7 @@
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
@@ -30,9 +32,11 @@ import {
   type LessonFile,
   type SendPlan,
 } from '../src/features/flashcards/send/lesson-file';
+import { applyImageSources } from '../src/features/flashcards/send/lesson-image-plan';
+import { imageObjectPath, LESSON_IMAGE_BUCKET, storageSrc } from '../src/features/flashcards/study/lesson-images';
+import { FRONTEND_DIR, INBOX_DIR, lessonFiles } from './lesson-files';
+import { checkLocalImages, type LocalImage } from './lesson-images-node';
 
-const FRONTEND_DIR = path.resolve(__dirname, '..');
-const INBOX_DIR = path.resolve(FRONTEND_DIR, '..', 'lektionen');
 const SENT_DIR = path.join(INBOX_DIR, 'gesendet');
 const BATCH = 100;
 
@@ -71,17 +75,6 @@ function readEnv(file: string): { url: string; key: string } {
   const key = values.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) throw new Error(`${full}: EXPO_PUBLIC_SUPABASE_URL oder EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY fehlt`);
   return { url, key };
-}
-
-function lessonFiles(args: string[]): { files: string[]; fromInbox: boolean } {
-  if (args.length > 0) return { files: args.map((file) => path.resolve(process.cwd(), file)), fromInbox: false };
-  if (!existsSync(INBOX_DIR)) return { files: [], fromInbox: true };
-  const files = readdirSync(INBOX_DIR)
-    .filter((name) => name.toLowerCase().endsWith('.md') && name.toLowerCase() !== 'readme.md')
-    .map((name) => path.join(INBOX_DIR, name))
-    .filter((file) => statSync(file).isFile())
-    .sort();
-  return { files, fromInbox: true };
 }
 
 function ask(question: string, hidden = false): Promise<string> {
@@ -220,6 +213,27 @@ async function insertAll(client: SupabaseClient, table: string, rows: Record<str
   }
 }
 
+/** Bilder hochladen (privater Bucket, Name = SHA-256); schon vorhandene Dateien bleiben unangetastet. */
+async function uploadImages(client: SupabaseClient, organizationId: string, images: LocalImage[]): Promise<void> {
+  const done = new Set<string>();
+  for (const image of images) {
+    const objectPath = imageObjectPath(organizationId, image.sha256, image.extension);
+    if (done.has(objectPath)) continue;
+    done.add(objectPath);
+    const { error } = await client.storage
+      .from(LESSON_IMAGE_BUCKET)
+      .upload(objectPath, readFileSync(image.absolutePath), { contentType: image.contentType, upsert: false });
+    if (error) {
+      const status = String((error as { statusCode?: string | number }).statusCode ?? '');
+      if (status === '409' || /already exists|duplicate/i.test(error.message)) continue;
+      const hint = /bucket not found/i.test(error.message)
+        ? ' Fehlt die Migration 20261203170000_lesson_images.sql auf dem Server?'
+        : '';
+      throw new Error(`Bild ${image.src} hochladen: ${error.message}.${hint}`);
+    }
+  }
+}
+
 async function send(client: SupabaseClient, organizationId: string, plan: SendPlan): Promise<void> {
   const now = new Date().toISOString();
   const stamp = { created_at: now, updated_at: now };
@@ -327,15 +341,15 @@ async function main() {
   }
 
   // 1. Dateien lesen - bei Fehlern nichts senden
-  const lessons: { file: string; lesson: LessonFile }[] = files.map((file) => ({
-    file,
-    lesson: parseLessonFile(readFileSync(file, 'utf8')),
-  }));
-  const broken = lessons.filter((entry) => entry.lesson.problems.length > 0);
+  const parsed = files.map((file) => {
+    const lesson = parseLessonFile(readFileSync(file, 'utf8'));
+    return { file, lesson, images: checkLocalImages(file, lesson) };
+  });
+  const broken = parsed.filter((entry) => entry.lesson.problems.length + entry.images.problems.length > 0);
   if (broken.length > 0) {
     for (const entry of broken) {
       console.log(`\n${path.basename(entry.file)}:`);
-      for (const problem of entry.lesson.problems) console.log(`  - ${problem}`);
+      for (const problem of [...entry.lesson.problems, ...entry.images.problems]) console.log(`  - ${problem}`);
     }
     throw new Error('Bitte die Dateien korrigieren. Es wurde nichts gesendet.');
   }
@@ -359,6 +373,20 @@ async function main() {
     .maybeSingle();
   if (!noteType) throw new Error('Der Server kennt die Fachkarte noch nicht: zuerst die Migration uebertragen.');
 
+  // Bilder: lokales Ziel -> storage:lesson-images/<organisation>/<sha256>.<typ> (vor dem Plan, damit
+  // Vergleichsschluessel und gespeicherter Text das endgueltige Ziel enthalten)
+  const images = parsed.flatMap((entry) => entry.images.images);
+  const lessons: { file: string; lesson: LessonFile }[] = parsed.map((entry) => {
+    const bySrc = new Map(entry.images.images.map((image) => [image.src, image] as const));
+    return {
+      file: entry.file,
+      lesson: applyImageSources(entry.lesson, (src) => {
+        const image = bySrc.get(src);
+        return image ? storageSrc(imageObjectPath(organizationId, image.sha256, image.extension)) : null;
+      }),
+    };
+  });
+
   // 3. Plan
   const keys = [...new Set(lessons.flatMap((entry) => entry.lesson.cards.map((card) => card.question)))];
   const existingKeys = await loadExistingKeys(client, organizationId, [...new Set(keys.map(dedupeKeyOf))]);
@@ -374,6 +402,10 @@ async function main() {
   for (const entry of lessons) {
     const count = plan.notes.filter((note) => entry.lesson.cards.includes(note.card)).length;
     console.log(`${path.basename(entry.file)} - ${entry.lesson.lesson}: ${count} von ${entry.lesson.cards.length} neu`);
+  }
+  if (images.length > 0) {
+    console.log('Bilder (werden hochgeladen, wenn es sie noch nicht gibt):');
+    for (const image of images) console.log(`  + ${image.src} (${Math.ceil(image.bytes / 1024)} KB)`);
   }
   if (plan.lessons.length > 0) {
     console.log('Lektionen:');
@@ -407,6 +439,7 @@ async function main() {
       console.log('Abgebrochen. Nichts gesendet.');
       return;
     }
+    await uploadImages(client, organizationId, images);
     await send(client, organizationId, plan);
     console.log(`Gesendet: ${summary}. Das Handy holt sie beim naechsten Oeffnen der App.`);
   }

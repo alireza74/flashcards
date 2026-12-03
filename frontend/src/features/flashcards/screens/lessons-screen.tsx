@@ -1,6 +1,7 @@
 // Lektionsliste: drei Spuren zum Umschalten. Prozess / Technik gegliedert nach Stufe 1-3,
 // Tageslektionen ohne Stufe, neueste zuerst, mit Datum statt Nummer.
 // Je Lektion: Nummer (bzw. Datum), Titel, Status (ungelesen / gelesen) und Fortschrittsbalken der Karten.
+// Tageslektionen: Filter-Chips mit den obersten Bereichen ihrer Karten (z. B. SAP GTT, Expo), "Alle" vorgewaehlt.
 // Antippen oeffnet den Lesebildschirm (/lessons/<id>). Erklaerung: docs/lernen/21-lektionen.md
 
 import { useRouter } from 'expo-router';
@@ -12,14 +13,18 @@ import { addBreadcrumb } from '@/core/monitoring/breadcrumbs';
 import { AppText } from '@/shared/ui/app-text';
 import { BackButton } from '@/shared/ui/header-buttons';
 import { Screen } from '@/shared/ui/screen';
+import { ChipSelect } from '@/shared/ui/chip-select';
 import { SegmentedControl } from '@/shared/ui/segmented-control';
 import { ErrorState, LoadingState } from '@/shared/ui/states';
 import { radius, spacing, usePalette } from '@/shared/ui/theme';
 
 import { LessonProgressBar } from '../components/lesson-progress-bar';
 import {
+  areaNames,
+  dailyLessonAreas,
   dailyLessonDate,
   dailyLessons,
+  filterByArea,
   groupByLevel,
   listLessons,
   TRACKS,
@@ -30,8 +35,13 @@ import { useLocalQuery } from '../data/use-local-data';
 
 export function LessonsScreen() {
   const { t } = useTranslation();
-  const lessons = useLocalQuery(['lessons'], (db) => listLessons(db));
+  const lessons = useLocalQuery(['lessons'], async (db) => ({
+    list: await listLessons(db),
+    areas: await dailyLessonAreas(db),
+  }));
   const [chosenTrack, setTrack] = useState<Track | null>(null);
+  // '' = alle Bereiche (ein Bereich hat nie einen leeren Namen)
+  const [area, setArea] = useState('');
 
   if (lessons.isPending) {
     return (
@@ -51,10 +61,16 @@ export function LessonsScreen() {
   // Ohne eigene Wahl: die Spur, in der noch etwas ungelesen ist (sonst Prozess)
   const track =
     chosenTrack ??
-    TRACKS.find((candidate) => lessons.data.some((l) => l.track === candidate && l.readAt === null)) ??
+    TRACKS.find((candidate) => lessons.data.list.some((l) => l.track === candidate && l.readAt === null)) ??
     'process';
-  const groups = track === 'daily' ? [] : groupByLevel(lessons.data, track);
-  const daily = track === 'daily' ? dailyLessons(lessons.data) : [];
+  const groups = track === 'daily' ? [] : groupByLevel(lessons.data.list, track);
+  const areas = areaNames(lessons.data.areas);
+  // gewaehlter Bereich, den es nicht mehr gibt (z. B. Lektion geloescht): wieder alle
+  const activeArea = areas.includes(area) ? area : '';
+  const daily =
+    track === 'daily'
+      ? filterByArea(dailyLessons(lessons.data.list), lessons.data.areas, activeArea === '' ? null : activeArea)
+      : [];
 
   return (
     <Screen title={t('flashcards.lessons.title')} headerLeft={<BackButton />}>
@@ -65,6 +81,17 @@ export function LessonsScreen() {
           value={track}
           onChange={setTrack}
         />
+        {track === 'daily' && areas.length > 1 ? (
+          <ChipSelect
+            label={t('flashcards.lessons.areaFilter')}
+            value={activeArea}
+            onChange={setArea}
+            options={[
+              { value: '', label: t('flashcards.lessons.allAreas') },
+              ...areas.map((name) => ({ value: name, label: name })),
+            ]}
+          />
+        ) : null}
         {groups.length === 0 && daily.length === 0 ? (
           <View style={styles.empty}>
             <AppText>{t('flashcards.lessons.empty')}</AppText>

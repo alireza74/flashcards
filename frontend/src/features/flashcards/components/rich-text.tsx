@@ -9,6 +9,9 @@
 // - Tabelle: seitlich scrollbar, Rahmen, Kopfzeile fett (components/rich-text-blocks.tsx)
 // - :::pitfall / :::important / :::exam: farbiger Hinweiskasten; :::solution: aufklappbare Loesung
 //   (Inhalt eines Kastens wird mit denselben Regeln gezeigt, auch verschachtelt)
+// - :::quiz: Quizfrage mit Antwortknoepfen (components/quiz-view.tsx); onQuizAnswered(id) bei der ersten
+//   Antwort - in Lektionen und Karten gleich
+// - ![Text](storage:...): Bild mit Zwischenspeicher und Vollbild-Zoom (components/lesson-image.tsx)
 
 import { Fragment, useMemo, type ReactNode } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -17,11 +20,20 @@ import { radius, spacing, usePalette } from '@/shared/ui/theme';
 
 import { isShortText, parseRichText, type Block, type Inline } from '../study/rich-text';
 import { DiagramView } from './diagram-view';
+import { LessonImage } from './lesson-image';
+import { QuizView } from './quiz-view';
 import { CalloutBox, SolutionBox, TableView } from './rich-text-blocks';
 
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 
-export function RichText({ source, variant = 'card' }: { source: string; variant?: 'card' | 'document' }) {
+type Props = {
+  source: string;
+  variant?: 'card' | 'document';
+  /** erste Antwort auf Quizfrage id (laufende Nummer im Text) */
+  onQuizAnswered?: (id: number) => void;
+};
+
+export function RichText({ source, variant = 'card', onQuizAnswered }: Props) {
   const palette = usePalette();
   const blocks = useMemo(() => parseRichText(source), [source]);
   const isDocument = variant === 'document';
@@ -111,6 +123,17 @@ export function RichText({ source, variant = 'card' }: { source: string; variant
             </CalloutBox>
           );
         }
+        case 'quiz':
+          return (
+            <QuizView
+              key={index}
+              quiz={block.quiz}
+              renderInline={renderInline}
+              onAnswered={onQuizAnswered ? () => onQuizAnswered(block.id) : undefined}
+            />
+          );
+        case 'image':
+          return <LessonImage key={`${index}-${block.src}`} src={block.src} caption={block.caption} />;
         case 'code':
           return (
             <ScrollView

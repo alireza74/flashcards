@@ -21,6 +21,9 @@ export const colors = {
     warningSurface: '#FFF7C2',
     accent: '#8E4EC6',
     accentSurface: '#F7EDFE',
+    // Quiz: richtige Antwort (Schrift auf Flaeche mind. 4.5:1)
+    success: '#18794E',
+    successSurface: '#E9F9EE',
   },
   dark: {
     text: '#ECEDEE',
@@ -38,6 +41,8 @@ export const colors = {
     warningSurface: '#302008',
     accent: '#BF7AF0',
     accentSurface: '#2D1B3D',
+    success: '#3DD68C',
+    successSurface: '#132D21',
   },
 } as const;
 

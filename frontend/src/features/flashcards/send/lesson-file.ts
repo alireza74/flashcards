@@ -18,6 +18,8 @@
 // Ohne Lektionstext: nur Karten, wie vor dem Baustein "Lektionen".
 
 import { normalizeDedupeKey } from '../data/dedupe-key';
+import { localImageProblem } from '../study/lesson-images';
+import { findImageRefs, findQuizProblems } from '../study/rich-text';
 
 export type LessonCard = {
   /** Zeile von "## Karte" (fuer Meldungen) */
@@ -193,8 +195,31 @@ export function parseLessonFile(text: string): LessonFile {
   }
   finish();
 
+  if (body) for (const problem of findQuizProblems(body)) problems.push(`Lektionstext ${problem}`);
+  for (const ref of fileImageRefs(body, cards)) {
+    const problem = localImageProblem(ref.src);
+    if (problem) problems.push(`${ref.where}: ${problem}`);
+  }
+
   if (cards.length === 0 && !body) problems.push('keine Karte gefunden ("## Karte")');
   return { lesson, date: header.datum || null, info, cards, problems };
+}
+
+export type FileImageRef = { src: string; caption: string; where: string };
+
+function fileImageRefs(body: string, cards: LessonCard[]): FileImageRef[] {
+  const refs: FileImageRef[] = findImageRefs(body).map((ref) => ({ ...ref, where: `Lektionstext Zeile ${ref.line}` }));
+  for (const card of cards) {
+    for (const text of [card.question, card.answer, card.explanation]) {
+      for (const ref of findImageRefs(text)) refs.push({ ...ref, where: `Karte Zeile ${card.line}` });
+    }
+  }
+  return refs;
+}
+
+/** Alle Bilder einer Lektionsdatei (Lektionstext und Karten), fuer cards:check und cards:send. */
+export function lessonImageRefs(file: LessonFile): FileImageRef[] {
+  return fileImageRefs(file.info?.body ?? '', file.cards);
 }
 
 /** Kopfangaben der Lektion pruefen (nur bei vorhandenem Lektionstext). */

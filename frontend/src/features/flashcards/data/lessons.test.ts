@@ -13,10 +13,13 @@ import { lessonRow } from '../test-helpers/rows';
 import type { DataContext } from './context';
 import { createDeck, deleteDeckTree } from './decks';
 import {
+  areaNames,
   countUnreadLessons,
+  dailyLessonAreas,
   dailyLessonDate,
   dailyLessons,
   deleteLesson,
+  filterByArea,
   getLesson,
   groupByLevel,
   listLessons,
@@ -200,6 +203,31 @@ describe('Tageslektionen', () => {
     ]);
     expect(dailyLessonDate('D20261203')).toBe('03.12.2026');
     expect(dailyLessonDate('P001')).toBeNull();
+  });
+
+  it('Bereiche = oberste Stapel ihrer Karten; Filter je Bereich', async () => {
+    const { ctx, deckId } = await setup();
+    const gtt = await createDeck(ctx, { name: 'GTT', parentId: null, kind: 'general', lang: null }, null);
+    const sub = await createDeck(ctx, { name: 'Events', parentId: gtt, kind: 'general', lang: null }, null);
+    const a = await addLesson(ctx, deckId, 'D20261202');
+    const b = await addLesson(ctx, deckId, 'D20261203');
+    await addLesson(ctx, deckId, 'P001');
+    await addCards(ctx, deckId, 1, 'tm', a);
+    await addCards(ctx, sub, 1, 'gtt', a);
+    await addCards(ctx, sub, 1, 'gtt', b);
+    const gone = await addCards(ctx, deckId, 1, 'weg', b);
+    await ctx.db.runAsync('UPDATE cards SET deleted_at = ? WHERE id = ?', [NOW, gone[0]]);
+
+    const areas = await dailyLessonAreas(ctx.db);
+    expect(areas.get(a)?.sort()).toEqual(['GTT', 'SAP TM']);
+    expect(areas.get(b)).toEqual(['GTT']);
+    expect(areas.has('lesson-P001')).toBe(false);
+    expect(areaNames(areas)).toEqual(['GTT', 'SAP TM']);
+
+    const daily = dailyLessons(await listLessons(ctx.db));
+    expect(filterByArea(daily, areas, 'SAP TM').map((l) => l.code)).toEqual(['D20261202']);
+    expect(filterByArea(daily, areas, 'GTT').map((l) => l.code)).toEqual(['D20261203', 'D20261202']);
+    expect(filterByArea(daily, areas, null)).toHaveLength(2);
   });
 });
 

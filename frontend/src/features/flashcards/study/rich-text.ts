@@ -8,6 +8,9 @@
 //   :::art Titel   Kasten bis zur naechsten Zeile ":::" (Inhalt wieder mit diesen Regeln, auch verschachtelt);
 //                  art: solution (aufklappbare Loesung), pitfall (Typische Falle), important (Wichtig),
 //                  exam (Pruefungsrelevant); Titel optional. Ohne schliessendes ::: normaler Text.
+//   :::quiz        Quizfrage bis ":::" (Regeln in study/quiz.ts); fehlerhaft = normaler Text
+//   ![Text](ziel)  Bild auf eigener Zeile; die App zeigt nur Ziele "storage:lesson-images/..." (cards:send
+//                  laedt eigene Bilder hoch und schreibt das Ziel um); Text = Bildunterschrift
 //   # / ## / ###   Ueberschrift (Stufe 1-3, Leerzeichen nach # noetig)
 //   - / * / 1.     Listenpunkt
 //   ---            Trennlinie; alles danach ist "Nebeninfo" (kleiner, grau) - z. B. Erklaerung, Quelle
@@ -16,10 +19,11 @@
 // Im Text:
 //   **fett**   `Code`   [Text](https://...) = Link   \* \` \\ \[ = Zeichen ohne Formatierung
 //
-// Bewusst NICHT: _kursiv_ (Unterstriche stehen in SAP-Namen wie /SCMTMS/C_PLN_UI). Bilder kommen spaeter.
+// Bewusst NICHT: _kursiv_ (Unterstriche stehen in SAP-Namen wie /SCMTMS/C_PLN_UI).
 // Links nur mit http:// oder https:// - alles andere bleibt normaler Text.
 
 import { diagramToPlain, parseDiagram, type Diagram } from './diagram';
+import { parseQuiz, type Quiz } from './quiz';
 
 export type Inline = { text: string; bold?: boolean; code?: boolean; link?: string };
 
@@ -34,6 +38,9 @@ export type Block =
   | { type: 'diagram'; diagram: Diagram }
   | { type: 'table'; align: CellAlign[]; header: Inline[][]; rows: Inline[][][] }
   | { type: 'callout'; kind: CalloutKind; title: Inline[] | null; blocks: Block[] }
+  /** id: laufende Nummer der Quizfragen im ganzen Text (0, 1, ...), auch in Kaesten */
+  | { type: 'quiz'; id: number; quiz: Quiz }
+  | { type: 'image'; caption: string; src: string }
   | { type: 'rule' };
 
 const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
@@ -44,6 +51,9 @@ const HEADING = /^\s*(#{1,3})\s+(.+?)\s*$/;
 const CALLOUT_OPEN = /^\s*:::\s*(solution|pitfall|important|exam)(?:\s+(.*?))?\s*$/i;
 const CALLOUT_ANY_OPEN = /^\s*:::\s*\S/;
 const CALLOUT_CLOSE = /^\s*:::\s*$/;
+const QUIZ_OPEN = /^\s*:::\s*quiz\s*$/i;
+// Bild auf eigener Zeile: ![Bildunterschrift](ziel) - Ziel ohne Leerzeichen
+const IMAGE = /^\s*!\[([^\]]*)\]\(([^\s)]+)\)\s*$/;
 // Trennzeile einer Tabelle: |---|:--:|---:| (mindestens ein Strich zwischen Zellen)
 const TABLE_SEPARATOR = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
 
@@ -151,6 +161,19 @@ export function parseInline(text: string): Inline[] {
 }
 
 export function parseRichText(source: string): Block[] {
+  const blocks = parseBlocks(source);
+  let next = 0;
+  const number = (list: Block[]) => {
+    for (const block of list) {
+      if (block.type === 'quiz') block.id = next++;
+      else if (block.type === 'callout') number(block.blocks);
+    }
+  };
+  number(blocks);
+  return blocks;
+}
+
+function parseBlocks(source: string): Block[] {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
   const blocks: Block[] = [];
   let paragraph: string[] = [];
@@ -183,6 +206,24 @@ export function parseRichText(source: string): Block[] {
         continue;
       }
     }
+    if (QUIZ_OPEN.test(line)) {
+      const end = findCalloutEnd(lines, i);
+      const parsed = end === -1 ? null : parseQuiz(lines.slice(i + 1, end).join('\n')).quiz;
+      if (parsed) {
+        closeParagraph();
+        closeList();
+        blocks.push({ type: 'quiz', id: -1, quiz: parsed });
+        i = end;
+        continue;
+      }
+    }
+    const image = IMAGE.exec(line);
+    if (image) {
+      closeParagraph();
+      closeList();
+      blocks.push({ type: 'image', caption: image[1].trim(), src: image[2] });
+      continue;
+    }
     const callout = CALLOUT_OPEN.exec(line);
     if (callout) {
       const end = findCalloutEnd(lines, i);
@@ -194,7 +235,7 @@ export function parseRichText(source: string): Block[] {
           type: 'callout',
           kind: callout[1].toLowerCase() as CalloutKind,
           title: title ? parseInline(title) : null,
-          blocks: parseRichText(lines.slice(i + 1, end).join('\n')),
+          blocks: parseBlocks(lines.slice(i + 1, end).join('\n')),
         });
         i = end;
         continue;
@@ -278,12 +319,81 @@ function blocksToPlain(blocks: Block[]): string {
           return [block.title ? inlineText(block.title) : '', blocksToPlain(block.blocks)]
             .filter((text) => text !== '')
             .join('\n');
+        case 'quiz':
+          return [inlineText(block.quiz.question), ...block.quiz.options.map((o) => `- ${inlineText(o.text)}`)].join('\n');
+        case 'image':
+          return block.caption;
         case 'rule':
           return '';
       }
     })
     .filter((text) => text !== '')
     .join('\n');
+}
+
+/** Anzahl der (gueltigen) Quizfragen im Text - "gelesen" erst, wenn alle beantwortet sind. */
+export function countQuizzes(source: string): number {
+  const count = (list: Block[]): number =>
+    list.reduce((sum, block) => sum + (block.type === 'quiz' ? 1 : block.type === 'callout' ? count(block.blocks) : 0), 0);
+  return count(parseRichText(source));
+}
+
+export type ImageRef = { caption: string; src: string; line: number };
+
+/** Geht die Zeilen ausserhalb von Codebloecken durch; visit kann einen Index zurueckgeben, ab dem weitergeht. */
+function scanLines(lines: string[], visit: (index: number) => number | void): void {
+  let inCode = false;
+  for (let i = 0; i < lines.length; i++) {
+    if (FENCE.test(lines[i]) || /^\s*```\s*$/.test(lines[i])) {
+      inCode = !inCode;
+      continue;
+    }
+    if (inCode) continue;
+    const skipTo = visit(i);
+    if (typeof skipTo === 'number') i = skipTo;
+  }
+}
+
+const splitLines = (source: string) => source.replace(/\r\n?/g, '\n').split('\n');
+
+/** Probleme aller Quiz-Bloecke (Zeilennummern ab 1, bezogen auf den uebergebenen Text). */
+export function findQuizProblems(source: string): string[] {
+  const lines = splitLines(source);
+  const problems: string[] = [];
+  scanLines(lines, (i) => {
+    if (!QUIZ_OPEN.test(lines[i])) return;
+    const end = findCalloutEnd(lines, i);
+    if (end === -1) {
+      problems.push(`Zeile ${i + 1}: Quiz ohne schliessendes ":::"`);
+      return;
+    }
+    for (const problem of parseQuiz(lines.slice(i + 1, end).join('\n')).problems) {
+      problems.push(`Zeile ${i + 1}: ${problem}`);
+    }
+    return end;
+  });
+  return problems;
+}
+
+/** Alle Bilder (eigene Zeile) ausserhalb von Codebloecken. */
+export function findImageRefs(source: string): ImageRef[] {
+  const lines = splitLines(source);
+  const refs: ImageRef[] = [];
+  scanLines(lines, (i) => {
+    const image = IMAGE.exec(lines[i]);
+    if (image) refs.push({ caption: image[1].trim(), src: image[2], line: i + 1 });
+  });
+  return refs;
+}
+
+/** Bildziele ersetzen (cards:send: lokaler Pfad -> storage:...); Codebloecke bleiben unveraendert. */
+export function replaceImageSources(source: string, replace: (src: string) => string): string {
+  const lines = splitLines(source);
+  scanLines(lines, (i) => {
+    const image = IMAGE.exec(lines[i]);
+    if (image) lines[i] = `![${image[1]}](${replace(image[2])})`;
+  });
+  return lines.join('\n');
 }
 
 /** Reiner Text ohne Formatzeichen - fuer Listen, Vergleichsschluessel und kurze Vorschauen. */
