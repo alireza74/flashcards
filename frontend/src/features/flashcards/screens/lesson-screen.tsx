@@ -1,6 +1,8 @@
 // Lesebildschirm einer Lektion: Text (RichText, variant "document"), Quellen, Fortschritt der Karten.
 // Unten: ungelesen -> "Gelesen, Karten freischalten" (setzt read_at); gelesen -> "Karten lernen"
 // (Lernsitzung nur mit den Karten dieser Lektion: /study?lesson=<id>).
+// Am Ende: "Lektion loeschen" mit Rueckfrage (Lektion, ihre Notizen und Karten; data/lessons.ts deleteLesson).
+// Tageslektion (Spur daily): Datum statt Nummer, keine Stufe.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +10,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
+import { ConfirmButton } from '@/shared/ui/confirm-button';
+import { FormMessage } from '@/shared/ui/form-message';
 import { BackButton } from '@/shared/ui/header-buttons';
 import { Screen } from '@/shared/ui/screen';
 import { ErrorState, LoadingState } from '@/shared/ui/states';
@@ -15,7 +19,7 @@ import { spacing, usePalette } from '@/shared/ui/theme';
 
 import { LessonProgressBar } from '../components/lesson-progress-bar';
 import { RichText } from '../components/rich-text';
-import { getLesson, markLessonRead } from '../data/lessons';
+import { dailyLessonDate, deleteLesson, getLesson, markLessonRead } from '../data/lessons';
 import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 import { loadStudyCards } from '../study/queue';
 
@@ -40,6 +44,7 @@ export function LessonScreen() {
     return { lesson, studyCount: load.learning.length + load.queue.length };
   });
   const markRead = useLocalMutation((ctx, lessonId: string) => markLessonRead(ctx, lessonId));
+  const remove = useLocalMutation((ctx, lessonId: string) => deleteLesson(ctx, lessonId));
 
   if (details.isPending) {
     return (
@@ -61,6 +66,7 @@ export function LessonScreen() {
 
   const { lesson, studyCount } = details.data;
   const read = lesson.readAt !== null;
+  const date = lesson.track === 'daily' ? dailyLessonDate(lesson.code) : null;
 
   const footer = read ? (
     <View style={styles.footer}>
@@ -84,12 +90,14 @@ export function LessonScreen() {
   );
 
   return (
-    <Screen title={lesson.code} headerLeft={<BackButton />} footer={footer}>
+    <Screen title={date ?? lesson.code} headerLeft={<BackButton />} footer={footer}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.head}>
           <AppText variant="title">{lesson.title}</AppText>
           <AppText tone="secondary">
-            {t(`flashcards.lessons.tracks.${lesson.track}`)} · {t('flashcards.lessons.level', { level: lesson.level })}
+            {date
+              ? t('flashcards.lessons.dailyOf', { date })
+              : `${t(`flashcards.lessons.tracks.${lesson.track}`)} · ${t('flashcards.lessons.level', { level: lesson.level })}`}
             {' · '}
             {read
               ? t('flashcards.lessons.readOn', {
@@ -117,6 +125,16 @@ export function LessonScreen() {
             ) : null}
           </View>
         ) : null}
+
+        <View style={[styles.section, styles.progress, { borderColor: palette.border }]}>
+          {remove.isError ? <FormMessage tone="error" text={t('flashcards.lessons.deleteError')} /> : null}
+          <ConfirmButton
+            title={t('flashcards.lessons.delete')}
+            confirmText={t('flashcards.lessons.deleteConfirm')}
+            cancelTitle={t('common.cancel')}
+            onConfirm={() => remove.mutate(lesson.id, { onSuccess: () => router.back() })}
+          />
+        </View>
       </ScrollView>
     </Screen>
   );

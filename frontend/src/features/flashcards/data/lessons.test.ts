@@ -11,8 +11,17 @@ import { saveRow } from '../sync/local-write';
 import { createMigratedTestDb, type TestDb } from '../test-helpers/node-local-db';
 import { lessonRow } from '../test-helpers/rows';
 import type { DataContext } from './context';
-import { createDeck } from './decks';
-import { countUnreadLessons, getLesson, groupByLevel, listLessons, markLessonRead } from './lessons';
+import { createDeck, deleteDeckTree } from './decks';
+import {
+  countUnreadLessons,
+  dailyLessonDate,
+  dailyLessons,
+  deleteLesson,
+  getLesson,
+  groupByLevel,
+  listLessons,
+  markLessonRead,
+} from './lessons';
 import { createNote } from './notes';
 import { getPensum } from './pensum';
 import { getDeckCounts } from './stats';
@@ -175,5 +184,72 @@ describe('Fortschritt je Lektion', () => {
     ]);
     expect(groupByLevel(lessons, 'technical').map((g) => g.level)).toEqual([2]);
     expect(await countUnreadLessons(ctx.db)).toEqual({ total: 4, unread: 3 });
+  });
+});
+
+describe('Tageslektionen', () => {
+  it('neueste zuerst, Datum aus der Nummer', async () => {
+    const { ctx, deckId } = await setup();
+    await addLesson(ctx, deckId, 'D20261202');
+    await addLesson(ctx, deckId, 'D20261203');
+    await addLesson(ctx, deckId, 'P001');
+    const daily = dailyLessons(await listLessons(ctx.db));
+    expect(daily.map((l) => [l.code, l.track, l.position])).toEqual([
+      ['D20261203', 'daily', 20261203],
+      ['D20261202', 'daily', 20261202],
+    ]);
+    expect(dailyLessonDate('D20261203')).toBe('03.12.2026');
+    expect(dailyLessonDate('P001')).toBeNull();
+  });
+});
+
+describe('Lektion loeschen', () => {
+  const alive = async (db: TestDb, table: string, ids: string[]) =>
+    (
+      await db.getAllAsync<{ id: string }>(
+        `SELECT id FROM ${table} WHERE deleted_at IS NULL AND id IN (${ids.map(() => '?').join(', ')})`,
+        ids,
+      )
+    ).map((row) => row.id);
+
+  it('loescht Lektion, ihre Notizen und Karten - auch in anderen Bereichen; andere Karten bleiben', async () => {
+    const { ctx, deckId } = await setup();
+    const otherDeck = await createDeck(ctx, { name: 'Claude', parentId: null, kind: 'general', lang: null }, null);
+    const lessonId = await addLesson(ctx, deckId, 'D20261203');
+    const own = await addCards(ctx, deckId, 1, 'eigen', lessonId);
+    const elsewhere = await addCards(ctx, otherDeck, 1, 'anderswo', lessonId);
+    const unrelated = await addCards(ctx, otherDeck, 1, 'fremd', null);
+
+    await deleteLesson(ctx, lessonId);
+
+    expect(await alive(ctx.db, 'lessons', [lessonId])).toEqual([]);
+    expect(await alive(ctx.db, 'cards', [...own, ...elsewhere])).toEqual([]);
+    expect(await alive(ctx.db, 'cards', unrelated)).toEqual(unrelated);
+    const notes = await ctx.db.getAllAsync<{ n: number }>(
+      'SELECT count(*) AS n FROM notes WHERE lesson_id = ? AND deleted_at IS NULL',
+      [lessonId],
+    );
+    expect(notes[0].n).toBe(0);
+    expect(await listLessons(ctx.db)).toEqual([]);
+    // Loeschungen gehen per Abgleich auf den Server
+    const queued = await ctx.db.getAllAsync<{ n: number }>(
+      "SELECT count(*) AS n FROM sync_outbox WHERE table_name = 'lessons'",
+      [],
+    );
+    expect(queued[0].n).toBeGreaterThan(0);
+  });
+
+  it('Bereich loeschen nimmt seine Lektionen mit, samt deren Karten in anderen Bereichen', async () => {
+    const { ctx, deckId } = await setup();
+    const otherDeck = await createDeck(ctx, { name: 'Claude', parentId: null, kind: 'general', lang: null }, null);
+    const lessonId = await addLesson(ctx, deckId, 'P001');
+    const elsewhere = await addCards(ctx, otherDeck, 1, 'anderswo', lessonId);
+    const unrelated = await addCards(ctx, otherDeck, 1, 'fremd', null);
+
+    await deleteDeckTree(ctx, deckId);
+
+    expect(await alive(ctx.db, 'lessons', [lessonId])).toEqual([]);
+    expect(await alive(ctx.db, 'cards', elsewhere)).toEqual([]);
+    expect(await alive(ctx.db, 'cards', unrelated)).toEqual(unrelated);
   });
 });

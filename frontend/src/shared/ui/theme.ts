@@ -15,6 +15,12 @@ export const colors = {
     danger: '#CE2C31',
     dangerSurface: '#FFEFEF',
     infoSurface: '#E6F4FE',
+    // Hinweisboxen im Kartentext: Schrift auf der passenden Flaeche, Kontrast mind. 4.5:1
+    infoText: '#0B63B0',
+    warning: '#975800',
+    warningSurface: '#FFF7C2',
+    accent: '#8E4EC6',
+    accentSurface: '#F7EDFE',
   },
   dark: {
     text: '#ECEDEE',
@@ -27,6 +33,11 @@ export const colors = {
     danger: '#FF6369',
     dangerSurface: '#3B1219',
     infoSurface: '#0D2847',
+    infoText: '#70B8FF',
+    warning: '#FFCA16',
+    warningSurface: '#302008',
+    accent: '#BF7AF0',
+    accentSurface: '#2D1B3D',
   },
 } as const;
 

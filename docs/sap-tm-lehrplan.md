@@ -286,6 +286,10 @@ Regeln:
 
 ## App-Baustein "Lektionen" (gebaut 03.12.2026, Erklaerung docs/lernen/21-lektionen.md)
 
+Ergaenzt am 03.12.2026 (docs/lernen/23-tageslektionen-und-textbloecke.md): Tabellen, Kaesten fuer
+Typische Falle / Wichtig / Pruefungsrelevant, aufklappbare Loesung fuer Uebungen, Lektion loeschen,
+dritte Spur "Tageslektionen" (unabhaengig vom Lehrplan).
+
 - Lektionsdatei = heutiges Kartenformat plus Lektionstext vor der ersten Karte; Nummer (P001/T001) und
   Stufe im Kopf.
 - `cards:send` legt Lektion (Nummer, Stufe, Titel, Text, Quellen) und ihre Karten an.

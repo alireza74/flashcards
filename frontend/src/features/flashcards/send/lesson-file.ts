@@ -4,6 +4,7 @@
 //
 // Aufbau einer Datei:
 //   ---                         Kopf: bereich, lektion, datum; fuer eine Lektion mit Text dazu nummer, stufe
+//                               (Tageslektion: nummer D + Datum, z. B. D20261203; stufe entfaellt)
 //   bereich: SAP TM > Planung         (optional quellen)
 //   lektion: T012 BOPF lesen
 //   nummer: T012
@@ -28,20 +29,20 @@ export type LessonCard = {
   source: string;
 };
 
-export type LessonTrack = 'process' | 'technical';
+export type LessonTrack = 'process' | 'technical' | 'daily';
 
 /** Lektion mit Text (nur wenn die Datei einen Lektionstext hat). */
 export type LessonInfo = {
-  /** Nummer im Lehrplan, z. B. P001 / T001 (Grossbuchstaben) */
+  /** Nummer im Lehrplan, z. B. P001 / T001, oder Tageslektion D20261203 (Grossbuchstaben) */
   code: string;
-  /** P = Prozess, T = Technik */
+  /** P = Prozess, T = Technik, D = Tageslektion */
   track: LessonTrack;
   level: 1 | 2 | 3;
   /** Lektionsname ohne vorangestellte Nummer */
   title: string;
   body: string;
   sources: string | null;
-  /** Zahl aus der Nummer (P012 -> 12), Reihenfolge in der Liste */
+  /** Zahl aus der Nummer (P012 -> 12, D20261203 -> 20261203), Reihenfolge in der Liste */
   position: number;
   /** Bereich der Lektion (aus dem Kopf) */
   areaPath: string[];
@@ -59,6 +60,16 @@ const CARD_START = /^##\s*Karte\b/i;
 const FIELD = /^(Bereich|Frage|Antwort|Erkl(?:ä|ae)rung|Quelle)\s*:\s?(.*)$/i;
 const FENCE = /^\s*```/;
 const LESSON_CODE = /^([PT])(\d{1,4})$/i;
+// Tageslektion: D + Datum JJJJMMTT
+const DAILY_CODE = /^D(\d{4})(\d{2})(\d{2})$/i;
+// Vorangestellte Nummer im Lektionsnamen ("T012 BOPF lesen", "D20261203 Heute gelernt")
+const CODE_PREFIX = /^(?:[PT]\d{1,4}|D\d{8})\s+/i;
+
+/** Echtes Kalenderdatum? (D20260231 ist keins) */
+function isRealDate(year: number, month: number, day: number): boolean {
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
 // Zusammenfassung der Sitzung nach den Karten ("**Nicht aufgenommen:** ...") gehoert nicht zur letzten Karte
 const END_OF_CARDS = /^\*\*(Nicht aufgenommen|Anzahl)/i;
 
@@ -195,25 +206,32 @@ function readLessonInfo(
   problems: string[],
 ): LessonInfo | null {
   const before = problems.length;
-  const code = LESSON_CODE.exec(header.nummer ?? '');
-  if (!header.nummer) problems.push('Kopf: "nummer" fehlt (Lektionstext vorhanden, z. B. nummer: P001)');
-  else if (!code) problems.push(`Kopf: nummer "${header.nummer}" ungueltig (P oder T und Zahl, z. B. P001)`);
-  const level = Number(header.stufe);
-  if (!header.stufe) problems.push('Kopf: "stufe" fehlt (Lektionstext vorhanden, 1 bis 3)');
+  const nummer = header.nummer ?? '';
+  const daily = DAILY_CODE.exec(nummer);
+  const code = daily ? null : LESSON_CODE.exec(nummer);
+  if (!nummer) problems.push('Kopf: "nummer" fehlt (Lektionstext vorhanden, z. B. nummer: P001)');
+  else if (daily && !isRealDate(Number(daily[1]), Number(daily[2]), Number(daily[3])))
+    problems.push(`Kopf: nummer "${nummer}" ist kein gueltiges Datum (D + JJJJMMTT, z. B. D20261203)`);
+  else if (!daily && !code)
+    problems.push(`Kopf: nummer "${nummer}" ungueltig (P oder T und Zahl, z. B. P001, oder D + Datum, z. B. D20261203)`);
+  // Tageslektion: keine Stufe (gespeichert als 1); eine angegebene Stufe muss trotzdem gueltig sein
+  const level = header.stufe ? Number(header.stufe) : daily ? 1 : NaN;
+  if (!header.stufe && !daily) problems.push('Kopf: "stufe" fehlt (Lektionstext vorhanden, 1 bis 3)');
   else if (![1, 2, 3].includes(level)) problems.push(`Kopf: stufe "${header.stufe}" ungueltig (1 bis 3)`);
   if (areaPath.length === 0) problems.push('Kopf: "bereich" fehlt (fuer die Lektion)');
-  if (problems.length > before || !code) return null;
+  if (problems.length > before || (!daily && !code)) return null;
 
   // "T012 BOPF lesen" -> Titel "BOPF lesen" (eine vorangestellte Nummer faellt weg)
-  const title = lesson.replace(/^[PT]\d{1,4}\s+/i, '').trim() || lesson;
+  const title = lesson.replace(CODE_PREFIX, '').trim() || lesson;
+  const track: LessonTrack = daily ? 'daily' : code![1].toUpperCase() === 'P' ? 'process' : 'technical';
   return {
-    code: code[0].toUpperCase(),
-    track: code[1].toUpperCase() === 'P' ? 'process' : 'technical',
+    code: nummer.toUpperCase(),
+    track,
     level: level as 1 | 2 | 3,
     title: title.slice(0, 200),
     body,
     sources: header.quellen ? header.quellen.slice(0, 2000) : null,
-    position: Number(code[2]),
+    position: daily ? Number(`${daily[1]}${daily[2]}${daily[3]}`) : Number(code![2]),
     areaPath,
   };
 }

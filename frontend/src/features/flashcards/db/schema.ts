@@ -227,8 +227,41 @@ ALTER TABLE notes ADD COLUMN lesson_id TEXT REFERENCES lessons (id);
 CREATE INDEX notes_lesson_idx ON notes (lesson_id) WHERE lesson_id IS NOT NULL;
 `;
 
+// Migration 4 (03.12.2026): dritte Spur "daily" (Tageslektionen). SQLite kann eine CHECK-Bedingung nicht
+// aendern, daher wird die Tabelle neu angelegt (Verfahren laut SQLite-Doku "ALTER TABLE", 12 Schritte):
+// neue Tabelle, Daten kopieren, alte loeschen, neue umbenennen. Das geht nur mit ausgeschalteten
+// Fremdschluesseln - der Lauf steht deshalb in MIGRATIONS_WITHOUT_FOREIGN_KEYS (db/transactions.ts schaltet
+// sie vorher aus, prueft am Ende mit foreign_key_check und schaltet sie wieder ein).
+// notes.lesson_id verweist ueber den Namen "lessons" und zeigt danach auf die neue Tabelle.
+const MIGRATION_4 = `
+CREATE TABLE lessons_new (
+  id              TEXT PRIMARY KEY NOT NULL,
+  organization_id TEXT NOT NULL,
+  deck_id         TEXT NOT NULL REFERENCES decks (id),
+  code            TEXT NOT NULL,
+  track           TEXT NOT NULL CHECK (track IN ('process', 'technical', 'daily')),
+  level           INTEGER NOT NULL CHECK (level BETWEEN 1 AND 3),
+  title           TEXT NOT NULL,
+  body            TEXT NOT NULL DEFAULT '',
+  sources         TEXT,
+  position        INTEGER NOT NULL DEFAULT 0,
+  read_at         INTEGER,
+  ${SYNC_COLUMNS}
+);
+INSERT INTO lessons_new (id, organization_id, deck_id, code, track, level, title, body, sources, position,
+                         read_at, created_at, updated_at, deleted_at)
+  SELECT id, organization_id, deck_id, code, track, level, title, body, sources, position,
+         read_at, created_at, updated_at, deleted_at FROM lessons;
+DROP TABLE lessons;
+ALTER TABLE lessons_new RENAME TO lessons;
+CREATE INDEX lessons_deck_idx ON lessons (deck_id);
+`;
+
 /** Migrationen in Reihenfolge; Index + 1 = Versionsnummer in PRAGMA user_version. */
-export const LOCAL_DB_MIGRATIONS: readonly string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3];
+export const LOCAL_DB_MIGRATIONS: readonly string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4];
+
+/** Versionsnummern der Migrationen, die mit ausgeschalteten Fremdschluesseln laufen (Tabelle neu anlegen). */
+export const MIGRATIONS_WITHOUT_FOREIGN_KEYS: ReadonlySet<number> = new Set([4]);
 
 /** Tabellen, die mit Supabase abgeglichen werden - in der Reihenfolge, in der gesendet wird (Fremdschluessel). */
 export const SYNCED_TABLES = [

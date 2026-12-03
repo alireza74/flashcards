@@ -3,6 +3,11 @@
 // Bloecke (je Zeile erkannt):
 //   ```            Codeblock bis zur naechsten ```-Zeile (Inhalt bleibt genau so, wie er ist)
 //   ```diagram     Ablaufdiagramm (Kaesten und Pfeile), Regeln in study/diagram.ts
+//   | a | b |      Tabelle: Kopfzeile, dann Trennzeile |---|:--:|---:| (Ausrichtung), dann Zeilen;
+//                  \| ist ein Strich im Zelltext
+//   :::art Titel   Kasten bis zur naechsten Zeile ":::" (Inhalt wieder mit diesen Regeln, auch verschachtelt);
+//                  art: solution (aufklappbare Loesung), pitfall (Typische Falle), important (Wichtig),
+//                  exam (Pruefungsrelevant); Titel optional. Ohne schliessendes ::: normaler Text.
 //   # / ## / ###   Ueberschrift (Stufe 1-3, Leerzeichen nach # noetig)
 //   - / * / 1.     Listenpunkt
 //   ---            Trennlinie; alles danach ist "Nebeninfo" (kleiner, grau) - z. B. Erklaerung, Quelle
@@ -18,12 +23,17 @@ import { diagramToPlain, parseDiagram, type Diagram } from './diagram';
 
 export type Inline = { text: string; bold?: boolean; code?: boolean; link?: string };
 
+export type CalloutKind = 'solution' | 'pitfall' | 'important' | 'exam';
+export type CellAlign = 'left' | 'center' | 'right';
+
 export type Block =
   | { type: 'paragraph'; lines: Inline[][] }
   | { type: 'heading'; level: 1 | 2 | 3; text: Inline[] }
   | { type: 'list'; ordered: boolean; items: Inline[][] }
   | { type: 'code'; text: string; lang: string | null }
   | { type: 'diagram'; diagram: Diagram }
+  | { type: 'table'; align: CellAlign[]; header: Inline[][]; rows: Inline[][][] }
+  | { type: 'callout'; kind: CalloutKind; title: Inline[] | null; blocks: Block[] }
   | { type: 'rule' };
 
 const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
@@ -31,6 +41,66 @@ const BULLET = /^\s*[-*]\s+(.*)$/;
 const NUMBERED = /^\s*\d{1,3}[.)]\s+(.*)$/;
 const RULE = /^\s*-{3,}\s*$/;
 const HEADING = /^\s*(#{1,3})\s+(.+?)\s*$/;
+const CALLOUT_OPEN = /^\s*:::\s*(solution|pitfall|important|exam)(?:\s+(.*?))?\s*$/i;
+const CALLOUT_ANY_OPEN = /^\s*:::\s*\S/;
+const CALLOUT_CLOSE = /^\s*:::\s*$/;
+// Trennzeile einer Tabelle: |---|:--:|---:| (mindestens ein Strich zwischen Zellen)
+const TABLE_SEPARATOR = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+
+/** Zellen einer Tabellenzeile; \| bleibt ein Strich im Text, Rand-Striche fallen weg. */
+function splitRow(line: string): string[] {
+  let text = line.trim();
+  if (text.startsWith('|')) text = text.slice(1);
+  if (text.endsWith('|') && !text.endsWith('\\|')) text = text.slice(0, -1);
+  const cells: string[] = [];
+  let cell = '';
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '\\' && text[i + 1] === '|') {
+      cell += '|';
+      i++;
+    } else if (text[i] === '|') {
+      cells.push(cell.trim());
+      cell = '';
+    } else {
+      cell += text[i];
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function isTableStart(lines: string[], index: number): boolean {
+  const line = lines[index];
+  const next = lines[index + 1];
+  return line.includes('|') && next !== undefined && next.includes('|') && TABLE_SEPARATOR.test(next) &&
+    splitRow(line).length === splitRow(next).length;
+}
+
+function cellAlign(separatorCell: string): CellAlign {
+  const left = separatorCell.startsWith(':');
+  const right = separatorCell.endsWith(':');
+  return left && right ? 'center' : right ? 'right' : 'left';
+}
+
+/** Index der schliessenden ":::"-Zeile zu einem Kasten ab Zeile start (Codebloecke und verschachtelte Kaesten zaehlen mit), sonst -1. */
+function findCalloutEnd(lines: string[], start: number): number {
+  let depth = 0;
+  let inCode = false;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (FENCE.test(lines[i]) || /^\s*```\s*$/.test(lines[i])) {
+      inCode = !inCode;
+      continue;
+    }
+    if (inCode) continue;
+    if (CALLOUT_CLOSE.test(lines[i])) {
+      if (depth === 0) return i;
+      depth--;
+    } else if (CALLOUT_ANY_OPEN.test(lines[i])) {
+      depth++;
+    }
+  }
+  return -1;
+}
 // [Text](https://adresse) - Text ohne ], Adresse ohne Leerzeichen und ohne )
 const LINK = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/;
 
@@ -113,6 +183,39 @@ export function parseRichText(source: string): Block[] {
         continue;
       }
     }
+    const callout = CALLOUT_OPEN.exec(line);
+    if (callout) {
+      const end = findCalloutEnd(lines, i);
+      if (end !== -1) {
+        closeParagraph();
+        closeList();
+        const title = callout[2]?.trim();
+        blocks.push({
+          type: 'callout',
+          kind: callout[1].toLowerCase() as CalloutKind,
+          title: title ? parseInline(title) : null,
+          blocks: parseRichText(lines.slice(i + 1, end).join('\n')),
+        });
+        i = end;
+        continue;
+      }
+    }
+    if (isTableStart(lines, i)) {
+      closeParagraph();
+      closeList();
+      const header = splitRow(line);
+      const align = splitRow(lines[i + 1]).map(cellAlign);
+      const rows: Inline[][][] = [];
+      let next = i + 2;
+      for (; next < lines.length && lines[next].trim() !== '' && lines[next].includes('|'); next++) {
+        const cells = splitRow(lines[next]);
+        // so viele Zellen wie Spalten im Kopf (fehlende leer, ueberzaehlige weg)
+        rows.push(header.map((_, column) => parseInline(cells[column] ?? '')));
+      }
+      blocks.push({ type: 'table', align, header: header.map(parseInline), rows });
+      i = next - 1;
+      continue;
+    }
     const heading = HEADING.exec(line);
     if (heading) {
       closeParagraph();
@@ -155,10 +258,9 @@ export function parseRichText(source: string): Block[] {
 
 const inlineText = (parts: Inline[]) => parts.map((part) => part.text).join('');
 
-/** Reiner Text ohne Formatzeichen - fuer Listen, Vergleichsschluessel und kurze Vorschauen. */
-export function richTextToPlain(source: string): string {
-  return parseRichText(source)
-    .map((block) => {
+function blocksToPlain(blocks: Block[]): string {
+  return blocks
+    .map((block): string => {
       switch (block.type) {
         case 'paragraph':
           return block.lines.map(inlineText).join('\n');
@@ -170,12 +272,23 @@ export function richTextToPlain(source: string): string {
           return block.text;
         case 'diagram':
           return diagramToPlain(block.diagram);
+        case 'table':
+          return [block.header, ...block.rows].map((row) => row.map(inlineText).join(' | ')).join('\n');
+        case 'callout':
+          return [block.title ? inlineText(block.title) : '', blocksToPlain(block.blocks)]
+            .filter((text) => text !== '')
+            .join('\n');
         case 'rule':
           return '';
       }
     })
     .filter((text) => text !== '')
     .join('\n');
+}
+
+/** Reiner Text ohne Formatzeichen - fuer Listen, Vergleichsschluessel und kurze Vorschauen. */
+export function richTextToPlain(source: string): string {
+  return blocksToPlain(parseRichText(source));
 }
 
 /** Kurzer Text ohne Codeblock/Liste/Trennlinie -> gross und mittig; sonst linksbuendig in Lesegroesse. */

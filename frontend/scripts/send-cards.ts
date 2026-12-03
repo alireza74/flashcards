@@ -210,7 +210,13 @@ async function loadExistingKeys(client: SupabaseClient, organizationId: string, 
 async function insertAll(client: SupabaseClient, table: string, rows: Record<string, unknown>[]): Promise<void> {
   for (let i = 0; i < rows.length; i += BATCH) {
     const { error } = await client.from(table).insert(rows.slice(i, i + BATCH));
-    if (error) throw new Error(`${table} schreiben: ${error.message}`);
+    if (error) {
+      // Tageslektion (Spur daily) auf einem Server ohne die Migration dazu
+      const hint = error.message.includes('lessons_track_check')
+        ? ' Fehlt die Migration 20261203150000_lessons_daily_track.sql auf dem Server?'
+        : '';
+      throw new Error(`${table} schreiben: ${error.message}.${hint}`);
+    }
   }
 }
 
@@ -373,7 +379,8 @@ async function main() {
     console.log('Lektionen:');
     for (const lesson of plan.lessons) {
       const what = lesson.isNew ? 'neu' : 'wird aktualisiert (gelesen-Status bleibt)';
-      console.log(`  ${lesson.isNew ? '+' : '~'} ${lesson.info.code} ${lesson.info.title} (Stufe ${lesson.info.level}): ${what}`);
+      const level = lesson.info.track === 'daily' ? 'Tageslektion' : `Stufe ${lesson.info.level}`;
+      console.log(`  ${lesson.isNew ? '+' : '~'} ${lesson.info.code} ${lesson.info.title} (${level}): ${what}`);
     }
   }
   if (plan.newDecks.length > 0) {

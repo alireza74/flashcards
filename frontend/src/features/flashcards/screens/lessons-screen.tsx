@@ -1,5 +1,6 @@
-// Lektionsliste: zwei Spuren (Prozess / Technik) zum Umschalten, je Spur gegliedert nach Stufe 1-3.
-// Je Lektion: Nummer, Titel, Status (ungelesen / gelesen) und Fortschrittsbalken der Karten.
+// Lektionsliste: drei Spuren zum Umschalten. Prozess / Technik gegliedert nach Stufe 1-3,
+// Tageslektionen ohne Stufe, neueste zuerst, mit Datum statt Nummer.
+// Je Lektion: Nummer (bzw. Datum), Titel, Status (ungelesen / gelesen) und Fortschrittsbalken der Karten.
 // Antippen oeffnet den Lesebildschirm (/lessons/<id>). Erklaerung: docs/lernen/21-lektionen.md
 
 import { useRouter } from 'expo-router';
@@ -16,7 +17,15 @@ import { ErrorState, LoadingState } from '@/shared/ui/states';
 import { radius, spacing, usePalette } from '@/shared/ui/theme';
 
 import { LessonProgressBar } from '../components/lesson-progress-bar';
-import { groupByLevel, listLessons, TRACKS, type LessonSummary, type Track } from '../data/lessons';
+import {
+  dailyLessonDate,
+  dailyLessons,
+  groupByLevel,
+  listLessons,
+  TRACKS,
+  type LessonSummary,
+  type Track,
+} from '../data/lessons';
 import { useLocalQuery } from '../data/use-local-data';
 
 export function LessonsScreen() {
@@ -44,7 +53,8 @@ export function LessonsScreen() {
     chosenTrack ??
     TRACKS.find((candidate) => lessons.data.some((l) => l.track === candidate && l.readAt === null)) ??
     'process';
-  const groups = groupByLevel(lessons.data, track);
+  const groups = track === 'daily' ? [] : groupByLevel(lessons.data, track);
+  const daily = track === 'daily' ? dailyLessons(lessons.data) : [];
 
   return (
     <Screen title={t('flashcards.lessons.title')} headerLeft={<BackButton />}>
@@ -55,10 +65,17 @@ export function LessonsScreen() {
           value={track}
           onChange={setTrack}
         />
-        {groups.length === 0 ? (
+        {groups.length === 0 && daily.length === 0 ? (
           <View style={styles.empty}>
             <AppText>{t('flashcards.lessons.empty')}</AppText>
             <AppText tone="secondary">{t('flashcards.lessons.emptyHint')}</AppText>
+          </View>
+        ) : null}
+        {daily.length > 0 ? (
+          <View style={styles.group}>
+            {daily.map((lesson) => (
+              <LessonRow key={lesson.id} lesson={lesson} />
+            ))}
           </View>
         ) : null}
         {groups.map((group) => (
@@ -80,7 +97,7 @@ function LessonRow({ lesson }: { lesson: LessonSummary }) {
   const palette = usePalette();
   const read = lesson.readAt !== null;
   const status = t(read ? 'flashcards.lessons.read' : 'flashcards.lessons.unread');
-  const title = `${lesson.code} ${lesson.title}`;
+  const title = `${(lesson.track === 'daily' && dailyLessonDate(lesson.code)) || lesson.code} ${lesson.title}`;
 
   return (
     <Pressable

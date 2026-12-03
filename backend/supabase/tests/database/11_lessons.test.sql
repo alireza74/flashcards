@@ -70,6 +70,21 @@ select throws_ok(
 );
 
 select lives_ok(
+  $$ insert into public.lessons (organization_id, deck_id, code, track, level, title, position)
+     values ((select id from org_ids where user_id = '11111111-1111-1111-1111-111111111111'),
+             'aaaaaaaa-0000-4000-8000-000000000001', 'D20261203', 'daily', 1, 'Tageslektion', 20261203) $$,
+  'Spur daily (Tageslektion) ist erlaubt'
+);
+
+select throws_ok(
+  $$ insert into public.lessons (organization_id, deck_id, code, track, level, title)
+     values ((select id from org_ids where user_id = '11111111-1111-1111-1111-111111111111'),
+             'aaaaaaaa-0000-4000-8000-000000000001', 'X001', 'other', 1, 'unbekannt') $$,
+  '23514', null,
+  'Unbekannte Spur wird abgelehnt'
+);
+
+select lives_ok(
   $$ insert into public.notes (id, organization_id, note_type_id, deck_id, fields, lesson_id)
      values ('aaaaaaaa-0000-4000-8000-000000000003',
              (select id from org_ids where user_id = '11111111-1111-1111-1111-111111111111'),

@@ -174,7 +174,7 @@ describe('Lektion mit Text', () => {
     ]);
     const wrong = parseLessonFile('---\nbereich: SAP TM\nlektion: X\nnummer: X1\nstufe: 4\n---\nText');
     expect(wrong.problems).toEqual([
-      'Kopf: nummer "X1" ungueltig (P oder T und Zahl, z. B. P001)',
+      'Kopf: nummer "X1" ungueltig (P oder T und Zahl, z. B. P001, oder D + Datum, z. B. D20261203)',
       'Kopf: stufe "4" ungueltig (1 bis 3)',
     ]);
   });
@@ -206,6 +206,59 @@ describe('Lektion mit Text', () => {
 
     const other = planSend([file], decks, new Set(), () => 'neu', [{ id: 'alt', deck_id: 'tm', code: 'P001' }]);
     expect(other.lessons[0]).toMatchObject({ id: 'neu', isNew: true });
+  });
+
+  it('Tageslektion: D + Datum, ohne Stufe, Karten in eigenen Bereichen', () => {
+    const file = parseLessonFile(
+      [
+        '---',
+        'bereich: Tageslektionen',
+        'lektion: D20261203 Heute gelernt',
+        'nummer: d20261203',
+        '---',
+        'Kurzer Text',
+        '',
+        '## Karte',
+        'Bereich: Claude Code > Skills',
+        'Frage: Wo liegen Benutzer-Skills?',
+        'Antwort: ~/.claude/skills',
+        '',
+        '## Karte',
+        'Frage: Ohne eigenen Bereich?',
+        'Antwort: Bereich der Lektion',
+      ].join('\n'),
+    );
+    expect(file.problems).toEqual([]);
+    expect(file.info).toMatchObject({
+      code: 'D20261203',
+      track: 'daily',
+      level: 1,
+      title: 'Heute gelernt',
+      position: 20261203,
+    });
+    let n = 0;
+    const plan = planSend([file], [], new Set(), () => `id${++n}`);
+    const lessonId = plan.lessons[0].id;
+    expect(plan.notes.map((note) => note.lessonId)).toEqual([lessonId, lessonId]);
+    const deckPath = (id: string) => plan.newDecks.find((deck) => deck.id === id)?.path.join(' > ');
+    expect(plan.notes.map((note) => deckPath(note.deckId))).toEqual(['Claude Code > Skills', 'Tageslektionen']);
+    expect(deckPath(plan.lessons[0].deckId)).toBe('Tageslektionen');
+  });
+
+  it('Tageslektion: ungueltiges Datum und ungueltige Stufe werden gemeldet', () => {
+    const head = (nummer: string, stufe = '') =>
+      `---
+bereich: Tageslektionen
+lektion: X
+nummer: ${nummer}
+${stufe}---
+Text`;
+    expect(parseLessonFile(head('D20260231')).problems).toEqual([
+      'Kopf: nummer "D20260231" ist kein gueltiges Datum (D + JJJJMMTT, z. B. D20261203)',
+    ]);
+    expect(parseLessonFile(head('D2026123')).info).toBeNull();
+    expect(parseLessonFile(head('D20261203', 'stufe: 5\n')).problems).toEqual(['Kopf: stufe "5" ungueltig (1 bis 3)']);
+    expect(parseLessonFile(head('D20261203', 'stufe: 2\n')).info).toMatchObject({ track: 'daily', level: 2 });
   });
 
   it('Datei ohne Lektionstext: Notizen ohne Lektion', () => {

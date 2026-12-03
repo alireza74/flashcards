@@ -1,5 +1,7 @@
-// Lektionen: Liste mit Fortschritt, eine Lektion lesen, "gelesen" setzen.
-// Erklaerung: docs/lernen/21-lektionen.md
+// Lektionen: Liste mit Fortschritt, eine Lektion lesen, "gelesen" setzen, loeschen.
+// Erklaerung: docs/lernen/21-lektionen.md, Tageslektionen und Loeschen: docs/lernen/23-tageslektionen-und-textbloecke.md
+//
+// Spuren: process / technical (Lehrplan, Stufe 1-3) und daily (Tageslektion, Nummer D + Datum, ohne Stufe).
 //
 // Fortschritt je Lektion (aus den Karten ihrer Notizen):
 //   total    alle Karten (nicht geloescht)
@@ -7,12 +9,12 @@
 //   mature   sicher: Wiederholung mit Abstand >= 21 Tage (wie "gefestigt" in der Kartei-Box, "mature" in Anki)
 
 import type { LocalDb } from '../db/local-db-types';
-import { saveRow } from '../sync/local-write';
+import { markDeleted, saveRow } from '../sync/local-write';
 import type { LocalRow } from '../sync/table-specs';
 import type { DataContext } from './context';
 import { MATURE_DAYS } from './stats';
 
-export const TRACKS = ['process', 'technical'] as const;
+export const TRACKS = ['process', 'technical', 'daily'] as const;
 export type Track = (typeof TRACKS)[number];
 export const LESSON_LEVELS = [1, 2, 3] as const;
 export type LessonLevel = (typeof LESSON_LEVELS)[number];
@@ -100,6 +102,19 @@ export function groupByLevel(lessons: LessonSummary[], track: Track): LessonGrou
   })).filter((group) => group.lessons.length > 0);
 }
 
+/** Tageslektionen, neueste zuerst (position = JJJJMMTT). */
+export function dailyLessons(lessons: LessonSummary[]): LessonSummary[] {
+  return lessons
+    .filter((lesson) => lesson.track === 'daily')
+    .sort((a, b) => b.position - a.position || b.code.localeCompare(a.code));
+}
+
+/** Datum einer Tageslektion aus der Nummer: D20261203 -> 03.12.2026 (sonst null). */
+export function dailyLessonDate(code: string): string | null {
+  const match = /^D(\d{4})(\d{2})(\d{2})$/i.exec(code);
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : null;
+}
+
 /** Anzahl Lektionen und davon ungelesen (fuer den Einstieg auf "Heute"). */
 export async function countUnreadLessons(db: LocalDb): Promise<{ total: number; unread: number }> {
   const row = await db.getFirstAsync<{ total: number; unread: number }>(
@@ -116,4 +131,25 @@ export async function markLessonRead(ctx: DataContext, id: string): Promise<void
   if (row.read_at !== null) return;
   const now = ctx.now();
   await saveRow(ctx.db, 'lessons', { ...row, read_at: now }, now);
+}
+
+/**
+ * Lektion loeschen (Loeschmarker): die Lektion, alle Notizen mit dieser lesson_id - auch in anderen
+ * Bereichen (Tageslektion) - und deren Karten. Lernverlauf (review_logs) bleibt, wie beim Loeschen einer Notiz.
+ */
+export async function deleteLesson(ctx: DataContext, id: string): Promise<void> {
+  const now = ctx.now();
+  const notes = await ctx.db.getAllAsync<{ id: string }>(
+    'SELECT id FROM notes WHERE lesson_id = ? AND deleted_at IS NULL',
+    [id],
+  );
+  for (const note of notes) {
+    const cards = await ctx.db.getAllAsync<{ id: string }>(
+      'SELECT id FROM cards WHERE note_id = ? AND deleted_at IS NULL',
+      [note.id],
+    );
+    for (const card of cards) await markDeleted(ctx.db, 'cards', card.id, now);
+    await markDeleted(ctx.db, 'notes', note.id, now);
+  }
+  await markDeleted(ctx.db, 'lessons', id, now);
 }

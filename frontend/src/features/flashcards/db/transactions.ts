@@ -6,7 +6,7 @@
 // laufende Transaktion geraten. Nie writeTransaction innerhalb von writeTransaction aufrufen (wartet ewig).
 
 import type { LocalDb } from './local-db-types';
-import { LOCAL_DB_MIGRATIONS } from './schema';
+import { LOCAL_DB_MIGRATIONS, MIGRATIONS_WITHOUT_FOREIGN_KEYS } from './schema';
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -35,9 +35,25 @@ export async function migrate(db: LocalDb): Promise<void> {
 
   for (let next = version + 1; next <= LOCAL_DB_MIGRATIONS.length; next++) {
     const sql = LOCAL_DB_MIGRATIONS[next - 1];
-    await writeTransaction(db, async () => {
-      await db.execAsync(sql);
-      await db.execAsync(`PRAGMA user_version = ${next}`);
-    });
+    if (!MIGRATIONS_WITHOUT_FOREIGN_KEYS.has(next)) {
+      await writeTransaction(db, async () => {
+        await db.execAsync(sql);
+        await db.execAsync(`PRAGMA user_version = ${next}`);
+      });
+      continue;
+    }
+    // Tabelle neu anlegen: Fremdschluessel muessen AUSSERHALB der Transaktion aus (in einer Transaktion
+    // wirkt PRAGMA foreign_keys nicht). Vor dem Abschluss pruefen, ob alle Verweise noch stimmen.
+    await db.execAsync('PRAGMA foreign_keys = OFF');
+    try {
+      await writeTransaction(db, async () => {
+        await db.execAsync(sql);
+        const broken = await db.getAllAsync<Record<string, unknown>>('PRAGMA foreign_key_check', []);
+        if (broken.length > 0) throw new Error(`migration ${next}: ${broken.length} broken foreign keys`);
+        await db.execAsync(`PRAGMA user_version = ${next}`);
+      });
+    } finally {
+      await db.execAsync('PRAGMA foreign_keys = ON');
+    }
   }
 }

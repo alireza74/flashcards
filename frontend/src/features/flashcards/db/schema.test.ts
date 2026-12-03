@@ -3,7 +3,9 @@
  */
 // Prueft die SQL-Migrationen der lokalen Datenbank mit dem in Node eingebauten SQLite (node:sqlite).
 // Auf dem Handy laeuft dasselbe SQL ueber expo-sqlite.
+import { createNodeLocalDb } from '../test-helpers/node-local-db';
 import { LOCAL_DB_MIGRATIONS, SYNCED_TABLES } from './schema';
+import { migrate } from './transactions';
 import { SYSTEM_NOTE_TYPE_IDS } from './system-note-types';
 
 // Die App kennt keine Node-Typen (tsconfig "types": ["jest"]); daher nur die hier benoetigte Schnittstelle.
@@ -86,5 +88,42 @@ describe('lokales Datenbankschema', () => {
       db.exec(`INSERT INTO notes (id, organization_id, note_type_id, deck_id, level, created_at, updated_at)
                VALUES ('n1', 'o1', '${SYSTEM_NOTE_TYPE_IDS.basic}', 'd1', 'D9', 1, 1)`),
     ).toThrow(/CHECK/);
+  });
+
+  it('Migration 4: Lektion und Verweis der Notiz bleiben erhalten, Spur daily ist erlaubt', async () => {
+    // Stand vor Migration 4 aufbauen, mit Lektion und Notiz, die auf sie zeigt
+    const db = createNodeLocalDb();
+    for (const sql of LOCAL_DB_MIGRATIONS.slice(0, 3)) db.raw.exec(sql);
+    db.raw.exec(`
+      PRAGMA user_version = 3;
+      INSERT INTO decks (id, organization_id, name, created_at, updated_at) VALUES ('d1', 'o1', 'TM', 1, 1);
+      INSERT INTO lessons (id, organization_id, deck_id, code, track, level, title, body, position, read_at,
+                           created_at, updated_at)
+        VALUES ('l1', 'o1', 'd1', 'P001', 'process', 1, 'Einordnung', 'Text', 1, 5, 1, 2);
+      INSERT INTO notes (id, organization_id, note_type_id, deck_id, lesson_id, created_at, updated_at)
+        VALUES ('n1', 'o1', '${SYSTEM_NOTE_TYPE_IDS.knowledge}', 'd1', 'l1', 1, 1);
+    `);
+
+    await migrate(db);
+
+    expect(db.raw.prepare('PRAGMA user_version').get()).toEqual({ user_version: LOCAL_DB_MIGRATIONS.length });
+    expect(db.raw.prepare('PRAGMA foreign_keys').get()).toEqual({ foreign_keys: 1 });
+    expect(db.raw.prepare("SELECT code, read_at, body FROM lessons WHERE id = 'l1'").get()).toEqual({
+      code: 'P001',
+      read_at: 5,
+      body: 'Text',
+    });
+    db.raw.exec(`INSERT INTO lessons (id, organization_id, deck_id, code, track, level, title, position,
+                                      created_at, updated_at)
+                 VALUES ('l2', 'o1', 'd1', 'D20261203', 'daily', 1, 'Heute', 20261203, 1, 1)`);
+    expect(() =>
+      db.raw.exec(`INSERT INTO lessons (id, organization_id, deck_id, code, track, level, title, created_at, updated_at)
+                   VALUES ('l3', 'o1', 'd1', 'X1', 'other', 1, 'x', 1, 1)`),
+    ).toThrow(/CHECK/);
+    // Der Verweis notes.lesson_id zeigt auf die neue Tabelle und wird weiter geprueft
+    expect(() => db.raw.exec("UPDATE notes SET lesson_id = 'gibt-es-nicht' WHERE id = 'n1'")).toThrow(/FOREIGN KEY/);
+    expect(db.raw.prepare('SELECT count(*) AS n FROM sqlite_master WHERE name = ?').get('lessons_deck_idx')).toEqual({
+      n: 1,
+    });
   });
 });

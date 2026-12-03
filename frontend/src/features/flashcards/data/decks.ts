@@ -4,6 +4,7 @@ import type { LocalDb } from '../db/local-db-types';
 import { markDeleted, saveRow } from '../sync/local-write';
 import type { LocalRow } from '../sync/table-specs';
 import type { DataContext } from './context';
+import { deleteLesson } from './lessons';
 
 export type DeckKind = 'general' | 'vocabulary' | 'phrases' | 'grammar';
 
@@ -139,6 +140,13 @@ export async function deleteDeckTree(ctx: DataContext, id: string): Promise<void
   if (deckIds.length === 0) return;
   const marks = deckIds.map(() => '?').join(', ');
   const now = ctx.now();
+
+  // Lektionen der Bereiche mit ihren Notizen und Karten - auch wenn diese in anderen Bereichen liegen
+  const lessons = await ctx.db.getAllAsync<{ id: string }>(
+    `SELECT id FROM lessons WHERE deleted_at IS NULL AND deck_id IN (${marks})`,
+    deckIds,
+  );
+  for (const lesson of lessons) await deleteLesson(ctx, lesson.id);
 
   const cards = await ctx.db.getAllAsync<{ id: string }>(
     `SELECT id FROM cards WHERE deleted_at IS NULL AND deck_id IN (${marks})`,

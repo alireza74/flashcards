@@ -25,7 +25,7 @@ export function lessonRow(id: string, organizationId: string, deckId: string, co
     organization_id: organizationId,
     deck_id: deckId,
     code,
-    track: code.startsWith('T') ? 'technical' : 'process',
+    track: code.startsWith('T') ? 'technical' : code.startsWith('D') ? 'daily' : 'process',
     level: 1,
     title: `Lektion ${code}`,
     body: '# Lernziel\nText',

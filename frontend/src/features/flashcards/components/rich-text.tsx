@@ -6,14 +6,18 @@
 // - variant="document" (Lektionstext): immer Lesegroesse, Trennlinie ist nur eine Linie
 // - Ueberschriften (#, ##, ###) und Links [Text](https://...); Links oeffnen den Browser (Linking)
 // - ```diagram: Ablaufdiagramm mit Kaesten und Pfeilen (components/diagram-view.tsx)
+// - Tabelle: seitlich scrollbar, Rahmen, Kopfzeile fett (components/rich-text-blocks.tsx)
+// - :::pitfall / :::important / :::exam: farbiger Hinweiskasten; :::solution: aufklappbare Loesung
+//   (Inhalt eines Kastens wird mit denselben Regeln gezeigt, auch verschachtelt)
 
-import { Fragment, useMemo } from 'react';
+import { Fragment, useMemo, type ReactNode } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { radius, spacing, usePalette } from '@/shared/ui/theme';
 
-import { isShortText, parseRichText, type Inline } from '../study/rich-text';
+import { isShortText, parseRichText, type Block, type Inline } from '../study/rich-text';
 import { DiagramView } from './diagram-view';
+import { CalloutBox, SolutionBox, TableView } from './rich-text-blocks';
 
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 
@@ -46,70 +50,85 @@ export function RichText({ source, variant = 'card' }: { source: string; variant
     </Fragment>
   );
 
-  const firstRule = isDocument ? -1 : blocks.findIndex((block) => block.type === 'rule');
-  return (
-    <View style={styles.container}>
-      {blocks.map((block, index) => {
-        const secondary = firstRule !== -1 && index > firstRule;
-        const textStyle = [
-          short ? styles.shortText : secondary ? styles.noteText : styles.longText,
-          { color: secondary ? palette.textSecondary : palette.text },
-        ];
-        switch (block.type) {
-          case 'rule':
-            return <View key={index} style={[styles.rule, { backgroundColor: palette.border }]} />;
-          case 'heading':
-            return (
-              <Text
-                key={index}
-                role="heading"
-                aria-level={block.level}
-                style={[styles[`heading${block.level}`], { color: palette.text }]}
-              >
-                {renderInline(block.text, 0)}
-              </Text>
-            );
-          case 'paragraph':
-            return (
-              <Text key={index} style={textStyle}>
-                {block.lines.map((line, lineIndex) => (
-                  <Fragment key={lineIndex}>
-                    {lineIndex > 0 ? '\n' : null}
-                    {renderInline(line, lineIndex)}
-                  </Fragment>
-                ))}
-              </Text>
-            );
-          case 'list':
-            return (
-              <View key={index} style={styles.list}>
-                {block.items.map((item, itemIndex) => (
-                  <View key={itemIndex} style={styles.listItem}>
-                    <Text style={[textStyle, styles.listMarker]}>{block.ordered ? `${itemIndex + 1}.` : '•'}</Text>
-                    <Text style={[textStyle, styles.listText]}>{renderInline(item, itemIndex)}</Text>
-                  </View>
-                ))}
-              </View>
-            );
-          case 'diagram':
-            return <DiagramView key={index} diagram={block.diagram} renderInline={renderInline} />;
-          case 'code':
-            return (
-              <ScrollView
-                key={index}
-                horizontal
-                style={[styles.codeBox, { backgroundColor: palette.background, borderColor: palette.border }]}
-                contentContainerStyle={styles.codeContent}
-              >
-                <Text style={[styles.code, { color: palette.text }]} selectable>
-                  {block.text}
-                </Text>
-              </ScrollView>
-            );
+  /** Bloecke zeichnen; secondaryFrom: ab diesem Index klein und grau (Karten nach der ersten Trennlinie). */
+  const renderBlocks = (list: Block[], secondaryFrom: number): ReactNode =>
+    list.map((block, index) => {
+      const secondary = secondaryFrom !== -1 && index > secondaryFrom;
+      const textStyle = [
+        short ? styles.shortText : secondary ? styles.noteText : styles.longText,
+        { color: secondary ? palette.textSecondary : palette.text },
+      ];
+      switch (block.type) {
+        case 'rule':
+          return <View key={index} style={[styles.rule, { backgroundColor: palette.border }]} />;
+        case 'heading':
+          return (
+            <Text
+              key={index}
+              role="heading"
+              aria-level={block.level}
+              style={[styles[`heading${block.level}`], { color: palette.text }]}
+            >
+              {renderInline(block.text, 0)}
+            </Text>
+          );
+        case 'paragraph':
+          return (
+            <Text key={index} style={textStyle}>
+              {block.lines.map((line, lineIndex) => (
+                <Fragment key={lineIndex}>
+                  {lineIndex > 0 ? '\n' : null}
+                  {renderInline(line, lineIndex)}
+                </Fragment>
+              ))}
+            </Text>
+          );
+        case 'list':
+          return (
+            <View key={index} style={styles.list}>
+              {block.items.map((item, itemIndex) => (
+                <View key={itemIndex} style={styles.listItem}>
+                  <Text style={[textStyle, styles.listMarker]}>{block.ordered ? `${itemIndex + 1}.` : '•'}</Text>
+                  <Text style={[textStyle, styles.listText]}>{renderInline(item, itemIndex)}</Text>
+                </View>
+              ))}
+            </View>
+          );
+        case 'diagram':
+          return <DiagramView key={index} diagram={block.diagram} renderInline={renderInline} />;
+        case 'table':
+          return <TableView key={index} table={block} renderInline={renderInline} />;
+        case 'callout': {
+          // Im Kasten gilt die Trennlinien-Regel nicht: Inhalt immer in normaler Lesegroesse
+          const content = <View style={styles.container}>{renderBlocks(block.blocks, -1)}</View>;
+          return block.kind === 'solution' ? (
+            <SolutionBox key={index} title={block.title} renderInline={renderInline}>
+              {content}
+            </SolutionBox>
+          ) : (
+            <CalloutBox key={index} kind={block.kind} title={block.title} renderInline={renderInline}>
+              {content}
+            </CalloutBox>
+          );
         }
-      })}
-    </View>
-  );
+        case 'code':
+          return (
+            <ScrollView
+              key={index}
+              horizontal
+              style={[styles.codeBox, { backgroundColor: palette.background, borderColor: palette.border }]}
+              contentContainerStyle={styles.codeContent}
+            >
+              <Text style={[styles.code, { color: palette.text }]} selectable>
+                {block.text}
+              </Text>
+            </ScrollView>
+          );
+      }
+    });
+
+  const firstRule = isDocument ? -1 : blocks.findIndex((block) => block.type === 'rule');
+  return <View style={styles.container}>{renderBlocks(blocks, firstRule)}</View>;
 }
 
 const styles = StyleSheet.create({
