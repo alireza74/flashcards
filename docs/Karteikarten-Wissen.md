@@ -264,9 +264,15 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   Kapitel 1-5 geschrieben 08.12.2026 (Freigabe Alireza: mit neuen B2-C2-Woertern auffuellen): 23 Dateien
   `wortschatz/01-1-...md` bis `05-4-...md`, 481 Karten (K1 103, K2 101, K3 109, K4 95, K5 73), Altbestand
   dieser Kapitel enthalten und zusammengefasst, offensichtliche A1-B1-Woerter weggelassen. Parser-Pruefung
-  ohne Fehler, keine doppelten Woerter. Noch nicht gesendet (Alireza: im Ordner frontend erst
-  `npm run words:send -- --dry-run`, dann `npm run words:send`). Weitere Bedeutungen je Karte als eigene
-  "- "-Zeile. Naechster Block: Kapitel 6-10 (Altbestand laut zuordnung.tsv, auffuellen auf ca. 500).
+  ohne Fehler, keine doppelten Woerter. Gesendet (Dateien in `wortschatz/gesendet/`). Weitere Bedeutungen
+  je Karte als eigene "- "-Zeile.
+  Kapitel 6-10 geschrieben 08.12.2026: 18 Dateien `wortschatz/06-1-...md` bis `10-3-...md`, 437 Karten
+  (K6 133, K7 87, K8 44, K9 94, K10 79), Altbestand laut zuordnung.tsv enthalten, A1-B1 und Woerter aus
+  K1-5 weggelassen. Parser ohne Fehler. Gesendet 08.12.2026 (Dateien in `wortschatz/gesendet/`).
+  K8 ist mit 44 Karten duenn (kleiner Altbestand), spaeter ggf. auffuellen.
+  Naechster Block: Kapitel 11-15 (11 Wirtschaft, 12 Geld und Finanzen, 13 Recht, 14 Politik,
+  15 Gesellschaft; Altbestand 44+17+48+17+39 Zeilen laut zuordnung.tsv), gleiches Vorgehen: Abschnitte aus
+  zuordnung.tsv, auf ca. 500 auffuellen, Duplikate gegen `wortschatz/gesendet/` pruefen.
 - Kapitel Wortschatz B2-C2 (freigegeben 08.12.2026, Abschnitte je 20-50 Karten): 1 Mensch und Koerper,
   2 Gesundheit und Medizin, 3 Gefuehle und Charakter, 4 Beziehungen und Familie, 5 Wohnen, 6 Handwerk und Bau,
   7 Essen und Trinken, 8 Kleidung und Mode, 9 Arbeit und Beruf, 10 Buero und Kommunikation, 11 Wirtschaft,
