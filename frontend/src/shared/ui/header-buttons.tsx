@@ -8,20 +8,23 @@ import { radius, spacing, usePalette } from '@/shared/ui/theme';
 
 import { Icon, type IconName } from './icons';
 
-type IconButtonProps = { icon: IconName; label: string; onPress: () => void; active?: boolean };
+type IconButtonProps = { icon: IconName; label: string; onPress: () => void; active?: boolean; disabled?: boolean };
 
 // 44 x 44 Tippflaeche (Mindestgroesse nach Apple/Google), Icon in der Mitte
-export function IconButton({ icon, label, onPress, active = false }: IconButtonProps) {
+export function IconButton({ icon, label, onPress, active = false, disabled = false }: IconButtonProps) {
   const palette = usePalette();
   return (
     <Pressable
       role="button"
       aria-label={label}
+      aria-disabled={disabled}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.iconButton,
         active && { backgroundColor: palette.infoSurface },
         pressed && styles.pressed,
+        disabled && styles.disabled,
       ]}
     >
       <Icon name={icon} color={active ? palette.primary : palette.text} />
@@ -106,6 +109,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.6 },
+  disabled: { opacity: 0.35 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.15)' },
   menu: {
     position: 'absolute',

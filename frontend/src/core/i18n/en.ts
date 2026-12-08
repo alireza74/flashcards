@@ -337,6 +337,7 @@ export const en: Translations = {
       title: 'Study',
       show: 'Show answer',
       tapToShow: 'Tap to reveal',
+      edit: 'Edit',
       undo: 'Undo',
       undoNotPossible: 'This answer has already been sent and can no longer be undone.',
       progress: '{{done}} of {{total}}',

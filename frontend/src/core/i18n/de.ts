@@ -339,6 +339,7 @@ export const de = {
       title: 'Lernen',
       show: 'Antwort zeigen',
       tapToShow: 'Tippen zum Aufdecken',
+      edit: 'Bearbeiten',
       undo: 'Rückgängig',
       undoNotPossible: 'Diese Antwort wurde schon gesendet und lässt sich nicht mehr zurücknehmen.',
       progress: '{{done}} von {{total}}',

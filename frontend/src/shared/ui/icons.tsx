@@ -2,7 +2,7 @@
 // Raster 24 x 24, Strichstaerke 2 - wie die ueblichen Icon-Saetze.
 import Svg, { Circle, Path } from 'react-native-svg';
 
-export type IconName = 'back' | 'more' | 'edit' | 'copy' | 'plus' | 'check' | 'close' | 'trash' | 'search';
+export type IconName = 'back' | 'more' | 'edit' | 'copy' | 'plus' | 'check' | 'close' | 'trash' | 'search' | 'undo';
 
 type IconProps = { name: IconName; color: string; size?: number };
 
@@ -45,6 +45,7 @@ export function Icon({ name, color, size = 22 }: IconProps) {
         </>
       ) : null}
       {name === 'close' ? <Path d="M6 6 L18 18 M18 6 L6 18" {...stroke} /> : null}
+      {name === 'undo' ? <Path d="M9 5 L4 10 L9 15 M4 10 H14 A5 5 0 0 1 14 20 H10" {...stroke} /> : null}
     </Svg>
   );
 }

@@ -340,6 +340,7 @@ export const fa: Translations = {
       title: 'یادگیری',
       show: 'نمایش پاسخ',
       tapToShow: 'برای دیدن پاسخ ضربه بزنید',
+      edit: 'ویرایش',
       undo: 'بازگردانی',
       undoNotPossible: 'این پاسخ قبلاً ارسال شده و دیگر قابل بازگردانی نیست.',
       progress: '{{done}} از {{total}}',

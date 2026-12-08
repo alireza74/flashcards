@@ -15,7 +15,7 @@ import { useAuth } from '@/core/auth/auth-provider';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 import { FormMessage } from '@/shared/ui/form-message';
-import { BackButton } from '@/shared/ui/header-buttons';
+import { BackButton, IconButton } from '@/shared/ui/header-buttons';
 import { Screen } from '@/shared/ui/screen';
 import { LoadingState } from '@/shared/ui/states';
 import { radius, spacing, usePalette } from '@/shared/ui/theme';
@@ -215,13 +215,20 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
   }, []);
 
   const total = stats.answered + session.remaining + (current ? 1 : 0);
+  // Edit opens the note of the current card; after saving, the editor goes back here and the
+  // invalidated 'study-card' query shows the new text. The learning state of the card stays as it is.
   const header = (
-    <Button
-      variant="link"
-      title={t('flashcards.study.undo')}
-      onPress={() => void undo()}
-      disabled={!lastAnswer || busy}
-    />
+    <View style={styles.headerRow}>
+      <IconButton
+        icon="edit"
+        label={t('flashcards.study.edit')}
+        onPress={() =>
+          current && router.push({ pathname: '/cards/[noteId]', params: { noteId: current.note_id, from: 'study' } })
+        }
+        disabled={!current || busy}
+      />
+      <IconButton icon="undo" label={t('flashcards.study.undo')} onPress={() => void undo()} disabled={!lastAnswer || busy} />
+    </View>
   );
 
   if (!current) {
@@ -352,6 +359,7 @@ function StudySummary({ stats, deckIds, onDone }: { stats: Stats; deckIds: strin
 const styles = StyleSheet.create({
   progressTrack: { flexDirection: 'row', height: 6, borderRadius: radius.sm, overflow: 'hidden' },
   progressFill: { height: 6 },
+  headerRow: { flexDirection: 'row', alignItems: 'center' },
   card: { flex: 1, borderWidth: 1, borderRadius: radius.md, marginVertical: spacing.md, minHeight: 240 },
   cardContent: { padding: spacing.lg, gap: spacing.lg, alignItems: 'center' },
   divider: { height: 1, alignSelf: 'stretch' },

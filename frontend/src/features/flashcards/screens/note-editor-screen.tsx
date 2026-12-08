@@ -1,4 +1,4 @@
-// Karte anlegen (/cards/new?deck=...) und bearbeiten (/cards/<noteId>).
+// Karte anlegen (/cards/new?deck=...) und bearbeiten (/cards/<noteId>; aus dem Lernen mit ?from=study, dann ohne Loeschen).
 // - Notiztyp aus dem Deck: Vokabel- und Redewendungs-Decks -> "Vokabel", sonst waehlbar:
 //   nur vorwaerts / beide Richtungen / Fachkarte (Frage, Antwort, Erklaerung, Quelle).
 // - Felder duerfen Formatzeichen enthalten (**fett**, `Code`, ```-Codeblock, - Liste) - siehe study/rich-text.ts.
@@ -61,7 +61,7 @@ function noteTypeForDeck(deck: Deck, kind: CardKind): string {
 
 export function NoteEditorScreen() {
   const { t } = useTranslation();
-  const params = useLocalSearchParams<{ noteId?: string; deck?: string }>();
+  const params = useLocalSearchParams<{ noteId?: string; deck?: string; from?: string }>();
   const editingId = params.noteId;
 
   const existing = useLocalQuery(['note', editingId], (db) => getNote(db, editingId!), editingId !== undefined);
@@ -105,6 +105,7 @@ export function NoteEditorScreen() {
       note={note}
       initialDeckId={initialDeckId}
       deckOptions={params.deck || note ? null : decks.data}
+      allowDelete={params.from !== 'study'}
     />
   );
 }
@@ -115,9 +116,11 @@ type NoteFormProps = {
   initialDeckId: string;
   /** null = Deck steht fest (Aufruf aus einem Deck oder Bearbeiten) */
   deckOptions: DeckOption[] | null;
+  /** false while studying: deleting would leave the running study queue pointing at a missing card */
+  allowDelete: boolean;
 };
 
-function NoteForm({ title, note, initialDeckId, deckOptions }: NoteFormProps) {
+function NoteForm({ title, note, initialDeckId, deckOptions, allowDelete }: NoteFormProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const editingId = note?.id;
@@ -292,7 +295,7 @@ function NoteForm({ title, note, initialDeckId, deckOptions }: NoteFormProps) {
 
         {message ? <FormMessage tone={message.tone} text={message.text} /> : null}
 
-        {editingId ? (
+        {editingId && allowDelete ? (
           <ConfirmButton
             title={t('flashcards.note.delete')}
             confirmText={t('flashcards.note.deleteConfirm')}
