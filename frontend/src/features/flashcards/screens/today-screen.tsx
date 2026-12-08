@@ -1,7 +1,8 @@
-// Startseite "Heute": Fortschrittsring (heute erledigt / offen, gruen wenn geschafft), ein grosser Knopf,
-// darunter (falls vorhanden) der Einstieg "Lektionen" und die Bereiche.
-// Study mode (data/shelf-mode.ts): with a shelf chosen, ring, numbers, lessons entry, the deck list and
-// "Lernen" only cover that shelf. The day-done marks for the statistics still cover all areas.
+// Startseite "Heute" = Schreibtisch (Bibliothek Baustein 4, docs/Karteikarten-Wissen.md 4a "Bedienung"):
+// Fortschrittsring ueber alles (Buecher auf dem Schreibtisch + Bereiche ohne Ebene), Knopf "Alles lernen" mit
+// der Einstellung nacheinander/abwechselnd (je Geraet, data/desk-order.ts), Einstieg Lektionen und Bibliothek,
+// darunter die Buecher auf dem Schreibtisch nach Regal: je Regal "<Regal> lernen", je Buch "Lernen".
+// Bereiche ohne Ebene (Einrichtung, Anki-Import) stehen darunter. Getrennt lernen geht ueber Regal und Buch.
 // Ohne Decks geht es direkt zur Einrichtung "Was moechtest du lernen?".
 
 import { Redirect, useRouter } from 'expo-router';
@@ -12,23 +13,41 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ProfileButton } from '@/core/profile/profile-button';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
-import { ChipSelect } from '@/shared/ui/chip-select';
 import { FormMessage } from '@/shared/ui/form-message';
 import { ListRow } from '@/shared/ui/list-row';
 import { Screen } from '@/shared/ui/screen';
+import { SegmentedControl } from '@/shared/ui/segmented-control';
 import { ErrorState, LoadingState } from '@/shared/ui/states';
 import { spacing, usePalette } from '@/shared/ui/theme';
 
 import { SyncNotice } from '../components/sync-notice';
-import { getDeck, getDeckTreeIds, listChildDecks, listShelves } from '../data/decks';
+import { bookmarkOf, getBookSettings, getOutline, listDesk, unsortedTopDecks } from '../data/bookshelf';
+import { getDeckTreeIds, listAllDecks, type Deck } from '../data/decks';
+import { loadDeskOrder, saveDeskOrder } from '../data/desk-order';
 import { countUnreadLessons } from '../data/lessons';
-import { getDeckCounts, getTodayCounts, getTodayProgress, type TodayProgress } from '../data/stats';
+import { getDeckCounts, getTodayCounts, getTodayProgress, type DeckCounts, type TodayProgress } from '../data/stats';
 import { ProgressRing } from '../components/progress-ring';
 import { useBoxColors } from '../components/box-bar';
 import { markDayDone } from '../data/statistics';
-import { ALL_SHELVES, effectiveShelfMode, loadShelfMode, saveShelfMode } from '../data/shelf-mode';
 import { useDataContext, useLocalQuery } from '../data/use-local-data';
+import type { LocalDb } from '../db/local-db-types';
+import type { DeskOrder } from '../study/library-scope';
 import { useSyncStatus } from '../sync/sync-status';
+
+type DeckLine = { deck: Deck; counts: DeckCounts; progress: TodayProgress; bookmark: string | null };
+
+/** Counts and ring of one deck; the day-done mark feeds the 7-day bar of its statistics. */
+async function deckLine(db: LocalDb, deck: Deck, now: number, withBookmark: boolean): Promise<DeckLine> {
+  const counts = await getDeckCounts(db, deck.id, now);
+  const progress = await getTodayProgress(db, now, counts, await getDeckTreeIds(db, deck.id), deck.id);
+  if (progress.status === 'done') await markDayDone(db, now, deck.id);
+  let bookmark: string | null = null;
+  if (withBookmark) {
+    const settings = await getBookSettings(db, deck);
+    bookmark = bookmarkOf(await getOutline(db, deck.id), settings.newCardOrder)?.deck.name ?? null;
+  }
+  return { deck, counts, progress, bookmark };
+}
 
 export function TodayScreen() {
   const { t } = useTranslation();
@@ -39,57 +58,50 @@ export function TodayScreen() {
   const context = useDataContext();
   const syncStatus = useSyncStatus();
   // null = not read from the device yet
-  const [storedMode, setStoredMode] = useState<string | null>(null);
+  const [deskOrder, setDeskOrder] = useState<DeskOrder | null>(null);
   useEffect(() => {
-    void loadShelfMode().then(setStoredMode);
+    void loadDeskOrder().then(setDeskOrder);
   }, []);
 
-  const overview = useLocalQuery(
-    ['today', storedMode ?? ALL_SHELVES],
-    async (db) => {
-      const now = Date.now();
-      const decks = await listChildDecks(db, null);
-      const withCounts = [];
-      for (const deck of decks) {
-        const counts = await getDeckCounts(db, deck.id, now);
-        const progress = await getTodayProgress(db, now, counts, await getDeckTreeIds(db, deck.id), deck.id);
-        if (progress.status === 'done') await markDayDone(db, now, deck.id);
-        withCounts.push({ deck, counts, progress });
-      }
-      const totals = await getTodayCounts(db, now);
-      const progress = await getTodayProgress(db, now, totals);
-      if (progress.status === 'done') await markDayDone(db, now, null); // fuer die 7-Tage-Leiste der Statistik
+  const overview = useLocalQuery(['today'], async (db) => {
+    const now = Date.now();
+    const decks = await listAllDecks(db);
+    const totals = await getTodayCounts(db, now);
+    const progress = await getTodayProgress(db, now, totals);
+    if (progress.status === 'done') await markDayDone(db, now, null); // fuer die 7-Tage-Leiste der Statistik
 
-      const shelves = await listShelves(db);
-      const mode = effectiveShelfMode(
-        storedMode ?? ALL_SHELVES,
-        shelves.map((shelf) => shelf.id),
-      );
-      const shelf = mode === ALL_SHELVES ? null : await getDeck(db, mode);
-      if (!shelf) {
-        return { mode: ALL_SHELVES, shelves, totals, progress, decks: withCounts, lessons: await countUnreadLessons(db) };
-      }
-      const modeDeckIds = await getDeckTreeIds(db, shelf.id);
-      const modeTotals = await getTodayCounts(db, now, modeDeckIds);
-      const modeProgress = await getTodayProgress(db, now, modeTotals, modeDeckIds);
-      return {
-        mode,
-        shelves,
-        totals: modeTotals,
-        progress: modeProgress,
-        decks: [{ deck: shelf, counts: await getDeckCounts(db, shelf.id, now), progress: modeProgress }],
-        lessons: await countUnreadLessons(db, modeDeckIds),
-      };
-    },
-    storedMode !== null,
-  );
+    const shelves = [];
+    for (const group of await listDesk(db)) {
+      const books = [];
+      for (const book of group.books) books.push(await deckLine(db, book, now, true));
+      shelves.push({ shelf: group.shelf ? await deckLine(db, group.shelf, now, false) : null, books });
+    }
+    const others = [];
+    for (const deck of unsortedTopDecks(decks)) others.push(await deckLine(db, deck, now, false));
+    return {
+      deckCount: decks.length,
+      totals,
+      progress,
+      shelves,
+      others,
+      lessons: await countUnreadLessons(db),
+    };
+  });
 
-  function chooseMode(shelfId: string) {
-    setStoredMode(shelfId);
-    void saveShelfMode(shelfId);
+  function chooseOrder(order: DeskOrder) {
+    setDeskOrder(order);
+    void saveDeskOrder(order);
   }
 
-  if (overview.isPending || context.isPending) {
+  /** Study a deck (null = everything); several books follow the desk order. */
+  function study(deckId: string | null) {
+    const params: Record<string, string> = {};
+    if (deckId) params.deck = deckId;
+    if (deskOrder === 'alternate') params.order = 'alternate';
+    router.push({ pathname: '/study', params });
+  }
+
+  if (overview.isPending || context.isPending || deskOrder === null) {
     return (
       <Screen headerAction={<ProfileButton />}>
         <LoadingState />
@@ -110,7 +122,7 @@ export function TodayScreen() {
       </Screen>
     );
   }
-  if (overview.data.decks.length === 0 && overview.data.mode === ALL_SHELVES) {
+  if (overview.data.deckCount === 0) {
     // Empty only locally until the first sync has pulled the areas: wait, otherwise setup creates duplicates.
     // Offline or failed sync: setup is allowed (first start without network).
     if (syncStatus.lastSyncedAt === null && syncStatus.phase !== 'offline' && syncStatus.phase !== 'error') {
@@ -123,9 +135,15 @@ export function TodayScreen() {
     return <Redirect href="/setup" />;
   }
 
-  const { totals, progress, decks, lessons, mode, shelves } = overview.data;
+  const { totals, progress, shelves, others, lessons } = overview.data;
   const finished = progress.status === 'done';
   const dueNow = totals.due + totals.newToday;
+  const bookCount = shelves.reduce((sum, group) => sum + group.books.length, 0);
+  const openOf = (line: DeckLine) => line.counts.due + line.counts.newToday;
+  const subtitleOf = (line: DeckLine) => {
+    const counts = t('flashcards.desk.bookSubtitle', { due: line.counts.due, fresh: line.counts.newToday });
+    return line.bookmark ? `${counts} · ${t('flashcards.desk.continueAt', { name: line.bookmark })}` : counts;
+  };
 
   return (
     <Screen
@@ -148,18 +166,6 @@ export function TodayScreen() {
     >
       <ScrollView contentContainerStyle={styles.content}>
         <SyncNotice />
-
-        {shelves.length > 0 ? (
-          <ChipSelect
-            label={t('flashcards.today.modeLabel')}
-            options={[
-              { value: ALL_SHELVES, label: t('flashcards.today.modeAll') },
-              ...shelves.map((shelf) => ({ value: shelf.id, label: shelf.name })),
-            ]}
-            value={mode}
-            onChange={chooseMode}
-          />
-        ) : null}
 
         <Pressable
           role="button"
@@ -205,13 +211,18 @@ export function TodayScreen() {
           </AppText>
         </Pressable>
 
-        <Button
-          title={t('flashcards.today.learn')}
-          onPress={() =>
-            router.push(mode === ALL_SHELVES ? '/study' : { pathname: '/study', params: { shelf: mode } })
-          }
-          disabled={dueNow === 0}
-        />
+        <Button title={t('flashcards.desk.learnAll')} onPress={() => study(null)} disabled={dueNow === 0} />
+        {bookCount > 1 ? (
+          <SegmentedControl
+            label={t('flashcards.desk.orderLabel')}
+            options={[
+              { value: 'sequential', label: t('flashcards.desk.orderSequential') },
+              { value: 'alternate', label: t('flashcards.desk.orderAlternate') },
+            ]}
+            value={deskOrder}
+            onChange={chooseOrder}
+          />
+        ) : null}
 
         {lessons.total > 0 ? (
           <ListRow
@@ -220,18 +231,58 @@ export function TodayScreen() {
             onPress={() => router.push('/lessons')}
           />
         ) : null}
+        <ListRow
+          title={t('flashcards.library.title')}
+          subtitle={t('flashcards.library.todaySubtitle')}
+          onPress={() => router.push('/library')}
+        />
 
-        <AppText variant="heading">{t('flashcards.today.areas')}</AppText>
-        {decks.map(({ deck, counts, progress: area }) => (
+        <AppText variant="heading">{t('flashcards.desk.title')}</AppText>
+        {bookCount === 0 ? <AppText tone="secondary">{t('flashcards.desk.empty')}</AppText> : null}
+        {shelves.map(({ shelf, books }) => (
+          <View key={shelf?.deck.id ?? 'none'} style={styles.group}>
+            {shelf ? (
+              <View style={styles.groupHeader}>
+                <AppText variant="label" style={styles.groupTitle}>
+                  {shelf.deck.name}
+                </AppText>
+                <Button
+                  variant="secondary"
+                  title={t('flashcards.desk.learnShelf', { name: shelf.deck.name })}
+                  onPress={() => study(shelf.deck.id)}
+                  disabled={openOf(shelf) === 0}
+                />
+              </View>
+            ) : null}
+            {books.map((book) => (
+              <View key={book.deck.id}>
+                <ListRow
+                  leading={<AreaRing progress={book.progress} />}
+                  title={book.deck.name}
+                  subtitle={subtitleOf(book)}
+                  onPress={() => router.push({ pathname: '/decks/[id]', params: { id: book.deck.id } })}
+                />
+                <View style={styles.bookAction}>
+                  <Button
+                    variant="link"
+                    title={t('flashcards.desk.learnBook')}
+                    onPress={() => study(book.deck.id)}
+                    disabled={openOf(book) === 0}
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
+        ))}
+
+        {others.length > 0 ? <AppText variant="heading">{t('flashcards.desk.otherAreas')}</AppText> : null}
+        {others.map((line) => (
           <ListRow
-            key={deck.id}
-            leading={<AreaRing progress={area} />}
-            title={deck.name}
-            subtitle={t('flashcards.today.deckSubtitle', {
-              due: counts.due + counts.newToday,
-              total: counts.total,
-            })}
-            onPress={() => router.push({ pathname: '/decks/[id]', params: { id: deck.id } })}
+            key={line.deck.id}
+            leading={<AreaRing progress={line.progress} />}
+            title={line.deck.name}
+            subtitle={t('flashcards.today.deckSubtitle', { due: openOf(line), total: line.counts.total })}
+            onPress={() => router.push({ pathname: '/decks/[id]', params: { id: line.deck.id } })}
           />
         ))}
       </ScrollView>
@@ -246,6 +297,10 @@ const styles = StyleSheet.create({
   check: { fontSize: 64, fontWeight: '700', lineHeight: 72 },
   smallCheck: { fontSize: 16, fontWeight: '700', lineHeight: 20 },
   footer: { flexDirection: 'row', gap: spacing.sm },
+  group: { gap: spacing.sm },
+  groupHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  groupTitle: { flex: 1 },
+  bookAction: { alignItems: 'flex-end' },
   footerButton: { flex: 1 },
 });
 

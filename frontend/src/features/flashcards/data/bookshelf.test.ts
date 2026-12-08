@@ -1,0 +1,205 @@
+/**
+ * @jest-environment node
+ */
+// Library user interface (building block 4): desk, outline with progress, switches, book settings, desk order.
+// Also: counts and lessons of one shelf (separate studying per shelf).
+
+import { SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
+import { loadStudyCards } from '../study/queue';
+import { saveRow } from '../sync/local-write';
+import type { LocalRow } from '../sync/table-specs';
+import { createMigratedTestDb, type TestDb } from '../test-helpers/node-local-db';
+import { lessonRow } from '../test-helpers/rows';
+import type { DataContext } from './context';
+import { countUnreadLessons } from './lessons';
+import { createDeck, getDeck, getDeckTreeIds, listAllDecks, setDeckFlag, type DeckTier } from './decks';
+import {
+  bookmarkOf,
+  getBookSettings,
+  getOutline,
+  levelFilterText,
+  listDesk,
+  setBookSettings,
+  unsortedTopDecks,
+} from './bookshelf';
+import { loadDeskOrder, parseDeskOrder, saveDeskOrder } from './desk-order';
+import { getPensum } from './pensum';
+import { createNote } from './notes';
+import { getTodayCounts } from './stats';
+
+jest.mock('@react-native-async-storage/async-storage', () => {
+  const store = new Map<string, string>();
+  return {
+    __esModule: true,
+    default: {
+      getItem: async (key: string) => store.get(key) ?? null,
+      setItem: async (key: string, value: string) => void store.set(key, value),
+    },
+  };
+});
+
+const NOW = new Date(2026, 11, 8, 12, 0, 0).getTime();
+
+async function setup() {
+  let counter = 0;
+  const ctx: DataContext & { db: TestDb } = {
+    db: await createMigratedTestDb(),
+    organizationId: 'org-1',
+    newId: () => `id-${String(++counter).padStart(5, '0')}`,
+    now: () => NOW,
+  };
+  const deck = async (name: string, parentId: string | null, tier: DeckTier) => {
+    const id = await createDeck(ctx, { name, parentId, kind: 'general', lang: null }, null);
+    const row = await ctx.db.getFirstAsync<LocalRow>('SELECT * FROM decks WHERE id = ?', [id]);
+    // books lie on the desk (as after the move, building block 2)
+    await saveRow(ctx.db, 'decks', { ...row!, tier, on_desk: tier === 'book' ? 1 : 0 }, NOW);
+    return id;
+  };
+  const languages = await deck('Sprachen', null, 'department');
+  const work = await deck('Beruf und IT', null, 'department');
+  const german = await deck('Deutsch', languages, 'shelf');
+  const sap = await deck('SAP', work, 'shelf');
+  const words = await deck('Anki-Altbestand', german, 'book');
+  const phrases = await deck('Redewendungen', german, 'book');
+  const tm = await deck('SAP TM', sap, 'book');
+  return { ctx, german, sap, words, phrases, tm };
+}
+
+async function addCard(ctx: DataContext, deckId: string, question: string) {
+  await createNote(ctx, {
+    deckId,
+    noteTypeId: SYSTEM_NOTE_TYPE_IDS.knowledge,
+    fields: { question, answer: 'A', explanation: '', source: '' },
+    level: null,
+    lang: null,
+  });
+}
+
+describe('Bibliothek Oberflaeche', () => {
+  it('neues Unterdeck bekommt die Ebene unter dem Elterndeck', async () => {
+    const { ctx, tm } = await setup();
+    const chapter = await createDeck(ctx, { name: 'Prozess', parentId: tm, kind: 'general', lang: null }, null);
+    const section = await createDeck(ctx, { name: 'P001', parentId: chapter, kind: 'general', lang: null }, null);
+    const top = await createDeck(ctx, { name: 'Neu', parentId: null, kind: 'general', lang: null }, null);
+    expect((await getDeck(ctx.db, chapter))?.tier).toBe('chapter');
+    expect((await getDeck(ctx.db, section))?.tier).toBe('section');
+    expect((await getDeck(ctx.db, top))?.tier).toBeNull();
+  });
+
+  it('Tageszahlen, Lernstapel und Lektionen nur des Regals', async () => {
+    const { ctx, german, sap, words, phrases, tm } = await setup();
+    await addCard(ctx, words, 'Wort');
+    await addCard(ctx, phrases, 'Redewendung');
+    await addCard(ctx, tm, 'Freight Unit');
+    await saveRow(ctx.db, 'lessons', lessonRow('lesson-tm', ctx.organizationId, tm, 'P001'), NOW);
+
+    const germanIds = await getDeckTreeIds(ctx.db, german);
+    expect((await getTodayCounts(ctx.db, NOW, germanIds)).newToday).toBe(2);
+    expect((await getTodayCounts(ctx.db, NOW)).newToday).toBe(3);
+
+    const load = await loadStudyCards(ctx.db, germanIds, null, NOW);
+    const studied = [...load.learning, ...load.queue].map((card) => card.deck_id);
+    expect(studied.sort()).toEqual([phrases, words].sort());
+
+    expect(await countUnreadLessons(ctx.db, germanIds)).toEqual({ total: 0, unread: 0 });
+    expect(await countUnreadLessons(ctx.db, await getDeckTreeIds(ctx.db, sap))).toEqual({ total: 1, unread: 1 });
+  });
+
+  it('Schreibtisch: Buecher nach Regal, zurueck ins Regal, Bereiche ohne Ebene', async () => {
+    const { ctx, german, sap, words, phrases, tm } = await setup();
+    const top = await createDeck(ctx, { name: 'Alt', parentId: null, kind: 'general', lang: null }, null);
+    let desk = await listDesk(ctx.db);
+    expect(desk.map((group) => [group.shelf?.id, group.books.map((book) => book.id)])).toEqual([
+      [german, [words, phrases]],
+      [sap, [tm]],
+    ]);
+    await setDeckFlag(ctx, phrases, 'on_desk', false);
+    desk = await listDesk(ctx.db);
+    expect(desk[0].books.map((book) => book.id)).toEqual([words]);
+    expect(unsortedTopDecks(await listAllDecks(ctx.db)).map((deck) => deck.id)).toEqual([top]);
+  });
+
+  it('Inhaltsverzeichnis: Fortschritt, fertig, zugeklappt, Lektion, Lesezeichen', async () => {
+    const { ctx, tm } = await setup();
+    const chapter = await createDeck(ctx, { name: 'Prozess', parentId: tm, kind: 'general', lang: null }, null);
+    const first = await createDeck(ctx, { name: 'P001', parentId: chapter, kind: 'general', lang: null }, null);
+    const second = await createDeck(ctx, { name: 'P002', parentId: chapter, kind: 'general', lang: null }, null);
+    await addCard(ctx, first, 'Eins');
+    await addCard(ctx, second, 'Zwei');
+    await ctx.db.runAsync('UPDATE cards SET state = 2 WHERE deck_id = ?', [first]);
+    await saveRow(ctx.db, 'lessons', lessonRow('lesson-1', ctx.organizationId, first, 'P001'), NOW);
+
+    let outline = await getOutline(ctx.db, tm);
+    expect(outline.map((entry) => [entry.deck.name, entry.depth, entry.learned, entry.total, entry.finished])).toEqual([
+      ['Prozess', 0, 1, 2, false],
+      ['P001', 1, 1, 1, true],
+      ['P002', 1, 0, 1, false],
+    ]);
+    expect(outline[1].lesson).toEqual({ id: 'lesson-1', read: false });
+    expect(bookmarkOf(outline, 'sequential')?.deck.id).toBe(second);
+    expect(bookmarkOf(outline, 'mixed')).toBeNull();
+
+    await setDeckFlag(ctx, chapter, 'is_open', false);
+    outline = await getOutline(ctx.db, tm);
+    expect(outline.every((entry) => entry.paused)).toBe(true);
+    expect(bookmarkOf(outline, 'sequential')).toBeNull();
+  });
+
+  it('Buch-Einstellungen: eigene Kopie, Reihenfolge, Niveau-Filter, Limit im Pensum', async () => {
+    const { ctx, words, phrases } = await setup();
+    const configId = 'config-shared';
+    await saveRow(
+      ctx.db,
+      'deck_configs',
+      {
+        id: configId,
+        organization_id: ctx.organizationId,
+        name: 'Standard',
+        desired_retention: 0.9,
+        learning_steps: '["1m","10m"]',
+        relearning_steps: '["10m"]',
+        new_per_day: 20,
+        reviews_per_day: 200,
+        answer_buttons: 2,
+        maximum_interval: 36500,
+        new_card_order: 'sequential',
+        level_filter: null,
+        require_reading: 1,
+        created_at: null,
+        updated_at: null,
+        deleted_at: null,
+      },
+      NOW,
+    );
+    await ctx.db.runAsync('UPDATE decks SET config_id = ? WHERE id IN (?, ?)', [configId, words, phrases]);
+
+    const book = (await getDeck(ctx.db, words))!;
+    expect(await getBookSettings(ctx.db, book)).toEqual({
+      newPerDay: 20,
+      reviewsPerDay: 200,
+      newCardOrder: 'sequential',
+      levelFilter: null,
+    });
+    await setBookSettings(ctx, words, { newPerDay: 5, reviewsPerDay: 200, newCardOrder: 'mixed', levelFilter: ['C1', 'B2'] });
+    const changed = (await getDeck(ctx.db, words))!;
+    expect(changed.config_id).not.toBe(configId);
+    expect(await getBookSettings(ctx.db, changed)).toEqual({
+      newPerDay: 5,
+      reviewsPerDay: 200,
+      newCardOrder: 'mixed',
+      levelFilter: ['B2', 'C1'],
+    });
+    // the other book keeps the shared config
+    expect((await getBookSettings(ctx.db, (await getDeck(ctx.db, phrases))!)).newPerDay).toBe(20);
+    expect((await getPensum(ctx.db, words))[0].newPerDay).toBe(5);
+    expect(levelFilterText(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'])).toBeNull();
+    expect(levelFilterText([])).toBe('[]');
+  });
+
+  it('Schreibtisch-Reihenfolge je Geraet, Standard nacheinander', async () => {
+    expect(await loadDeskOrder()).toBe('sequential');
+    await saveDeskOrder('alternate');
+    expect(await loadDeskOrder()).toBe('alternate');
+    expect(parseDeskOrder('unknown')).toBe('sequential');
+  });
+});

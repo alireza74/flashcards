@@ -95,10 +95,10 @@ Noch zu pruefen (nicht geraten):
   innerhalb derselben Sprache ueber alle Decks; Tippfehler ueber Aehnlichkeitsmass.
 - Offen: Zaehlt dasselbe Wort in Vokabeln und Redewendungen als Duplikat?
 
-## 4a. Konzept Bibliothek (08.12.2026, von Alireza bestaetigt; Bausteine 1 Datenmodell, 2 Umzug, 3 Lernlogik gebaut)
+## 4a. Konzept Bibliothek (08.12.2026, von Alireza bestaetigt; Bausteine 1-4 gebaut)
 
 Bausteine: 1 Datenmodell (gebaut 08.12.2026), 2 Umzug der vorhandenen Daten (gebaut 08.12.2026), 3 Lernlogik
-(gebaut 08.12.2026), 4 Oberflaeche.
+(gebaut 08.12.2026), 4 Oberflaeche (gebaut 08.12.2026, von Alireza abgenommen 08.12.2026).
 
 **Datenmodell (Baustein 1)** - lokale Migration 6, Server-Migration `20261208090000_library.sql`:
 - `decks.tier` (department/shelf/book/chapter/section, null = noch nicht einsortiert), `decks.on_desk`
@@ -160,6 +160,29 @@ Migration. Regeln (Alireza 08.12.2026 freigegeben):
 - Nach dem Umzug liegen alle Buecher mit Karten auf dem Schreibtisch und alles ist aufgeschlagen: sichtbar
   aendern sich bis Baustein 4 nur Limits (je Buch statt je Regal) und Reihenfolge (Gliederung).
 
+**Oberflaeche (Baustein 4)** - keine Migration; Entscheidungen Alireza 08.12.2026 (wie empfohlen):
+- Startseite = Schreibtisch (`today-screen.tsx`): Ring ueber alles, "Alles lernen", Schalter Nacheinander/
+  Abwechselnd (nur bei mehr als einem Buch), Zeilen Lektionen und Bibliothek, Buecher auf dem Schreibtisch nach
+  Regal (je Regal "<Regal> lernen", je Buch Ring, "x faellig · y neu · weiter bei <Abschnitt>", "Lernen"),
+  darunter "Bereiche ohne Bibliothek" (oberste Decks ohne Ebene).
+- Lernmodus je Regal (Knoepfe Alle/Deutsch/SAP, `shelf-mode.ts`, `/study?shelf=`) entfernt: getrennt lernen
+  ueber Regal- und Buch-Knoepfe (`/study?deck=`).
+- Schreibtisch-Reihenfolge je Geraet (AsyncStorage, `data/desk-order.ts`), nicht abgeglichen; geht als
+  `/study?order=alternate` an `StudyFilter.deskOrder`.
+- Bibliothek `/library` (`library-screen.tsx`): Abteilungen -> `/library?id=<Abteilung>` mit Regalen als Reihen
+  (Buecher mit "x von y gelernt", Schreibtisch/Regal, "<Regal> lernen", "+ Buch"), "<Abteilung> lernen", "+ Regal".
+  Nur eine Abteilung -> gleich deren Regale. Abteilungen bleiben fest (keine eigenen anlegbar).
+- Buchseite = Deckseite `/decks/[id]` je Ebene: Buch, Kapitel, Abschnitt zeigen das Inhaltsverzeichnis
+  (gelernt/Karten, fertig, zugeklappt, Lektion gelesen/ungelesen) statt Unterdecks. Buch: "Auf den Schreibtisch
+  legen"/"Zurueck ins Regal", Menue "Buch-Einstellungen" (neue Karten pro Tag, Reihenfolge der Reihe nach/gemischt,
+  Niveau A1-C2; alle gewaehlt = kein Filter). Kapitel/Abschnitt: "Zuklappen (pausieren)"/"Aufschlagen".
+  Abschnitt mit Lektion: Zeile "Lektion lesen" -> `/lessons/[id]` (Liste `/lessons` bleibt).
+- Lesezeichen "weiter bei": erster Abschnitt mit neuen Karten in Gliederungsreihenfolge, nicht zugeklappt; bei
+  "gemischt" keines. "x ueberfaellig seit Pause" noch nicht gebaut.
+- "Lernmodus" unter den Buch-Einstellungen (Konzept) nicht gebaut, Bedeutung offen.
+- Tagesmarken der Statistik (7-Tage-Leiste je Deck) jetzt fuer Buecher, Regale auf dem Schreibtisch und Bereiche
+  ohne Ebene, nicht mehr fuer Abteilungen.
+
 
 Ersetzt die beliebig tiefe Deck-Gliederung aus Abschnitt 4 durch feste Ebenen. Die Begriffe
 "Bereich" und "Fachgebiet" fallen weg (heute in der App und in der Sitzung "Lernmodus je Fachgebiet"
@@ -178,7 +201,7 @@ Beispiel: Sprachen > Deutsch > Wortschatz B2-C2 > Medizin > Krankenhaus. Beruf u
 Prozess > P012. Das alte Anki-Deck wird Buch "Anki-Altbestand" im Regal Deutsch, bis es aufgeloest ist.
 Lektionen (SAP TM) und Themen (Wortschatz) sind beide Abschnitte. Schlagwoerter fangen Querbezuege ab
 (Haftung: Kapitel Recht, Schlagwort Wirtschaft). Hat eine Ebene nur einen Eintrag, ueberspringt die App sie.
-Offen: Abteilungen fest vorgegeben plus eigene anlegbar? (noch nicht entschieden)
+Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale und Buecher anlegbar.
 
 **Bedienung**
 - **Schreibtisch (Startseite):** Buecher, die gerade gelernt werden, als Kacheln (Fortschritt, faellig/neu,
@@ -310,7 +333,9 @@ offizielle Schnittstelle bekannt - pruefen.
 | `20261203090000_knowledge_note_type.sql` | eingebauter Notiztyp Fachkarte | muss in der Cloud sein, BEVOR eine App mit Fachkarten abgleicht |
 | `20261203120000_lessons.sql` | Tabelle `lessons`, Spalte `notes.lesson_id`, RLS wie notes, Export | muss in der Cloud sein, BEVOR die App mit Lektionen abgleicht oder `cards:send` Lektionen sendet |
 | `study/lesson-lock.ts` | Karten ungelesener Lektionen gesperrt (nicht ueber `suspended`) | in queue.ts und pensum.ts eingebaut; Erklaerung `docs/lernen/21-lektionen.md` |
-| `data/shelf-mode.ts` + `listShelves` | Lernmodus je Regal auf der Startseite; Auswahl je Geraet (AsyncStorage) | ersetzt seit 08.12.2026 `decks.subject`/`study-mode.ts` |
+| `data/bookshelf.ts` | Schreibtisch (`listDesk`), Inhaltsverzeichnis mit Fortschritt (`getOutline`), Lesezeichen, Buch-Einstellungen | Baustein 4; Einstellungen ueber `setDeckConfig` in pensum.ts (eigene Kopie bei geteilten Optionen) |
+| `data/desk-order.ts` | Schreibtisch nacheinander/abwechselnd je Geraet (AsyncStorage) | ersetzt `shelf-mode.ts` (Lernmodus je Regal, entfernt 08.12.2026) |
+| `screens/library-screen.tsx`, `deck-screen.tsx`, `today-screen.tsx` | Bibliothek, Buchseite, Schreibtisch | `.expo/types/router.d.ts` (generiert, ignoriert) kennt `/library` erst nach `expo start` |
 | Lokale Migration 7 + `20261208100000_library_move.sql` | Umzug in die Bibliotheksebenen, eindeutiger Index Lektion je Abschnitt, `subject` geloescht | Reihenfolge: Geraete abgleichen, Server-Migration, App-Update; `migrate(db, upTo)` fuer Tests einzelner Migrationen |
 | `send/lesson-file.ts` `planSend` | Versandplan: Pfadanfang auch auf Bibliotheksebenen (`START_ORDER`), Abschnitt je Lektion, Ebene neuer Decks | `scripts/send-cards.ts` sendet `tier`, `position` |
 | `scripts/delete-cards.ts` (`npm run cards:delete`) | Karten OHNE Lektion in der Cloud loeschen (deleted_at), Lektionskarten bleiben | Anmeldung in `scripts/cloud-client.ts` (mit cards:send geteilt); Erklaerung `docs/lernen/26-karten-loeschen.md` |
@@ -447,3 +472,4 @@ Fehlerseite (`shared/ui/states.tsx`) zeigt unter der Meldung die technische Ursa
 - 08.12.2026 - Bibliothek Baustein 2 Umzug: Server-Migration 20261208100000 (Abteilungen, Zuordnung, Abschnitt je Lektion, eindeutiger Index, subject weg), lokale Migration 7 (neu holen), Lernmodus je Regal statt Fachgebiet, Menue Fachgebiet entfernt, createDeck mit Ebene, cards:send mit Abschnitten, dailyLessonAreas je Buch. Jest 193 gruen, tsc/eslint ohne Befund. pgTAP 119 gruen (11_lessons: Export zaehlt 2 Lektionen; 12_lesson_images: neueres Supabase verbietet direktes Loeschen in storage.objects -> throws_ok). Lokale DB ohne echte Daten: Zuordnung selbst erst in der Cloud geprueft. Cloud-Migration und Geraetetest offen. Lokal laeuft Docker ueber Rancher Desktop (dockerd), kein Docker Desktop.
 - 08.12.2026 - Cloud-Migration library + library_move eingespielt, Baum geprueft (Abteilungen, Prozess 34/34, Technik 32 Abschnitte/31 Lektionen: BOPF wurde als Kind eines Kapitels zum Abschnitt). Danach Abgleich-Fehler Unterdeck vor Elterndeck behoben (Abschnitt 8). Jest 194 gruen, tsc ohne Befund. Am PC versehentlich Bereich(e) "Englisch" ueber die Einrichtungsseite angelegt: nach dem Update loeschen. Nach erneutem Upload (erster Upload war noch der alte Build) PC/Inkognito: Regal-Knoepfe Alle/Deutsch/SAP da, Abgleich laeuft durch. Beim allerersten Start kurz "Bitte einmal mit dem Internet verbinden" (noOrganization), nach Neuladen weg. iPhone geprueft. Baustein 2 von Alireza abgenommen (08.12.2026). Regel bestaetigt (Alireza 08.12.2026): Karten einer Lektion erst nach dem Lesen frei, Karten ohne Lektion (z. B. Deutsch-Wortschatz) sofort frei - entspricht dem heutigen Verhalten, kein Schalter je Buch vorgemerkt.
 - 08.12.2026 - Bibliothek Baustein 3 Lernlogik: `study/library-scope.ts` (Limit je Buch, Schreibtisch, zugeklappt, Reihenfolge der Reihe nach/gemischt, Niveau-Filter, Schreibtisch abwechselnd), eingebaut in Lernstapel, Tageszahlen, Ring und Pensum; `require_reading` ungenutzt. Keine Migration, keine Oberflaeche. Jest 202 gruen (+8 in data/library.test.ts), tsc/eslint ohne Befund. Am Geraet nicht geprueft. Von Alireza abgenommen (08.12.2026). Naechster Schritt: Baustein 4 Oberflaeche.
+- 08.12.2026 - Bibliothek Baustein 4 Oberflaeche: Startseite als Schreibtisch (Regale, Buecher, Lesezeichen, Alles/Regal/Buch lernen, nacheinander/abwechselnd je Geraet), Bibliothek `/library` (Abteilungen, Regale, Buecher, + Regal/+ Buch), Buch-/Kapitel-/Abschnittsseite mit Inhaltsverzeichnis, Schreibtisch- und Zuklapp-Schalter, Buch-Einstellungen, Zeile Lektion lesen. Lernmodus je Regal entfernt. Keine Migration. Jest 204 gruen, tsc/eslint ohne Befund. Persische Texte ungeprueft. Von Alireza abgenommen (08.12.2026).

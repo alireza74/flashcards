@@ -140,6 +140,7 @@ function RootNavigator() {
           <Stack.Screen name="stats" />
           <Stack.Screen name="lessons/index" />
           <Stack.Screen name="lessons/[id]" />
+          <Stack.Screen name="library" />
         </Stack.Protected>
 
         {/* immer erreichbar (Store-Pflicht: Datenschutzerklaerung auch ohne Konto) */}

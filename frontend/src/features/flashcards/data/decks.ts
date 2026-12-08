@@ -163,12 +163,26 @@ export async function renameDeck(ctx: DataContext, id: string, name: string): Pr
   await saveRow(ctx.db, 'decks', { ...row, name: name.trim() }, ctx.now());
 }
 
-/** Shelves of the library (study mode on the start page), sorted by name. */
-export async function listShelves(db: LocalDb): Promise<{ id: string; name: string }[]> {
-  return db.getAllAsync<{ id: string; name: string }>(
-    `SELECT id, name FROM decks WHERE deleted_at IS NULL AND tier = 'shelf' ORDER BY name COLLATE NOCASE`,
+/** All decks of the organization (not deleted), sorted like listChildDecks. */
+export async function listAllDecks(db: LocalDb): Promise<Deck[]> {
+  return db.getAllAsync<Deck>(
+    `SELECT ${DECK_COLUMNS} FROM decks WHERE deleted_at IS NULL ORDER BY position, name COLLATE NOCASE`,
     [],
   );
+}
+
+/** Library switches: book on the desk (on_desk), chapter/section open (is_open). */
+export async function setDeckFlag(
+  ctx: DataContext,
+  id: string,
+  flag: 'on_desk' | 'is_open',
+  on: boolean,
+): Promise<void> {
+  const row = await ctx.db.getFirstAsync<LocalRow>('SELECT * FROM decks WHERE id = ? AND deleted_at IS NULL', [id]);
+  if (!row) throw new Error('deck not found');
+  const value = on ? 1 : 0;
+  if (row[flag] === value) return;
+  await saveRow(ctx.db, 'decks', { ...row, [flag]: value }, ctx.now());
 }
 
 /** Deck mit allen Unterdecks, Notizen und Karten als geloescht markieren. */

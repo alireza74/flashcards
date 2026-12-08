@@ -168,11 +168,22 @@ function clamp(value: number): number {
 
 /** Tageslimits eines Decks setzen (bei geteilten Lernoptionen mit eigener Kopie). */
 export async function setDeckLimits(ctx: DataContext, deckId: string, limits: Limits): Promise<void> {
+  await setDeckConfig(ctx, deckId, {
+    new_per_day: clamp(limits.newPerDay),
+    reviews_per_day: clamp(limits.reviewsPerDay),
+  });
+}
+
+export type DeckConfigValues = Partial<
+  Pick<LocalRow, 'new_per_day' | 'reviews_per_day' | 'new_card_order' | 'level_filter'>
+>;
+
+/** Change config values of a deck (with an own copy when the config is shared with other decks). */
+export async function setDeckConfig(ctx: DataContext, deckId: string, values: DeckConfigValues): Promise<void> {
   const deck = await ctx.db.getFirstAsync<LocalRow>('SELECT * FROM decks WHERE id = ? AND deleted_at IS NULL', [
     deckId,
   ]);
   if (!deck) throw new Error('deck not found');
-  const values = { new_per_day: clamp(limits.newPerDay), reviews_per_day: clamp(limits.reviewsPerDay) };
 
   const configId = deck.config_id as string | null;
   const config = configId
@@ -186,7 +197,7 @@ export async function setDeckLimits(ctx: DataContext, deckId: string, limits: Li
     : null;
 
   if (config && (shared?.n ?? 0) === 0) {
-    if (config.new_per_day === values.new_per_day && config.reviews_per_day === values.reviews_per_day) return;
+    if (Object.entries(values).every(([key, value]) => config[key] === value)) return;
     await saveRows(ctx.db, [{ table: 'deck_configs', row: { ...config, ...values } }], ctx.now());
     return;
   }
@@ -201,6 +212,8 @@ export async function setDeckLimits(ctx: DataContext, deckId: string, limits: Li
     relearning_steps: config?.relearning_steps ?? DEFAULT_CONFIG.relearning_steps,
     answer_buttons: config?.answer_buttons ?? DEFAULT_CONFIG.answer_buttons,
     maximum_interval: config?.maximum_interval ?? DEFAULT_CONFIG.maximum_interval,
+    new_per_day: config?.new_per_day ?? DEFAULT_CONFIG.new_per_day,
+    reviews_per_day: config?.reviews_per_day ?? DEFAULT_CONFIG.reviews_per_day,
     new_card_order: config?.new_card_order ?? 'sequential',
     level_filter: config?.level_filter ?? null,
     require_reading: config?.require_reading ?? 1,

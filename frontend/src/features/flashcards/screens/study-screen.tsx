@@ -1,4 +1,4 @@
-// Lernsitzung (/study, /study?deck=<id>).
+// Lernsitzung (/study, /study?deck=<id>, &order=alternate fuer abwechselnd je Buch).
 // Oben Fortschritt und Rueckgaengig, Mitte die Karte (Tippen deckt auf), unten zwei breite Knoepfe
 // mit dem naechsten Termin. Am Ende ein Abschlussbildschirm.
 // Waehrend der Sitzung kein Abgleich (sonst ginge Rueckgaengig nicht mehr) - erst beim Verlassen.
@@ -23,7 +23,14 @@ import { radius, spacing, usePalette } from '@/shared/ui/theme';
 import type { DataContext } from '../data/context';
 import { getDeckTreeIds } from '../data/decks';
 import { localQueryKey, useDataContext, useLocalQuery } from '../data/use-local-data';
-import { loadStudyCards, StudySession, type StudyLoad, type StudyCard } from '../study/queue';
+import { parseDeskOrder } from '../data/desk-order';
+import {
+  loadStudyCards,
+  StudySession,
+  type StudyCard,
+  type StudyFilter,
+  type StudyLoad,
+} from '../study/queue';
 import { intervalLabel, renderTemplate } from '../study/render';
 import { answerCard, schedulerConfigOf, undoAnswer, type AnswerRecord } from '../study/review';
 import { previewDue, type Rating } from '../study/scheduler';
@@ -33,24 +40,23 @@ import { requestSync } from '../sync/sync-triggers';
 
 export function StudyScreen() {
   const { t } = useTranslation();
-  const { deck, lesson, shelf } = useLocalSearchParams<{ deck?: string; lesson?: string; shelf?: string }>();
+  // order: desk order when several books come together (start page: everything, shelf)
+  const { deck, lesson, order } = useLocalSearchParams<{ deck?: string; lesson?: string; order?: string }>();
   const context = useDataContext();
   // Kartenauswahl einmal beim Start; danach nicht neu berechnen (die Sitzung nutzt nur den Startwert,
   // und eine neue Berechnung wuerde die Datenbank belegen, waehrend Antworten warten).
   const [started, setStarted] = useState<{ deckIds: string[]; load: StudyLoad } | null>(null);
   const load = useLocalQuery(
-    ['study-load', deck ?? 'all', lesson ?? '', shelf ?? ''],
+    ['study-load', deck ?? 'all', lesson ?? '', order ?? ''],
     async (db) => {
-      // shelf: study mode of the start page (only decks of this shelf)
       const deckIds = deck
         ? await getDeckTreeIds(db, deck)
-        : shelf
-          ? await getDeckTreeIds(db, shelf)
-          : (await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', [])).map(
-              (d) => d.id,
-            );
+        : (await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', [])).map(
+            (d) => d.id,
+          );
       // lesson: nur die Karten dieser Lektion (Knopf "Karten lernen" auf dem Lesebildschirm)
-      const filter = lesson ? { lessonId: lesson } : {};
+      const filter: StudyFilter = { deskOrder: parseDeskOrder(order) };
+      if (lesson) filter.lessonId = lesson;
       return { deckIds, load: await loadStudyCards(db, deckIds, deck ?? null, Date.now(), filter) };
     },
     started === null,
