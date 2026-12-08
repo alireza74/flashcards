@@ -73,10 +73,12 @@
     "test": "jest",
     "check": "npm run lint && npm run typecheck && npm test",
     "build:web": "expo export --platform web",
+    "build:web:cloud": "node --env-file=.env.cloud node_modules/expo/bin/cli export --platform web --clear && node scripts/web-move-vendor-assets.mjs",
     "prepare": "cd .. && husky frontend/.husky",
     "test:integration": "jest -c jest.integration.config.js",
     "cards:send": "tsx scripts/send-cards.ts",
-    "cards:check": "tsx scripts/check-cards.ts"
+    "cards:check": "tsx scripts/check-cards.ts",
+    "cards:delete": "tsx scripts/delete-cards.ts"
   },
   "private": true,
   "jest": {

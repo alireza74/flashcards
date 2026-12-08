@@ -265,13 +265,37 @@ function readLessonInfo(
 // Sendeplan: welche Bereiche fehlen, welche Karten sind neu, welche gibt es schon
 // ---------------------------------------------------------------------------
 
-export type ExistingDeck = { id: string; parent_id: string | null; name: string };
+export type ExistingDeck = { id: string; parent_id: string | null; name: string; tier?: DeckTier | null };
 
-export type PlannedDeck = { id: string; parent_id: string | null; name: string; path: string[] };
+export type PlannedDeck = {
+  id: string;
+  parent_id: string | null;
+  name: string;
+  path: string[];
+  tier: DeckTier | null;
+  position: number;
+};
+
+type DeckTier = 'department' | 'shelf' | 'book' | 'chapter' | 'section';
+
+const TIER_BELOW: Record<DeckTier, DeckTier> = {
+  department: 'shelf',
+  shelf: 'book',
+  book: 'chapter',
+  chapter: 'section',
+  section: 'section',
+};
+
+// Where the first name of an area path is looked for: top level first, then the library levels
+// (after the library move "SAP TM" is a book, "Tageslektionen" a chapter).
+const START_ORDER: (DeckTier | null)[] = [null, 'department', 'shelf', 'book', 'chapter', 'section'];
 
 export type ExistingLesson = { id: string; deck_id: string; code: string };
 
-/** Lektion anlegen (isNew) oder vorhandene mit gleicher Nummer im selben Bereich aktualisieren. */
+/**
+ * Lektion anlegen (isNew) oder vorhandene mit gleicher Nummer im selben Bereich aktualisieren.
+ * deckId: the section deck of the lesson (one lesson per section, below the area of the lesson).
+ */
 export type PlannedLesson = { id: string; isNew: boolean; deckId: string; info: LessonInfo };
 
 export type PlannedNote = {
@@ -318,43 +342,63 @@ export function planSend(
   const skipped: SkippedCard[] = [];
   const seen = new Set<string>();
 
-  // Bereich nach Pfad suchen (Name ohne Gross/Klein), fehlende Stufen anlegen
+  const sameName = (deck: ExistingDeck, name: string) => deck.name.trim().toLowerCase() === name.toLowerCase();
+  const tierOf = (id: string | null) => (id === null ? null : (decks.find((deck) => deck.id === id)?.tier ?? null));
+
+  const addDeck = (parent: string | null, name: string, path: string[]): string => {
+    const parentTier = tierOf(parent);
+    const created: PlannedDeck = {
+      id: newId(),
+      parent_id: parent,
+      name: name.slice(0, 100).trim(),
+      path,
+      tier: parentTier ? TIER_BELOW[parentTier] : null,
+      position: decks.filter((deck) => deck.parent_id === parent).length,
+    };
+    decks.push(created);
+    newDecks.push(created);
+    return created.id;
+  };
+
+  // Bereich nach Pfad suchen (Name ohne Gross/Klein), fehlende Stufen anlegen. The first name is looked for
+  // on the top level, then on the library levels (START_ORDER); only if nothing matches it becomes a new area.
   const deckFor = (path: string[]): string => {
     let parent: string | null = null;
     path.forEach((name, depth) => {
-      const found = decks.find(
-        (deck) => deck.parent_id === parent && deck.name.trim().toLowerCase() === name.toLowerCase(),
-      );
-      if (found) {
-        parent = found.id;
-        return;
-      }
-      const created: PlannedDeck = { id: newId(), parent_id: parent, name: name.slice(0, 100), path: path.slice(0, depth + 1) };
-      decks.push(created);
-      newDecks.push(created);
-      parent = created.id;
+      const found =
+        depth === 0
+          ? START_ORDER.map((tier) =>
+              decks.find((deck) => sameName(deck, name) && (tier === null ? deck.parent_id === null : deck.tier === tier)),
+            ).find((deck) => deck !== undefined)
+          : decks.find((deck) => deck.parent_id === parent && sameName(deck, name));
+      parent = found ? found.id : addDeck(parent, name, path.slice(0, depth + 1));
     });
     return parent!;
   };
 
-  // Lektion: gleiche Nummer im selben Bereich -> aktualisieren (auch zweimal in diesem Lauf), sonst neu
-  const lessonFor = (info: LessonInfo): string => {
-    const deckId = deckFor(info.areaPath);
-    const planned = lessons.find((lesson) => lesson.deckId === deckId && lesson.info.code === info.code);
+  // Lektion: gleiche Nummer im selben Bereich -> aktualisieren (auch zweimal in diesem Lauf), sonst neu.
+  // The lesson lies on its own section deck below the area; an existing lesson keeps its section.
+  const parentOf = (id: string) => decks.find((deck) => deck.id === id)?.parent_id ?? null;
+  const lessonFor = (info: LessonInfo): PlannedLesson => {
+    const areaId = deckFor(info.areaPath);
+    const planned = lessons.find((lesson) => parentOf(lesson.deckId) === areaId && lesson.info.code === info.code);
     if (planned) {
       planned.info = info;
-      return planned.id;
+      return planned;
     }
     const existing = existingLessons.find(
-      (lesson) => lesson.deck_id === deckId && lesson.code.trim().toUpperCase() === info.code,
+      (lesson) => parentOf(lesson.deck_id) === areaId && lesson.code.trim().toUpperCase() === info.code,
     );
+    const deckId = existing?.deck_id ?? addDeck(areaId, `${info.code} ${info.title}`, [...info.areaPath, info.code]);
     const lesson: PlannedLesson = { id: existing?.id ?? newId(), isNew: !existing, deckId, info };
     lessons.push(lesson);
-    return lesson.id;
+    return lesson;
   };
 
   for (const file of files) {
-    const lessonId = file.info ? lessonFor(file.info) : null;
+    const lesson = file.info ? lessonFor(file.info) : null;
+    const lessonId = lesson?.id ?? null;
+    const lessonArea = lesson ? parentOf(lesson.deckId) : null;
     for (const card of file.cards) {
       const dedupeKey = dedupeKeyOf(card.question);
       if (existingKeys.has(dedupeKey)) {
@@ -370,7 +414,8 @@ export function planSend(
         noteId: newId(),
         lessonId,
         cardId: newId(),
-        deckId: deckFor(card.areaPath),
+        // cards in the area of the lesson go to its section; others (daily lessons) stay in their area
+        deckId: lesson && deckFor(card.areaPath) === lessonArea ? lesson.deckId : deckFor(card.areaPath),
         dedupeKey,
         tag: lessonTag(file.lesson),
         lesson: file.lesson,

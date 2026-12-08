@@ -33,17 +33,22 @@ import { requestSync } from '../sync/sync-triggers';
 
 export function StudyScreen() {
   const { t } = useTranslation();
-  const { deck, lesson } = useLocalSearchParams<{ deck?: string; lesson?: string }>();
+  const { deck, lesson, shelf } = useLocalSearchParams<{ deck?: string; lesson?: string; shelf?: string }>();
   const context = useDataContext();
   // Kartenauswahl einmal beim Start; danach nicht neu berechnen (die Sitzung nutzt nur den Startwert,
   // und eine neue Berechnung wuerde die Datenbank belegen, waehrend Antworten warten).
   const [started, setStarted] = useState<{ deckIds: string[]; load: StudyLoad } | null>(null);
   const load = useLocalQuery(
-    ['study-load', deck ?? 'all', lesson ?? ''],
+    ['study-load', deck ?? 'all', lesson ?? '', shelf ?? ''],
     async (db) => {
+      // shelf: study mode of the start page (only decks of this shelf)
       const deckIds = deck
         ? await getDeckTreeIds(db, deck)
-        : (await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', [])).map((d) => d.id);
+        : shelf
+          ? await getDeckTreeIds(db, shelf)
+          : (await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', [])).map(
+              (d) => d.id,
+            );
       // lesson: nur die Karten dieser Lektion (Knopf "Karten lernen" auf dem Lesebildschirm)
       const filter = lesson ? { lessonId: lesson } : {};
       return { deckIds, load: await loadStudyCards(db, deckIds, deck ?? null, Date.now(), filter) };

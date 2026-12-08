@@ -1,0 +1,48 @@
+Creation and Editing of Freight Orders (2025.002)
+
+Creation and Editing of Freight OrdersCreation and Editing of Freight Orders
+Use
+You can use this function to create, edit, and display freight orders.
+ Prerequisites
+You have defined freight order types in Customizing. You define the most important settings for the freight order in the freight order type. For more information, see Customizing for Transportation Management under Freight Order Management  Freight Order  Define Freight Order Types.
+ Features
+Creation of Freight Orders
+ You have the following options:
+ Manual Creation
+For more information, see Manually Creating Freight Orders.
+Creation Using an Inbound Message
+Your business partner can send you the freight order using EDI communication. You then receive the message using the service interface TransportationOrderGenericRequest_In. Based on this message, the system automatically creates a freight order.
+For more information, see Creation or Update of Consignment or Freight Orders on Inbound Messages.
+If the inbound freight order contains errors, it is usually still saved as a document in TM. The errors are displayed on the Document Errors tab page and can be corrected here. For more information, see Correction of Errors in Business Documents.
+External Planning with Carrier (B2B)
+You can use EDI messages to send freight units to your carrier and receive one or more freight orders with the freight units assigned to them.
+For more information about these services, see External Planning.
+Creation from Transportation Planning
+In manual planning and VSR optimization and in planning in the background, freight orders are created as a result of transportation planning.
+For more information, see Planning and Planning Run.
+Alternatively, you can choose New in the transportation cockpit to create a freight order directly. You can also create, for example, a freight order for a trailer in this way. For more information about creating freight orders for trailers, see Use of Trailers.
+Direct Creation from a Business Document in Forwarding Order Management (FWM Business Documents)
+For more information, see Direct Creation of Freight Orders and Direct Creation of Freight Documents and Selection of Schedules.
+Creation from the Freight Unit
+You can create freight orders directly from the freight unit. When you do this, you can select whether you want to create a freight order for each transportation stage or whether you want to group consecutive transportation stages in one freight order.
+Creation by Copying
+You can create a freight order by copying an existing one (reference document). The system copies the header data and the logistical data. However, it does not copy references to freight units and execution information.
+You can also create more than one copy of an existing freight order at the same time. In addition to the number of copies, you can specify whether the numbers of the created documents are to be displayed in the dialog box.
+If you copy an existing freight order, you can enter a different freight order type for the new freight order that is created. This is useful if you want to copy certain attributes of an existing document into a new one, such as the location or carrier. For example, you can copy an existing road freight order with the type Freight Order with Subcontracting and create a new road freight order with a different document type, such as Freight Order with Internal Processing that is executed by your own trucks.
+However, when copying with a different freight order type the following settings for both documents must match:
+The sequence type of stages. For example, you cannot copy a freight order that has a linear sequence type to a freight order that has a non-linear sequence type. For more information about the sequence type of stages, see Customizing for Transportation Management under Freight Order Management  Freight Order  Define Freight Order Types.
+The setting for Freight Order for Customer Self-Delivery or Pick-Up. For more information, see Customizing for Transportation Management under Freight Order Management  Freight Order  Define Freight Order Types.
+Creation Based on a Schedule
+You can use the report /SCMTMS/MP_SCHED_CREATE_TOR to create a freight order based on a schedule. For more information, see the system documentation.
+ Editing and Displaying Freight Orders
+ You can edit and display freight orders on the following user interfaces:
+ Freight Order Table
+Open the following app on the launchpad:
+Freight Orders
+User Interfaces for Editing and Displaying
+Open one of the following apps on the launchpad:
+Edit Road Freight Order
+Edit Rail Freight Order
+Transportation Cockpit
+Open the Transportation Cockpit app on the launchpad.
+Freight orders are only displayed in the transportation cockpit if they match the criteria of the selection profile for freight orders and freight bookings (see Use of Profile and Layout Sets).

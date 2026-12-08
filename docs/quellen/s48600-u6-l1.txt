@@ -1,0 +1,153 @@
+ Defining Transportation Documents 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Business Processes in SAP S/4HANA, Transportation Management / 
+ Defining Transportation Documents 
+ ... / Home / Browse / Courses / Exploring Business Processes in SAP S/4HANA, Transportation Management / Defining Transportation Documents 
+ Introducing Transportation Management Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz 
+ Defining Transportation Management Master Data Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz 
+ Developing Transportation Networks Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz 
+ Managing Transportation Capacities, Conditions and Incompatibilities Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz 
+ Creating Transportation Requirements Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz 
+ Planning Transportation Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz 
+ Monitoring Transportation Execution Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz 
+ Processing Transportation Cost and Charges Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Introducing Transportation Management Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz 
+ Defining Transportation Management Master Data Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz 
+ Developing Transportation Networks Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz 
+ Managing Transportation Capacities, Conditions and Incompatibilities Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz 
+ Creating Transportation Requirements Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz 
+ Planning Transportation Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz 
+ Monitoring Transportation Execution Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz 
+ Processing Transportation Cost and Charges Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Defining Transportation Documents
+ Objective
+ After completing this lesson, you will be able to recognize the purpose of various documents related to the planning and execution of transportation processes.
+ Overview of Transportation Planning in SAP TM
+ This video introduces the topics covered in this unit. Please watch the video for a high level overview, or dive straight into the topic in the lesson below.
+ Role of Transportation Documents
+ Various business documents are relevant to planning, each with a specific purpose. These documents can be interconnected in different ways. Demand documents and their stages can be assigned to capacity documents. A capacity document can represent the transportation of one or multiple demand stages.
+ While a freight unit solely represents demand, freight orders and freight bookings represent pure capacities. Other documents can represent both demand and capacity simultaneously. Pure capacity documents and consignment orders can be subcontracted and serve as the foundation for execution. They may be created in advance to reserve a carrier's transportation capacity, which is then utilized by assigning demands.
+ The documents serve the following business purposes:
+ Business Documents in Transportation Management
+ Freight unit 
+ A freight unit represents an original transportation demand abstracting from forwarding orders, sales orders, or deliveries. It is transported through the complete transportation chain without splitting it on any transportation stage. As a pure demand, a freight unit consumes capacity.
+ Package unit 
+ Package units represent demands transported together in the same packages, such as a pallet or carton.
+ Consignment order 
+ A consignment order represents a logical grouping of one or multiple transportation demands with the same source and destination but doesn’t represent a physical capacity. A consignment order contains only one stage. It’s frequently used in communication, for example, for advanced shipping notifications between shippers and consignees, and can also be used for subcontracting purposes. Consignment orders can represent a demand but also consolidate demands.
+ Container unit 
+ A container unit models a demand transported in a container. You can consolidate multiple freight units into a container unit, which serves as capacity from the freight unit viewpoint. However, the container also represents a demand that must be transported. In an intermodal container transportation scenario from China to Europe, the container may have three stages assigned to a road freight order for pre-carriage within China, an ocean freight booking for the main carriage, and another road freight order for the subsequent carriage in Europe.
+ Trailer unit 
+ A trailer unit represents trailer demands transported by a road freight order.
+ Railcar unit 
+ Railcar units represent railcar demands transported by a rail freight order.
+ Road freight order 
+ Road freight orders represent transportation by road, which can be subcontracted or executed by a company’s fleet. This document represents a capacity and can consolidate multiple demands that consume the capacity.
+ Rail freight order 
+ In the same way as the road freight order, a rail freight order represents transportation by rail.
+ Ocean freight booking 
+ Ocean freight bookings represent subcontracted ocean transports. Like freight orders, a booking can consolidate multiple demands.
+ Air freight booking 
+ Like ocean freight bookings, an air freight booking represents transportation by airplane.
+ Assigning Transportation Documents: (Descriptions refer to the figure above)
+ Box 1: Freight units and package units can be assigned to the documents in boxes 2 and 3.
+ Box 2: Consignment orders and container units can be assigned to all capacity documents shown in box 3, except for consignment orders, which don’t allow the assignment to ocean and air freight bookings.
+ Box 3: While trailer and railcar units are specifically dedicated to the corresponding road or rail mode of transport, container units frequently involve multiple modes of transport across the different container unit stages. Freight orders represent the movements of trucks and locomotives. Freight bookings represent the subcontracted movement of vessels or airplanes. Without freight orders and freight bookings, neither freight nor transportation units can be transported. However, freight orders can represent transportation without transportation units and freight units; these represent empty moves, which may make sense in certain circumstances, although you usually attempt to avoid them.
+ Freight Order Structure
+ Freight orders and freight bookings result from planning and consolidating freight units onto a vehicle-booked capacity or scheduled means of transport. Once this has been completed, transport order execution can be triggered, and follow-on settlement processing can begin.
+ However, before creating freight orders or freight bookings, you must plan for stages at the freight unit level. This is because the freight orders that will be created relate to the individual stages of a split transportation chain.
+ Freight units can have one or more stages. Stages can be created in the freight unit to split the overall transportation chain, for example, based on the mode of transportation. A freight unit with a source in Germany and a destination in the US may be split into three stages to reflect the following:
+ Pre-carriage from source to port-of-loading (PoL)
+ Main-carriage from port of loading to port of discharge (PoD)
+ On-carriage from port of discharge to destination
+ In this way, the individual stages may be used to create separate freight orders/freight bookings for each stage to subcontract these different stages to three different business partners/carriers.
+ Freight Orders
+ Freight orders and freight bookings contain the following information:
+ Planning information, for example, planned means of transport and stages, routing, planned pickup and delivery dates, durations, and distances
+ Document dependencies, as well as predecessor and successor documents
+ Transportation charges and cost distribution
+ Cargo information: quantities and weights, goods information
+ Execution information
+ Business partner information
+ Output management
+ Status information and blocking information
+ Subcontracting information
+ Watch the simulation Explain Transportation Documents to learn more about freight orders' content and structure.
+ Exercise Start Exercise 
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

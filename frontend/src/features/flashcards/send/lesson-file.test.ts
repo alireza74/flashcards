@@ -76,7 +76,9 @@ describe('Sendeplan', () => {
       new Set([dedupeKeyOf(file.cards[1].question)]),
       () => `id${++n}`,
     );
-    expect(plan.newDecks).toEqual([{ id: 'id3', parent_id: 'tech', name: 'BOPF', path: ['SAP TM', 'Technik', 'BOPF'] }]);
+    expect(plan.newDecks).toEqual([
+      { id: 'id3', parent_id: 'tech', name: 'BOPF', path: ['SAP TM', 'Technik', 'BOPF'], tier: null, position: 0 },
+    ]);
     expect(plan.notes).toHaveLength(1);
     expect(plan.notes[0]).toMatchObject({ deckId: 'id3', tag: 'lektion::T12_BOPF-Grundlagen' });
     expect(plan.skipped.map((s) => s.reason)).toEqual(['exists']);
@@ -189,9 +191,40 @@ describe('Lektion mit Text', () => {
     const file = parseLessonFile(LESSON);
     let n = 0;
     const plan = planSend([file], [], new Set(), () => `id${++n}`);
-    expect(plan.newDecks.map((deck) => deck.path.join(' > '))).toEqual(['SAP TM', 'SAP TM > Prozess']);
-    expect(plan.lessons).toEqual([{ id: 'id3', isNew: true, deckId: 'id2', info: file.info }]);
-    expect(plan.notes.map((note) => note.lessonId)).toEqual(['id3', 'id3']);
+    expect(plan.newDecks.map((deck) => deck.path.join(' > '))).toEqual([
+      'SAP TM',
+      'SAP TM > Prozess',
+      'SAP TM > Prozess > P001',
+    ]);
+    expect(plan.newDecks[2]).toMatchObject({ id: 'id3', parent_id: 'id2', name: 'P001 Auftrag bis Abrechnung' });
+    expect(plan.lessons).toEqual([{ id: 'id4', isNew: true, deckId: 'id3', info: file.info }]);
+    expect(plan.notes.map((note) => note.lessonId)).toEqual(['id4', 'id4']);
+    // cards in the area of the lesson go to its section
+    expect(plan.notes.map((note) => note.deckId)).toEqual(['id3', 'id3']);
+  });
+
+  it('Sendeplan in der Bibliothek: Pfad beginnt am Buch, neuer Abschnitt mit Ebene', () => {
+    const file = parseLessonFile(LESSON);
+    let n = 0;
+    const decks = [
+      { id: 'dep', parent_id: null, name: 'Beruf und IT', tier: 'department' as const },
+      { id: 'shelf', parent_id: 'dep', name: 'SAP', tier: 'shelf' as const },
+      { id: 'tm', parent_id: 'shelf', name: 'SAP TM', tier: 'book' as const },
+      { id: 'proc', parent_id: 'tm', name: 'Prozess', tier: 'chapter' as const },
+      { id: 'p000', parent_id: 'proc', name: 'P000 Einstieg', tier: 'section' as const },
+    ];
+    const plan = planSend([file], decks, new Set(), () => `id${++n}`);
+    expect(plan.newDecks).toEqual([
+      {
+        id: 'id1',
+        parent_id: 'proc',
+        name: 'P001 Auftrag bis Abrechnung',
+        path: ['SAP TM', 'Prozess', 'P001'],
+        tier: 'section',
+        position: 1,
+      },
+    ]);
+    expect(plan.lessons[0]).toMatchObject({ isNew: true, deckId: 'id1' });
   });
 
   it('Sendeplan: gleiche Nummer im selben Bereich wird aktualisiert, in anderem Bereich neu', () => {
@@ -199,9 +232,11 @@ describe('Lektion mit Text', () => {
     const decks = [
       { id: 'tm', parent_id: null, name: 'SAP TM' },
       { id: 'proc', parent_id: 'tm', name: 'Prozess' },
+      { id: 'sec', parent_id: 'proc', name: 'P001 Alt' },
     ];
-    const same = planSend([file], decks, new Set(), () => 'neu', [{ id: 'alt', deck_id: 'proc', code: 'P001' }]);
-    expect(same.lessons).toEqual([{ id: 'alt', isNew: false, deckId: 'proc', info: file.info }]);
+    const same = planSend([file], decks, new Set(), () => 'neu', [{ id: 'alt', deck_id: 'sec', code: 'P001' }]);
+    expect(same.lessons).toEqual([{ id: 'alt', isNew: false, deckId: 'sec', info: file.info }]);
+    expect(same.newDecks).toEqual([]);
     expect(same.notes.every((note) => note.lessonId === 'alt')).toBe(true);
 
     const other = planSend([file], decks, new Set(), () => 'neu', [{ id: 'alt', deck_id: 'tm', code: 'P001' }]);
@@ -241,8 +276,11 @@ describe('Lektion mit Text', () => {
     const lessonId = plan.lessons[0].id;
     expect(plan.notes.map((note) => note.lessonId)).toEqual([lessonId, lessonId]);
     const deckPath = (id: string) => plan.newDecks.find((deck) => deck.id === id)?.path.join(' > ');
-    expect(plan.notes.map((note) => deckPath(note.deckId))).toEqual(['Claude Code > Skills', 'Tageslektionen']);
-    expect(deckPath(plan.lessons[0].deckId)).toBe('Tageslektionen');
+    expect(plan.notes.map((note) => deckPath(note.deckId))).toEqual([
+      'Claude Code > Skills',
+      'Tageslektionen > D20261203',
+    ]);
+    expect(deckPath(plan.lessons[0].deckId)).toBe('Tageslektionen > D20261203');
   });
 
   it('Tageslektion: ungueltiges Datum und ungueltige Stufe werden gemeldet', () => {

@@ -116,7 +116,9 @@ export function dailyLessons(lessons: LessonSummary[]): LessonSummary[] {
 export async function dailyLessonAreas(db: LocalDb): Promise<Map<string, string[]>> {
   const rows = await db.getAllAsync<{ lesson_id: string; area: string }>(
     `WITH RECURSIVE roots(id, root_name) AS (
-       SELECT id, name FROM decks WHERE parent_id IS NULL AND deleted_at IS NULL
+       -- area = book of the library (or a top-level deck not sorted in yet)
+       SELECT id, name FROM decks
+       WHERE deleted_at IS NULL AND (tier = 'book' OR (parent_id IS NULL AND tier IS NULL))
        UNION ALL
        SELECT d.id, r.root_name FROM decks d JOIN roots r ON d.parent_id = r.id WHERE d.deleted_at IS NULL
      )
@@ -151,10 +153,16 @@ export function dailyLessonDate(code: string): string | null {
 }
 
 /** Anzahl Lektionen und davon ungelesen (fuer den Einstieg auf "Heute"). */
-export async function countUnreadLessons(db: LocalDb): Promise<{ total: number; unread: number }> {
+export async function countUnreadLessons(
+  db: LocalDb,
+  deckIds?: string[],
+): Promise<{ total: number; unread: number }> {
+  // deckIds: only lessons of these decks (study mode of a shelf)
+  const deckFilter = deckIds ? `AND deck_id IN (${deckIds.map(() => '?').join(', ') || 'NULL'})` : '';
   const row = await db.getFirstAsync<{ total: number; unread: number }>(
-    `SELECT count(*) AS total, coalesce(sum(read_at IS NULL), 0) AS unread FROM lessons WHERE deleted_at IS NULL`,
-    [],
+    `SELECT count(*) AS total, coalesce(sum(read_at IS NULL), 0) AS unread FROM lessons
+     WHERE deleted_at IS NULL ${deckFilter}`,
+    deckIds ?? [],
   );
   return { total: row?.total ?? 0, unread: row?.unread ?? 0 };
 }

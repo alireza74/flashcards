@@ -3,7 +3,6 @@ bereich: SAP TM > Prozess
 lektion: P001 TM in S/4HANA: Motivation und Einordnung
 nummer: P001
 stufe: 1
-datum: 2026-12-03
 quellen: SAP-Hilfe "Transportation Management" (Feature ab S/4HANA 1709); SAP-Hilfe "Report for Basic TM Usage vs. Advanced TM Usage" (S/4HANA 2023); SAP-Hilfe "Transportation Planning" (DSD, S/4HANA 2025 FPS02)
 ---
 
@@ -64,13 +63,58 @@ TM kann außerdem mit anderen SAP-Produkten zusammenarbeiten: SAP EWM (dezentral
 
 # Im System
 
-- Customizing: SPRO, Customizing für SAP S/4HANA, Knoten **Transportation Management**. Dort liegen alle Customizing-Aktivitäten und BAdIs von TM. Schau dir nur die erste Ebene an und vergleiche sie mit den acht Funktionsbereichen oben.
-- Transaktion `/SCMTMS/AUDIT`: zeigt, welche TM-Objekte und -Funktionen ein System nutzt und ob sie zu Basic oder Advanced TM gehören (Thema in P002).
+In U20 (Mandant 510) selbst nachsehen:
+
+- `SPRO` > SAP Referenz-IMG > **Transportation Management**: Hier liegen laut SAP-Hilfe alle Customizing-Aktivitäten und BAdIs von TM. Schau dir nur die erste Ebene an und vergleiche sie mit den acht Funktionsbereichen oben.
+- `VT01N` ("Anlegen Transport"): Die alte LE-TRA-Transaktion gibt es in U20 noch. Öffne sie nur, um zu sehen, wie der klassische Transport aussieht.
+- `/SCMTMS/AUDIT` ("Auditing für TM vs. erweitertes TM"): zeigt, welche TM-Objekte und -Funktionen ein System nutzt und ob sie zu Basic oder Advanced TM gehören. Mehr dazu in P002.
+
+# Quiz
+
+:::quiz
+Frage: Woraus erzeugt TM die **Freight Units**?
+- [ ] aus Freight Orders und Freight Bookings
+- [x] aus Aufträgen (SD, MM) und Lieferungen (LE), nach Freight-Unit-Building-Regeln
+- [ ] aus Freight Settlement Documents
+Erklärung: Freight Units sind die Grundlage der Planung; Freight Orders entstehen erst beim Planen daraus.
+:::
+
+:::quiz
+Frage: Seit welchem Release gibt es TM in SAP S/4HANA?
+- [ ] 1610
+- [x] 1709
+- [ ] 2020
+- [ ] 2023
+:::
+
+:::quiz
+Frage: Was macht man mit einer Freight Order nach der Frachtführerauswahl?
+- [ ] Man bucht sie direkt in FI.
+- [ ] Man wandelt sie in eine Freight Unit zurück.
+- [x] Man vergibt sie direkt an einen Frachtführer oder stellt sie in eine Ausschreibung (Tendering).
+:::
+
+# Szenario-Übung
+
+Beantworte die Frage laut, in 2 bis 3 Minuten, so als säßest du beim Kunden. Erst danach die Lösung aufklappen.
+
+:::exam Kundenfrage
+"Wir planen unsere Transporte heute mit LE-TRA, also mit `VT01N`. Was bringt uns TM in S/4HANA, und müssen wir dafür sofort zusätzliche Lizenzen kaufen?"
+:::
+
+:::solution Musterantwort
+1. **Einordnung:** In der SAP-Hilfe zu S/4HANA 2025 steht LE-TRA unter den **Compatibility Packs**. TM ist die Transportlösung in S/4HANA, verfügbar seit 1709.
+2. **Nutzen:** TM erstellt und überwacht einen Transportplan unter Randbedingungen wie Servicegrad, Kosten und Ressourcen. Planung manuell oder automatisch mit Optimierer, Frachtführerauswahl und Ausschreibung, Kostenberechnung und Frachtabrechnung, Gefahrgut, Auswertungen auf Live-Daten. Eingehende und ausgehende Transporte lassen sich in einer Freight Order bündeln.
+3. **Lizenz:** **Basic TM** bildet einen einfachen Prozess ab, der LE-TRA entspricht, und ist Teil der Lizenz SAP S/4HANA Enterprise Management. Erst **Advanced TM** braucht zusätzlich eine Lizenz für SAP S/4HANA Enhanced LOB Functions.
+4. **Nächster Schritt:** Prüfen, welche Funktionen ihr wirklich braucht. Bei einem laufenden System zeigt `/SCMTMS/AUDIT`, ob Basic- oder Advanced-Funktionen genutzt werden.
+:::
 
 # Quellen
 
+- U20 Mandant 510, gesehen am 03.12.2026: Transaktionen `VT01N`, `/SCMTMS/AUDIT`, IMG-Knoten "Transportation Management".
+
 - SAP-Hilfe, Feature "Transportation Management" (S/4HANA, ab 1709): https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/4c6c3c99e6e94a92a626f424add61cba/82bfdcf42f774f46a8cedd4e332bea92.html
-- SAP-Hilfe, "Report for Basic TM Usage vs. Advanced TM Usage" (S/4HANA 2023): https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f296651f454c4284ade361292c633d69/b5ba900c7c734f00a24fc76f580967ca.html
+- SAP-Hilfe, "Report for Basic TM Usage vs. Advanced TM Usage" (S/4HANA 2023), mit Lizenzangaben und `/SCMTMS/AUDIT`: https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f296651f454c4284ade361292c633d69/b5ba900c7c734f00a24fc76f580967ca.html
 - SAP-Hilfe, "Transportation Planning" (DSD, mit Navigationspfad zu LE-TRA unter Compatibility Packs, S/4HANA 2025 FPS02): https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/9609b5f9e9304ef6850945b359a1f5d4/e074b65334e6b54ce10000000a174cb4.html
 
 ## Karte

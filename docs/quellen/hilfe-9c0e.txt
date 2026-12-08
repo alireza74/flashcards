@@ -1,0 +1,134 @@
+ 
+ Objects Delivered by SAP for the Change Controller Objects Delivered by SAP for the Change Controller
+ SAP delivers the objects for the change controller that are described in this document.
+ Process-Controller-Relevant Objects
+ Service Types
+ TOR_CHACO (asynchronous processing) 
+ Service type that you can use for change strategies.
+ TOR_CHACOS (synchronous processing) 
+ Service type that you can use for change strategies.
+ TOR_CREATE (asynchronous processing) 
+ Service type that you can use for creation strategies.
+ TOR_CREA_S (synchronous processing) 
+ Service type that you can use for creation strategies.
+ TOR_SAVE (asynchronous processing) 
+ Service type that you can use for save strategies.
+ TOR_SAVE_S (synchronous processing) 
+ Service type that you can use for save strategies.
+ TOR_DELETE 
+ Service type that you have to use for deletion strategies.
+ Note 
+ Strategies of service types TOR_CHACO, TOR_CREATE, and TOR_SAVE are processed asynchronously in a separate task, whereas strategies of service types TOR_CHACOS, TOR_CREA_S, and TOR_SAVE_S are processed synchronously. If strategy processing is to trigger the execution of determinations and validations, use asynchronous strategies; otherwise use synchronous strategies to optimize the overall performance.
+ The change strategies, create strategies, and save strategies mentioned below are only delivered for the service types for asynchronous processing. For more information about synchronous and asynchronous processing, see SAP Note 1674629 .
+ Change Strategies
+ CANCEL_FOR 
+ Current tendering processes are stopped and the associated freight orders are canceled.
+ DEF_CHACO 
+ Default reaction to changes in location, date, or quantity:
+ Location changes
+ Involved business documents are removed from the transportation plan.
+ Date changes
+ A rescheduling is performed. In case of time conflicts, the freight orders are blocked for execution.
+ Quantity changes
+ A capacity check is performed. In case of an overload, the freight orders are blocked for execution.
+ NO_ACTION 
+ No follow-up action is processed.
+ REM_CANC 
+ The business document is deleted from the transportation plan and the former follow-up documents are canceled or deleted if no other predecessor documents exist for it.
+ RESET_TORS 
+ Current tendering processes are stopped and the business document is deleted from the transportation plan.
+ START_TEND 
+ Current tendering processes are stopped and automatically restarted.
+ STOP_TEND 
+ Current tendering processes are stopped.
+ Creation Strategies
+ CARR_SEL 
+ Carrier selection is performed for this business document based on the default carrier selection settings that you indicated in the business document type in Customizing.
+ CHARG_TEND 
+ Charge calculation is performed for this business document and an automatic tendering process is started.
+ PUBL_CREA 
+ The Published status is set for the air freight booking after you created it.
+ TEND_START 
+ An automatic tendering process is started.
+ Deletion Strategies
+ CANCEL_CAP 
+ Current tendering processes are stopped and the associated freight orders are canceled.
+ Save Strategies
+ CALC_CHARG 
+ Calculates charges at every save.
+ SRO_DELETE 
+ Deletes empty service orders when you save your freight order or freight booking.
+ TOR_CANCEL 
+ Cancels freight orders without requirements assigned to them.
+ Change Strategy Methods
+ CANCELCAPA 
+ Associated freight orders and freight bookings are canceled if no freight unit is assigned to them anymore.
+ CANCEL_FOR 
+ Associated freight orders and freight bookings are canceled.
+ CHACOALERT 
+ Alert is issued.
+ CHECK_CAPA 
+ Capacity check is done for all involved business documents.
+ DEF_REACT 
+ Default reaction to changes in location, date, or quantity:
+ Location changes
+ Involved business documents are removed from the transportation plan.
+ Date changes
+ A rescheduling is performed. In case of time conflicts, the freight orders are blocked for execution.
+ Quantity changes
+ A capacity check is performed. In case of an overload, the freight orders are blocked for execution.
+ REBUILD_FU 
+ Freight unit building is retriggered for the related transportation requests. This method is only relevant for unplanned and unfixed freight units.
+ REBUILDFUH 
+ Freight unit building is retriggered for the related transportation requests.
+ START_TEND 
+ Current tendering processes are stopped and automatically restarted.
+ STOP_TEND 
+ Current tendering processes are stopped.
+ TOR_DELAY 
+ Involved business documents are determined if a delay has been reported.
+ TOR_REM_PL 
+ Involved business documents are removed from the transportation plan.
+ UNFIX_TORU 
+ Unfixes the business document to enable a change strategy to perform changes.
+ REFIX_TORU 
+ Refixes business documents for the change strategy.
+ REDET_PO 
+ Redetermines the purchasing organization.
+ Creation Strategy Methods
+ CALC_CHARG 
+ Calculates charges after creation of a business document.
+ STARTATEND 
+ Automatic start of tendering process.
+ UNFIX_TORC 
+ Unfixes the business document to enable a strategy for creation to perform changes
+ CARR_SEL 
+ Carrier selection is performed for this business document based on the default carrier selection settings that you indicated in the business document type in Customizing.
+ PUBL_CREA 
+ The Published status is set for the air freight booking after you created it.
+ REFIX_TORC 
+ Refixes business documents for the creation strategy.
+ Deletion Strategy Methods
+ CANCTORDEL 
+ Associated freight orders and freight bookings are canceled.
+ Save Strategy Methods
+ CALCCHARG 
+ Calculates charges when saving a business document.
+ UNFIX_TORS 
+ Unfixes the business document to enable a save strategy to perform changes.
+ TOR_CANCEL 
+ Cancels freight orders without requirements assigned to them.
+ REFIX_TORS 
+ Refixes business documents for the save strategy.
+ SRO_DELETE 
+ Deletes empty service orders when you save your freight order or freight booking.
+ Condition-Relevant Objects
+ Condition type /SCMTMS/CC_QUAN_TOL 
+ Condition to dynamically determine quantity tolerances.
+ Condition type /SCMTMS/CC_DATE_TOL 
+ Condition to dynamically determine date tolerances.
+ Condition type /SCMTMS/CC_TOR_STRAT 
+ Condition to dynamically determine the change controller strategy for reacting to a change.
+ Condition type /SCMTMS/CC_TOR_STR_M 
+ Condition to dynamically determine multiple change controller strategies for reacting to a change. Note that the strategies returned by the system must be independent. The system does not take into account the sequence of the strategies.
+ 

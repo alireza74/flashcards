@@ -60,7 +60,12 @@ select set_config('request.jwt.claims',
   '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}', true);
 
 update storage.objects set name = name where bucket_id = 'lesson-images';
-delete from storage.objects where bucket_id = 'lesson-images';
+-- newer Supabase storage forbids direct deletes in storage tables altogether (storage.protect_delete)
+select throws_ok(
+  $$ delete from storage.objects where bucket_id = 'lesson-images' $$,
+  null, null,
+  'Alice kann Bilder nicht direkt loeschen'
+);
 select is(
   (select count(*)::int from storage.objects where bucket_id = 'lesson-images'),
   1,

@@ -17,7 +17,14 @@ import { spacing } from '@/shared/ui/theme';
 
 import { BoxBar } from '../components/box-bar';
 import { countNotes } from '../data/card-browser';
-import { createDeck, deleteDeckTree, getDeck, getDeckPath, listChildDecks, renameDeck } from '../data/decks';
+import {
+  createDeck,
+  deleteDeckTree,
+  getDeck,
+  getDeckPath,
+  listChildDecks,
+  renameDeck,
+} from '../data/decks';
 import { getDeckCounts } from '../data/stats';
 import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 
@@ -90,8 +97,8 @@ export function DeckScreen() {
 
   function saveSheet() {
     const name = sheetName.trim();
-    if (!name) return;
     const options = { onSuccess: () => setSheet(null) };
+    if (!name) return;
     if (sheet === 'rename') rename.mutate(name, options);
     if (sheet === 'subdeck') addSubdeck.mutate(name, options);
   }

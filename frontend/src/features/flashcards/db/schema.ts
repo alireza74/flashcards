@@ -257,8 +257,53 @@ ALTER TABLE lessons_new RENAME TO lessons;
 CREATE INDEX lessons_deck_idx ON lessons (deck_id);
 `;
 
+// Migration 5 (04.12.2026): subject of a top-level area (study mode on the start page, docs/lernen/25-lernmodus.md).
+const MIGRATION_5 = `
+ALTER TABLE decks ADD COLUMN subject TEXT;
+`;
+
+// Migration 6 (08.12.2026): library levels (docs/Karteikarten-Wissen.md section 4a, building block 1).
+// decks.tier: fixed level of a deck; null until the existing decks are sorted in (building block 2).
+// decks.on_desk: book lies on the desk (start page); decks.is_open: chapter/section open for new cards.
+// deck_configs holds the book settings: order of new cards, level filter, cards only after reading.
+// A lesson hangs on a section deck (lessons.deck_id); decks.subject (migration 5) is superseded by the
+// shelf/book levels and is removed in building block 2.
+const MIGRATION_6 = `
+ALTER TABLE decks ADD COLUMN tier TEXT CHECK (tier IN ('department', 'shelf', 'book', 'chapter', 'section'));
+ALTER TABLE decks ADD COLUMN on_desk INTEGER NOT NULL DEFAULT 0 CHECK (on_desk IN (0, 1));
+ALTER TABLE decks ADD COLUMN is_open INTEGER NOT NULL DEFAULT 1 CHECK (is_open IN (0, 1));
+CREATE INDEX decks_desk_idx ON decks (on_desk) WHERE on_desk = 1;
+
+ALTER TABLE deck_configs ADD COLUMN new_card_order TEXT NOT NULL DEFAULT 'sequential'
+  CHECK (new_card_order IN ('sequential', 'mixed'));
+ALTER TABLE deck_configs ADD COLUMN level_filter TEXT;
+ALTER TABLE deck_configs ADD COLUMN require_reading INTEGER NOT NULL DEFAULT 1 CHECK (require_reading IN (0, 1));
+`;
+
+// Migration 7 (08.12.2026): library building block 2. The server migration 20261208100000_library_move.sql
+// sorts decks, lessons, notes and cards into the fixed levels; this device pulls these tables again.
+// Local lessons are removed first (notes.lesson_id comes back with the notes), otherwise the unique index
+// (one lesson per section deck) would fail on the old data. Pending changes of these tables are dropped:
+// they still point to the old decks and would undo the move ("newer wins"). Rollout: sync all devices first.
+const MIGRATION_7 = `
+UPDATE notes SET lesson_id = NULL WHERE lesson_id IS NOT NULL;
+DELETE FROM lessons;
+DELETE FROM sync_outbox WHERE table_name IN ('decks', 'lessons', 'notes', 'cards');
+DELETE FROM sync_state WHERE table_name IN ('decks', 'lessons', 'notes', 'cards');
+ALTER TABLE decks DROP COLUMN subject;
+CREATE UNIQUE INDEX lessons_deck_unique_idx ON lessons (deck_id) WHERE deleted_at IS NULL;
+`;
+
 /** Migrationen in Reihenfolge; Index + 1 = Versionsnummer in PRAGMA user_version. */
-export const LOCAL_DB_MIGRATIONS: readonly string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4];
+export const LOCAL_DB_MIGRATIONS: readonly string[] = [
+  MIGRATION_1,
+  MIGRATION_2,
+  MIGRATION_3,
+  MIGRATION_4,
+  MIGRATION_5,
+  MIGRATION_6,
+  MIGRATION_7,
+];
 
 /** Versionsnummern der Migrationen, die mit ausgeschalteten Fremdschluesseln laufen (Tabelle neu anlegen). */
 export const MIGRATIONS_WITHOUT_FOREIGN_KEYS: ReadonlySet<number> = new Set([4]);

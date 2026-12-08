@@ -1,0 +1,132 @@
+ Defining Transportation Capacities 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Business Processes in SAP S/4HANA, Transportation Management / 
+ Defining Transportation Capacities 
+ ... / Home / Browse / Courses / Exploring Business Processes in SAP S/4HANA, Transportation Management / Defining Transportation Capacities 
+ Introducing Transportation Management 
+ Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz Defining Transportation Management Master Data 
+ Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz Developing Transportation Networks 
+ Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz Managing Transportation Capacities, Conditions and Incompatibilities 
+ Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz Creating Transportation Requirements 
+ Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz Planning Transportation 
+ Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz Monitoring Transportation Execution 
+ Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz Processing Transportation Cost and Charges 
+ Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Introducing Transportation Management 
+ Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz Defining Transportation Management Master Data 
+ Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz Developing Transportation Networks 
+ Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz Managing Transportation Capacities, Conditions and Incompatibilities 
+ Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz Creating Transportation Requirements 
+ Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz Planning Transportation 
+ Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz Monitoring Transportation Execution 
+ Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz Processing Transportation Cost and Charges 
+ Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+Defining Transportation Capacities 
+Objective 
+After completing this lesson, you will be able to create transportation capacities. 
+Vehicle Resources 
+Resources in Transportation Management 
+Resources are crucial for planning and execution within SAP Transportation Management (TM). Resource data impacts order date planning by accounting for working times and available resource capacities. With bookings, resources provide the necessary capacity for executing transportation activities on freight units, including transportation, loading, and unloading. 
+Types of Resources 
+ Vehicle Resource Used for transporting goods around the transportation network. 
+ Handling Resource Provides the capacity needed to load and unload goods. 
+ Calendar Resource Specifies operating hours for a location, determining when goods can be dropped off or picked up. 
+ Transportation Unit Resource Represents containers in TM. 
+Vehicle Resources 
+Vehicles serve as dynamic resources for transporting goods between locations, including trucks, railcars, planes, and ships. Each vehicle resource represents a unit load, such as a trailer, container, or railcar with a specific capacity. The capacity of a vehicle can be defined using various dimensions and units of measurement, such as: 
+ Mass: For example, a trailer capacity of 40,000 pounds. 
+ Volume: For example, a container capacity of 2,200 cubic feet. 
+ Quantity: For example, a capacity to hold 24 pallets. 
+Calendar and Handling Resource 
+Handling Resources 
+ Definition : A handling resource is an installation or device used to manage goods at a specific location. It provides the capability to load goods onto or unload goods from vehicle resources. 
+Handling resources are crucial for efficient transportation order processing at various locations. Examples: Doors, Forklifts. Handling resources include several parameters that help define their capabilities and limitations: 
+ Resource Template: Used for copying predefined resource specifications. 
+ Capacity Profile: This profile details the resource's capacity based on time-dependent shifts. For example, a dock may have 50 doors available in the morning and evening and reduced capacity during the day. 
+ Availability: Specifies the periods when the handling resource is operational. 
+ Downtimes: Denotes periods when the resource is unavailable. 
+ Qualifications: Defines any specific skills or certifications required to operate the handling resource. 
+ Attached Equipment: Lists any additional equipment associated with the resource. 
+ Grouping Attributes: These are used for grouping similar handling resources. 
+Calendar Resources 
+ Definition : A calendar resource is assigned to a calendar and optionally to a shift schedule. It's primarily used for scheduling the processing time for goods receipt and goods issue at a location. Calendar resources are employed to define the operating times for locations. 
+Calendar resources include several parameters to capture their operational schedule: 
+ Shifts: Defines the working periods within the calendar, such as morning, afternoon, and evening shifts. 
+ Downtimes: Specifies periods when the calendar resource is unavailable for operation, helping to manage maintenance and operational breaks. 
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

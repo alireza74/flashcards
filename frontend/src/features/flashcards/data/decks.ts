@@ -16,9 +16,17 @@ export type Deck = {
   lang: string | null;
   config_id: string | null;
   position: number;
+  /** library level (department, shelf, book, chapter, section); null = not sorted in yet */
+  tier: DeckTier | null;
+  /** book lies on the desk (1) or in the shelf (0) */
+  on_desk: number;
+  /** chapter/section open (1) or closed (0) */
+  is_open: number;
 };
 
-const DECK_COLUMNS = 'id, parent_id, name, kind, lang, config_id, position';
+export type DeckTier = 'department' | 'shelf' | 'book' | 'chapter' | 'section';
+
+const DECK_COLUMNS = 'id, parent_id, name, kind, lang, config_id, position, tier, on_desk, is_open';
 
 export async function listChildDecks(db: LocalDb, parentId: string | null): Promise<Deck[]> {
   return db.getAllAsync<Deck>(
@@ -82,6 +90,9 @@ export async function createConfig(
       reviews_per_day: 200,
       answer_buttons: 2,
       maximum_interval: 36500,
+      new_card_order: 'sequential',
+      level_filter: null,
+      require_reading: 1,
       ...values,
       created_at: null,
       updated_at: null,
@@ -108,6 +119,21 @@ export type NewDeck = {
   lang: string | null;
 };
 
+const TIER_BELOW: Record<DeckTier, DeckTier> = {
+  department: 'shelf',
+  shelf: 'book',
+  book: 'chapter',
+  chapter: 'section',
+  section: 'section',
+};
+
+/** Level of a new deck below the given parent; null if the parent is not sorted in (or top level). */
+export async function tierBelow(db: LocalDb, parentId: string | null): Promise<DeckTier | null> {
+  if (parentId === null) return null;
+  const parent = await db.getFirstAsync<{ tier: DeckTier | null }>('SELECT tier FROM decks WHERE id = ?', [parentId]);
+  return parent?.tier ? TIER_BELOW[parent.tier] : null;
+}
+
 export async function createDeck(ctx: DataContext, deck: NewDeck, configId: string | null): Promise<string> {
   const id = ctx.newId();
   const siblings = await listChildDecks(ctx.db, deck.parentId);
@@ -120,6 +146,9 @@ export async function createDeck(ctx: DataContext, deck: NewDeck, configId: stri
     lang: deck.lang,
     config_id: configId,
     position: siblings.length,
+    tier: await tierBelow(ctx.db, deck.parentId),
+    on_desk: 0,
+    is_open: 1,
     created_at: null,
     updated_at: null,
     deleted_at: null,
@@ -132,6 +161,14 @@ export async function renameDeck(ctx: DataContext, id: string, name: string): Pr
   const row = await ctx.db.getFirstAsync<LocalRow>('SELECT * FROM decks WHERE id = ?', [id]);
   if (!row) throw new Error('deck not found');
   await saveRow(ctx.db, 'decks', { ...row, name: name.trim() }, ctx.now());
+}
+
+/** Shelves of the library (study mode on the start page), sorted by name. */
+export async function listShelves(db: LocalDb): Promise<{ id: string; name: string }[]> {
+  return db.getAllAsync<{ id: string; name: string }>(
+    `SELECT id, name FROM decks WHERE deleted_at IS NULL AND tier = 'shelf' ORDER BY name COLLATE NOCASE`,
+    [],
+  );
 }
 
 /** Deck mit allen Unterdecks, Notizen und Karten als geloescht markieren. */

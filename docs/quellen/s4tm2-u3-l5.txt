@@ -1,0 +1,101 @@
+ Creating Handling Units 
+ / 
+ Browse / 
+ Courses / 
+ Applying Planning and Execution in SAP S/4HANA Transportation Management / 
+ Creating Handling Units 
+ ... / Home / Browse / Courses / Applying Planning and Execution in SAP S/4HANA Transportation Management / Creating Handling Units 
+ Transportation Management Overview End-to-End Transportation Process 10 min 
+ Quiz 
+ Transportation Management Master Data Business Partners 20 min 
+ Transportation Network 50 min 
+ Transportation Resources 50 min 
+ Default Routes and Schedules 24 min 
+ Quiz 
+ Creation of Transportation Requirements Defining Transportation Relevance for Orders and Deliveries 20 min 
+ Creating Freight Units 20 min 
+ Conditions and Incompatibilities 20 min 
+ Trigger, Create, and Manage Deliveries 30 min 
+ Creating Handling Units 30 min 
+ Unified Package Building 30 min 
+ Understanding Change Controller 20 min 
+ Quiz 
+ Transportation Planning Preparation Transportation Planning 40 min 
+ Selection and Planning Profiles 20 min 
+ Transportation Cockpit 10 min 
+ Quiz 
+ Interactive Transportation Planning Performing Interactive Planning 40 min 
+ Practice Freight Order Scheduling 40 min 
+ Quiz 
+ Automatic Transportation Planning Plan with the VSR Optimizer 40 min 
+ Plan via Hubs 20 min 
+ Quiz 
+ Subcontracting, Load Planning, and Short-Cut-Process Carrier Selection 40 min 
+ Load Planning 10 min 
+ Short-Cut Process 10 min 
+ Quiz 
+ Transportation Execution Transportation Units and Service Orders 20 min 
+ Warehouse Integration 30 min 
+ Advanced Shipping and Receiving 30 min 
+ Output Management 10 min 
+ Track & Trace 30 min 
+ Discrepancy Management 10 min 
+ Quiz 
+ Transportation Management Overview End-to-End Transportation Process 10 min 
+ Quiz 
+ Transportation Management Master Data Business Partners 20 min 
+ Transportation Network 50 min 
+ Transportation Resources 50 min 
+ Default Routes and Schedules 24 min 
+ Quiz 
+ Creation of Transportation Requirements Defining Transportation Relevance for Orders and Deliveries 20 min 
+ Creating Freight Units 20 min 
+ Conditions and Incompatibilities 20 min 
+ Trigger, Create, and Manage Deliveries 30 min 
+ Creating Handling Units 30 min 
+ Unified Package Building 30 min 
+ Understanding Change Controller 20 min 
+ Quiz 
+ Transportation Planning Preparation Transportation Planning 40 min 
+ Selection and Planning Profiles 20 min 
+ Transportation Cockpit 10 min 
+ Quiz 
+ Interactive Transportation Planning Performing Interactive Planning 40 min 
+ Practice Freight Order Scheduling 40 min 
+ Quiz 
+ Automatic Transportation Planning Plan with the VSR Optimizer 40 min 
+ Plan via Hubs 20 min 
+ Quiz 
+ Subcontracting, Load Planning, and Short-Cut-Process Carrier Selection 40 min 
+ Load Planning 10 min 
+ Short-Cut Process 10 min 
+ Quiz 
+ Transportation Execution Transportation Units and Service Orders 20 min 
+ Warehouse Integration 30 min 
+ Advanced Shipping and Receiving 30 min 
+ Output Management 10 min 
+ Track & Trace 30 min 
+ Discrepancy Management 10 min 
+ Quiz 
+ Creating Handling Units
+ Objective
+ After completing this lesson, you will be able to create Handling Units.
+ Handling Units
+ A handling unit (HU) is a logistic unit consisting of packaging materials and goods (materials). Typically, a company does not move individual pieces of different materials, rather, it moves quantities of materials grouped together as packages. You can depict this situation in the SAP System using Handling Unit Management.
+ When you use Handling Unit Management, the system tracks the entire HU rather than individual materials. The HU is the common unit for material and information flow. A business transaction for a HU implies corresponding business transactions in the background for the materials and packaging materials it contains. In this way, one business transaction entry takes the place of several individual material-movement entries.
+ You can use handling units and can pass them to partners throughout the supply chain. Handling units have a single identification number that uniquely identifies the handling unit across the various processes through which it moves. Using handling units in a cross-system logistics chain usually requires an identification number that is unique worldwide. You therefore have the option of assigning a Serial Shipping Container Code (SSCC) number to each handling unit.
+ Packaging Materials
+ Packaging materials are intended to enclose or hold together the materials that are to be transported. The packaging materials and the goods material together comprise the handling unit, as we have seen.
+ The material that is to be packed can be packed into or onto the packaging material. The packaging material can also be a load carrier, such as a pallet. The most important packaging materials include crates, boxes, containers, wire baskets, and pallets.
+ You must maintain the material master data for each packaging material you want to use. When creating material master records for packaging materials, enter either material type, VERP (packaging), or a customer-specific material type that you have already defined in Customizing.
+ Handling Units and Freight Units
+ When a delivery includes handling unit items, the freight units are adjusted accordingly. All product items that have been packaged into one handling unit are included in one freight unit; they are not split across several freight units. In this way, it is ensured that parts of a handling unit are not assigned to different freight orders during transportation planning.
+ If, for example, separate freight units were built per product initially, and these products are consolidated into one handling unit, the separate freight units are merged into one freight unit.
+ There is not necessarily a one-to-one relationship between handling units and freight units. One freight unit can contain several handling units. If desired, freight unit building can be set up to create one freight unit per handling unit.
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

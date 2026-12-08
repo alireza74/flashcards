@@ -207,6 +207,8 @@ export const fa: Translations = {
       nothingToday: 'امروز چیزی برای مرور نیست',
       comingBack: '{{count}} کارت امروز دوباره می‌آید',
       areas: 'بخش‌های شما',
+      modeLabel: 'حالت یادگیری',
+      modeAll: 'همه',
       emptyTitle: 'هنوز چیزی برای یادگیری نیست',
       emptyText: 'اولین بخش یادگیری خود را بسازید - مثلاً یک زبان یا یک درس مدرسه.',
       addCard: '+ کارت',

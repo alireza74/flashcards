@@ -1,0 +1,167 @@
+ Creating Transportation Lanes 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Business Processes in SAP S/4HANA, Transportation Management / 
+ Creating Transportation Lanes 
+ ... / Home / Browse / Courses / Exploring Business Processes in SAP S/4HANA, Transportation Management / Creating Transportation Lanes 
+ Introducing Transportation Management 
+ Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz Defining Transportation Management Master Data 
+ Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz Developing Transportation Networks 
+ Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz Managing Transportation Capacities, Conditions and Incompatibilities 
+ Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz Creating Transportation Requirements 
+ Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz Planning Transportation 
+ Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz Monitoring Transportation Execution 
+ Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz Processing Transportation Cost and Charges 
+ Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Introducing Transportation Management 
+ Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz Defining Transportation Management Master Data 
+ Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz Developing Transportation Networks 
+ Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz Managing Transportation Capacities, Conditions and Incompatibilities 
+ Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz Creating Transportation Requirements 
+ Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz Planning Transportation 
+ Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz Monitoring Transportation Execution 
+ Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz Processing Transportation Cost and Charges 
+ Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+Creating Transportation Lanes 
+Objective 
+After completing this lesson, you will be able to create transportation lanes. 
+Transportation Lanes 
+Transportation Lane 
+ Definition: Transportation lanes represent the relationship between two locations, two transportation zones, or a combination of locations and transportation zones that expresses the direct approachability of the locations, or all locations, within the transportation zones for a specific means of transport (MTr). Carriers can be assigned to the transportation lane as needed. 
+Using transportation zones as the source, destination, or both considerably reduces the number of transportation lanes to maintain. A transportation lane points only in one direction. To model the reverse direction, you must create another transportation lane. 
+The transportation lane controls how goods can be transported from one location to another. 
+Transportation lanes play a key role in SAP TM. They control: 
+Which location can forward goods to another location 
+Which means of transport can be used to do so 
+Which carrier can supply a vehicle for the means of transport 
+Creating Transportation Lanes 
+Transportation lanes represent a direct connection between two locations or transportation zones to transport freight from one location to another. They're typically maintained on transportation zone level and are defined by: 
+Source and Destination 
+Direction 
+Available MTr 
+Optional: Carrier per MTr 
+Maintenance: 
+Individual 
+Mass maintenance 
+Transport Lane Creation: 
+ Tr.Lane: Enter source and destination locations or zones to create a transportation lane. 
+ Intra-Zone Lane/Loc. Transp. Lane: 
+Define an intrazone lane by specifying a transportation zone. 
+Define a location transportation lane by specifying a particular location. 
+ Mass Maint. (Create): Create multiple transportation lanes by copying an existing one. 
+ Means of Transport Assignment: Means of transport facilitates the movement of goods between the locations or zones of a transportation lane. Attributes for the means of transport, which apply to transportation activities between the source and destination of the goods, including transportation duration, distance, and costs, must be specified. 
+ Carrier Assignment: A carrier provides services along a transportation lane for a specific means of transport. Carriers are assigned to the transportation lane by linking them to the means of transport. Once a carrier is assigned to the means of transport, attributes specific to this combination, such as transportation costs, priority, share of business, or capacity for transportation allocation, can be specified. 
+Note 
+The creation of a transportation lane requires the assignment of at least one means of transport. Also, to enable automatic carrier selection, carriers must be assigned to means of transport. 
+Trade Lane 
+Trade Lane 
+A trade lane can have a mode of transport and means of transport. The trade lane defines a transportation direction characterized by the orientation, source, and destination. Possible orientations are inbound, outbound, from, to, within, and along. 
+A trade lane is an abstract representation of transport classification. A trade lane instance does not represent a connection between any transportation network nodes (zone/location, and so on). It's a context-independent classification of any transportation-related activities. 
+Examples of trade lanes include: 
+All transports from Hamburg to New York 
+All transports within Germany 
+All transports that leave Bavaria 
+Note 
+It's important to note that trade lanes do not replace transportation lanes. There's no direct link between a trade lane and a transportation lane. 
+Trade Lane Hierarchy and Overlap: 
+Trade lanes can form hierarchical structures, where more generic trade lanes encompass more specific trade lanes. For instance: "Within Germany Using Means of Transport Truck" includes: 
+"Along the Way from Frankfurt to Hamburg with Means of Transport Refrigerated Truck" 
+"Within Bavaria with Means of Transport Truck for Liquids" 
+Trade lanes may also overlap. Examples include: 
+"From Germany Using Airplane" 
+"Within Europe Using Airplane" 
+Hierarchy Components: 
+Trade lane hierarchies can include: 
+Transportation Zone Hierarchies:
+For example, "from Germany" includes "from Bavaria," which further includes "from Plant_Munchen." 
+Hierarchical Relationships between Means of Transport: 
+For instance, "Within Germany Using Means of Transport Truck" includes "Within Germany Using Means of Transport Refrigerated Truck." 
+Means of Transport/Transportation Mode Relationships:
+For example, "Within Germany Using Transportation Mode Street" includes "Within Germany Using Means of Transport Refrigerated Truck." 
+Note 
+In previous releases, trade lanes were created from and associated with other business objects such as Business Shares, Allocations, and Freight Agreements. Now, trade lanes can be used as master data objects, allowing for creation, copying, and reuse according to business needs. A worklist is available to view all trade lanes, including information such as a where-used list. 
+Distance and Duration Determination (DDD) 
+A location is a distinct point on the Earth's surface, defined by the geographical coordinates of longitude, latitude, and altitude. These coordinates can be derived from the address data, which provides an alternate description of the same point. An address may include elements such as country, region, postal code, city, district, street, house number, and additional fields. 
+Geographical coordinates are displayed in degrees, minutes, and seconds within the Geographical Data section of the Location user interface (UI) and can be manually overridden. The precision field specifies the granularity of the geo-coding result, and the accuracy of these geo-coordinates depends on the quality of the address data provided. 
+The Transportation Lane master data object links two locations and records distance and duration information for each assigned means of transport. By default, this information is determined through calculating the straight-line distance, accounting for the Earth's curvature, and applying a deviation factor specific to the means of transport. If this abstraction level does not meet the accuracy requirements of business processes, more precise distances and durations can be obtained using an external Geographic Information System (GIS). 
+The following two options are available for calculating DDD: 
+Shortest Distance Calculation: The system calculates the shortest possible route (line of flight) between locations. 
+Precise Distance Calculation: By leveraging a third-party geographic information system (GIS), the system calculates the exact distance based on the means of transport. GIS Integration Notes 
+1685381 - GIS Integration: Concept and Technology https://me.sap.com/notes/1685381/E 
+2711181 - GIS Connector SCP Spatial Services 2711181 - GIS Connector SCP Spatial Services - SAP for Me 
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

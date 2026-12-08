@@ -44,9 +44,11 @@ async function setup() {
   return { ctx, deckId };
 }
 
+/** Lesson on its own section deck below deckId (one lesson per section). */
 async function addLesson(ctx: DataContext, deckId: string, code: string, level = 1) {
   const id = `lesson-${code}`;
-  await saveRow(ctx.db, 'lessons', { ...lessonRow(id, ctx.organizationId, deckId, code), level }, NOW);
+  const section = await createDeck(ctx, { name: code, parentId: deckId, kind: 'general', lang: null }, null);
+  await saveRow(ctx.db, 'lessons', { ...lessonRow(id, ctx.organizationId, section, code), level }, NOW);
   return id;
 }
 

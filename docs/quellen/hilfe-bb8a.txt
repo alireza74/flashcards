@@ -1,0 +1,77 @@
+Freight Booking (2025.002)
+
+Freight BookingFreight Booking
+Definition
+Order for which execution is planned by a carrier, for example, a shipowner. The freight booking contains the plan for the logistical processing, for example, fixed departure times of the ship.
+ Use
+You use a freight booking to reserve freight space on a ship or in an airplane. The freight booking is also the document for the actual execution.
+ You define the most important settings for the freight booking in the freight booking type. Furthermore, you specify the transportation mode, for example, air, for which a freight booking is to be used. For more information, see Customizing for Transportation Management under Freight Order Management  Freight Booking  Define Freight Booking Types.
+ For more information about creating freight bookings, see Creation and Editing of Freight Bookings.
+ If you have entered geography and times in your ocean freight booking, you can perform carrier selection (see Carrier Selection). In this case, the system looks for the most suitable carriers, taking into account transportation allocations.
+ You can use SAP Event Management to track and monitor freight booking events (see Tracking of Freight Orders and Freight Bookings).
+ You can use the change controller to define how the system is to react to changes (see Change Controller).
+ Note
+Separate user interfaces are available for both ocean freight bookings and air freight bookings. The following special user interfaces are also available:
+User interfaces for management of air freight bookings for airlines (see Management of Air Freight Bookings for Airlines)
+User interface for management of loose cargo (only for ocean freight bookings; see Creation and Editing of Freight Bookings)
+ Structure
+Freight bookings contain the following information:
+ General data
+Business partner
+Locations and dates/times
+At stage level you can enter one-time locations and additional addresses (one-time addresses). The system stores these new locations and addresses and adjusts stages in the document. It also adjusts the locations or addresses in the assigned requirements (freight units).
+Note
+However, you should continue to make changes to existing locations in the master data.
+Transportation stages
+Here the system displays times, locations and their sequence, as well as transit countries, among other things. You can add transportation stages, for example, in order to add another port between New York and Amsterdam.
+In addition, you can add transportation stages between the pick-up location and the port of loading or between the port of discharge and the delivery location. This means that there can be several pre-carriage transportation stages and several on-carriage transportation stages. However, you cannot use these additional transportation stages to model a multiple pick-up scenario. Instead, you can only model locations, at which additional activities (such as weighing) are to be executed. The freight unit transportation stage remains unchanged. Another option is to add locations on the Overview tab.
+Note
+The Stages tab is only available for ocean freight bookings. You can find information about air freight bookings under Carrier Routing.
+Document dependencies as well as predecessor and successor documents (document flow)
+Information about transportation charges (see Charge Calculation) and cost distribution (see Cost Distribution Management)
+Items
+The following information is displayed here:
+Quantities and weights (see Quantities and Capacities)
+Goods information (see Goods Information)
+Corresponding freight orders (see Pick-up and Delivery Freight Orders)
+Service orders (see Service Order)
+Dangerous goods information (see Considering Dangerous Goods)
+Seal information (see Use of Seals)
+Information about foreign trade (see Integration with SAP Global Trade Services)
+House bill of lading (ocean freight) or air waybill (air freight)
+For more information, see Building and Printing of House Bills of Lading and House Air Waybills.
+You can use Change Hierarchy to decide whether all or only specific items are displayed, for example service items (see Service Items) or cargo items (see Cargo Management). The Items tab page replaces the Cargo Management tab page in the ocean freight booking. You can personalize your user interface in such a way that the system displays the old tab page.
+Note
+If you choose the option Generic Item View in an air freight booking on the Capacity and Cargo tab page under Change Hierarchy, the system displays all items. If you choose Cargo Management, the system displays cargo items only. If you choose Service Items Only, the system displays service items only.
+ Capacity requirements
+For air and ocean transportation processes, you may need to reserve capacity with a carrier before the planning is done, for example, of the number of containers required for the transport.
+You can reserve capacity by entering, for example, the equipment type, equipment group, and container count.
+You can see the reserved capacity in the Cargo Management hierarchy on the Items tab page or on the Overview tab page. As a prerequisite, you must create a new entry in the Customizing for the Overview hierarchy type and make this setting. For more information, see Customizing for Transportation Management under Freight Order Management  Define Hierarchical Views for Business Documents.
+On the Overview tab page, you can see the utilization of the reserved capacity, for example, how many of the reserved containers are being used. This helps you determine whether, for example, you have exceeded the total capacity and need to ask the carrier to remove some containers or assign them to another capacity reservation item. You can also see the maximum utilization of a container at the level of the freight booking or at the stop level.
+Subcontracting information
+You can also enter a freight agreement, freight agreement version, and freight agreement item. The freight agreement and freight agreement version are used to calculate the charges. The freight agreement item is relevant for service items (see Service Items).
+Note
+In the air freight booking you find the freight agreement, freight agreement version, and freight agreement item under the general booking data.
+Communication history
+Here all information regarding communication with your carriers is displayed, for example inbound and outbound messages, carrier's booking number, and stage information from the XML messages. You can also jump directly to the XML messages.
+Information about output management (for example, print documents)
+As a prerequisite, you have configured the settings for output management in the freight booking type (for example, output profile) For more information, see Printing.
+Transportation dependencies, in other words, logistical dependencies such as related freight orders (ocean freight bookings only)
+Information about the carrier ranking (ocean freight bookings only)
+Status information and blocking information (see Statuses of Business Documents and Blocking Information)
+Other information
+Attachments
+Notes
+Document references (in other words, additional external references)
+Change documents (see Change Tracking)
+ More Information
+Consideration of Equipment Data During FU Creation
+ Buyer's Consolidation
+ LCL Freight Bookings
+ FCL Freight Bookings
+ Export/Import Processing
+ Classification of Goods
+ Nature of Goods
+ Transportation-Mode-Specific Codes
+ Interaction Between Organizational Units
+ Freight Document Overview

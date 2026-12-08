@@ -206,6 +206,8 @@ export const de = {
       nothingToday: 'Heute ist nichts fällig',
       comingBack: '{{count}} Karten kommen heute noch einmal',
       areas: 'Deine Bereiche',
+      modeLabel: 'Lernmodus',
+      modeAll: 'Alle',
       emptyTitle: 'Noch nichts zum Lernen',
       emptyText: 'Lege deinen ersten Lernbereich an - zum Beispiel eine Sprache oder ein Schulfach.',
       addCard: '+ Karte',

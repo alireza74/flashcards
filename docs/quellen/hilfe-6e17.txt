@@ -1,0 +1,40 @@
+ 
+ Settings for the Change Controller Settings for the Change Controller
+ Use
+ To use the change controller, you must make the Customizing settings described in this document.
+ Features
+ Process Controller Settings 
+ If you do not want to use the strategies delivered by SAP, you must define your own strategies for the change controller, and assign them the change controller service TOR_CHACO. You can then assign to the strategies either change controller methods delivered by SAP, or methods created by you. For more information, see Process Controller Configuration and Objects Delivered by SAP for the Change Controller .
+ Condition Settings 
+ Define a data access and assign to it one of the condition types delivered by SAP for the change controller. For more information, see Condition and Objects Delivered by SAP for the Change Controller .
+ Business Document Settings 
+ Specify the following change controller settings for the business document types in Customizing
+for Transportation Management :
+ Default change strategy
+ Strategy determination condition
+ Quantity tolerance determination condition
+ Date tolerance determination condition
+ If you indicate a strategy determination condition, the system uses the change strategy found via the condition. If you do not indicate a condition or if the condition does not return a strategy, the system automatically uses the default change strategy.
+ There are three other types of strategies:
+ Strategy for saving (service type TOR_SAVE )
+ This strategy is executed each time you save a business document.
+ Strategy for creation (service type TOR_CREATE )
+ This strategy is executed each time a business document is created (by you or the system).
+ Strategy for deletion (service type TOR_DELETE )
+ This strategy is executed each time a business document is deleted (by you or the system).
+ SAP delivers strategies that you can select. You can also define your own strategies.
+ For more information, see Customizing for Transportation Management under
+the following nodes:
+ Freight Order Management     Freight Order     Define Freight Order Types 
+ Freight Order Management     Freight Booking     Define Freight Booking Types 
+ Freight Order Management     Transportation Unit     Define Transportation Unit Types 
+ Freight Order Management     Service Order     Define Service Order Types 
+ Planning     Freight Unit     Define Freight Unit Types 
+ Business Add-In (BAdI) 
+ If you want to enhance the standard logic of the change controller for determining changes to
+business documents, you must make the settings for the BAdI BAdI:
+Determination of Changes for Change Controller . For more
+information, see Customizing for Transportation
+Management under Business Add-Ins (BAdIs) for Transportation
+ Management     Basic Functions     Change Controller .
+ 

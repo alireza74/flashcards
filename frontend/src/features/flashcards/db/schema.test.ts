@@ -104,9 +104,9 @@ describe('lokales Datenbankschema', () => {
         VALUES ('n1', 'o1', '${SYSTEM_NOTE_TYPE_IDS.knowledge}', 'd1', 'l1', 1, 1);
     `);
 
-    await migrate(db);
+    await migrate(db, 4);
 
-    expect(db.raw.prepare('PRAGMA user_version').get()).toEqual({ user_version: LOCAL_DB_MIGRATIONS.length });
+    expect(db.raw.prepare('PRAGMA user_version').get()).toEqual({ user_version: 4 });
     expect(db.raw.prepare('PRAGMA foreign_keys').get()).toEqual({ foreign_keys: 1 });
     expect(db.raw.prepare("SELECT code, read_at, body FROM lessons WHERE id = 'l1'").get()).toEqual({
       code: 'P001',
@@ -125,5 +125,54 @@ describe('lokales Datenbankschema', () => {
     expect(db.raw.prepare('SELECT count(*) AS n FROM sqlite_master WHERE name = ?').get('lessons_deck_idx')).toEqual({
       n: 1,
     });
+  });
+
+  it('Migration 7: Lektionen und Abgleichsstand der umgezogenen Tabellen zuruecksetzen, subject weg', async () => {
+    const db = createNodeLocalDb();
+    for (const sql of LOCAL_DB_MIGRATIONS.slice(0, 6)) db.raw.exec(sql);
+    db.raw.exec(`
+      PRAGMA user_version = 6;
+      INSERT INTO decks (id, organization_id, name, subject, created_at, updated_at) VALUES ('d1', 'o1', 'TM', 'SAP', 1, 1);
+      INSERT INTO lessons (id, organization_id, deck_id, code, track, level, title, created_at, updated_at)
+        VALUES ('l1', 'o1', 'd1', 'P001', 'process', 1, 'a', 1, 1), ('l2', 'o1', 'd1', 'P002', 'process', 1, 'b', 1, 1);
+      INSERT INTO notes (id, organization_id, note_type_id, deck_id, lesson_id, created_at, updated_at)
+        VALUES ('n1', 'o1', '${SYSTEM_NOTE_TYPE_IDS.knowledge}', 'd1', 'l1', 1, 1);
+      INSERT INTO sync_state (table_name, last_pulled_at) VALUES ('decks', 'x'), ('lessons', 'x'), ('note_types', 'x');
+      INSERT INTO sync_outbox (table_name, row_id, op, created_at) VALUES ('notes', 'n1', 'upsert', 1),
+        ('deck_configs', 'c1', 'upsert', 1);
+    `);
+
+    await migrate(db);
+
+    expect(db.raw.prepare('PRAGMA user_version').get()).toEqual({ user_version: 7 });
+    expect(db.raw.prepare('SELECT count(*) AS n FROM lessons').get()).toEqual({ n: 0 });
+    expect(db.raw.prepare("SELECT lesson_id FROM notes WHERE id = 'n1'").get()).toEqual({ lesson_id: null });
+    expect(db.raw.prepare('SELECT table_name FROM sync_state').all()).toEqual([{ table_name: 'note_types' }]);
+    expect(db.raw.prepare('SELECT table_name FROM sync_outbox').all()).toEqual([{ table_name: 'deck_configs' }]);
+    expect(() => db.raw.exec("UPDATE decks SET subject = 'x'")).toThrow(/subject/);
+    // one lesson per section deck; deleted lessons do not count
+    const lesson = (id: string, deletedAt: string) =>
+      `INSERT INTO lessons (id, organization_id, deck_id, code, track, level, title, created_at, updated_at, deleted_at)
+       VALUES ('${id}', 'o1', 'd1', '${id}', 'process', 1, 't', 1, 1, ${deletedAt})`;
+    db.raw.exec(lesson('l3', 'NULL'));
+    db.raw.exec(lesson('l4', '5'));
+    expect(() => db.raw.exec(lesson('l5', 'NULL'))).toThrow(/UNIQUE/);
+  });
+
+  it('Migration 6: Bibliotheksebenen mit Standardwerten, ungueltige Ebene wird abgelehnt', () => {
+    const db = freshDb();
+    db.exec(`INSERT INTO deck_configs (id, organization_id, name, created_at, updated_at) VALUES ('c1', 'o1', 'Buch', 0, 0);
+             INSERT INTO decks (id, organization_id, name, config_id, created_at, updated_at)
+             VALUES ('d1', 'o1', 'Altbestand', 'c1', 0, 0)`);
+    expect(db.prepare("SELECT tier, on_desk, is_open FROM decks WHERE id = 'd1'").get()).toEqual({
+      tier: null,
+      on_desk: 0,
+      is_open: 1,
+    });
+    expect(
+      db.prepare("SELECT new_card_order, level_filter, require_reading FROM deck_configs WHERE id = 'c1'").get(),
+    ).toEqual({ new_card_order: 'sequential', level_filter: null, require_reading: 1 });
+    expect(() => db.exec("UPDATE decks SET tier = 'floor' WHERE id = 'd1'")).toThrow();
+    expect(() => db.exec("UPDATE deck_configs SET new_card_order = 'random' WHERE id = 'c1'")).toThrow();
   });
 });

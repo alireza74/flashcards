@@ -268,6 +268,25 @@ describe('holen', () => {
     const count = await device2.getFirstAsync<{ n: number }>('SELECT count(*) AS n FROM notes', []);
     expect(count?.n).toBe(1203);
   });
+
+  it('holt Unterdecks, die vor ihrem Elterndeck geliefert werden (ueber die Schreibpaket-Grenze)', async () => {
+    const device1 = await createMigratedTestDb();
+    const device2 = await createMigratedTestDb();
+    const remote = new FakeRemote();
+    await saveRow(device1, 'decks', deckRow('p1', ORG, 'Eltern'), 1000);
+    for (let i = 0; i < 150; i++) {
+      await saveRow(device1, 'decks', { ...deckRow(`c${String(i).padStart(3, '0')}`, ORG), parent_id: 'p1' }, 1000);
+    }
+    await pushChanges(device1, remote);
+    // parent changed later: on the server it is newer than all children and arrives last
+    await saveRow(device1, 'decks', { ...deckRow('p1', ORG, 'Eltern neu'), created_at: 1000 }, 2000);
+    await pushChanges(device1, remote);
+
+    const result = await pullChanges(device2, remote);
+    expect(result.error).toBeUndefined();
+    const count = await device2.getFirstAsync<{ n: number }>("SELECT count(*) AS n FROM decks WHERE parent_id = 'p1'", []);
+    expect(count?.n).toBe(150);
+  });
 });
 
 describe('Lektionen abgleichen', () => {

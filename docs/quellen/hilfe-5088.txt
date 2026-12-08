@@ -1,0 +1,42 @@
+ 
+ Change Controller Change Controller
+ Use
+ You can use this function to check whether the following business documents have changed and how the system is to process these changes:
+ Freight order (see Freight Order )
+ Freight unit (see Freight Unit )
+ Freight booking (see Freight Booking )
+ Transportation unit (see Transportation Unit 
+ Service order (see Service Order )
+ Prerequisites
+ You have made the settings for the change controller. For more information, see Settings for the Change Controller .
+ Features
+ The change controller can react to the following planning-relevant changes:
+ Quantity changes
+ You can use a quantity tolerance determination condition to determine the tolerances for a quantity change in a business document. This means that in case of a quantity change, the change controller evaluates this condition to dynamically determine if this quantity change can be classified as relevant or if it can be ignored. You assign this quantity tolerance determination condition to your business document type (for example, freight unit type). For more information, see the corresponding field help in the Customizing activity for defining the business document type, for example freight unit type.
+ Changes to dates/times
+ You can use a date tolerance determination condition to determine the tolerances for a date change in a business document. This means that in case of a date change, the change controller evaluates this condition to dynamically determine if this date change can be classified as critical or uncritical or if it can be ignored. You assign this date tolerance determination condition to your business document type (for example, freight unit type). For more information, see the corresponding field help in the Customizing activity for defining the business document type, for example freight unit type.
+ Changes to source locations, intermediate stops, and destination locations
+ Changes to the transportation service level
+ Reported execution information
+ Additional or deleted freight unit or location in the context of one of the following associated business documents:
+ Forwarding order
+ Forwarding quotation
+ Order-based transportation requirement
+ Delivery-based transportation requirement
+ The change controller can react to changes by performing the following actions for example:
+ Remove corresponding freight units from the transportation plan
+ Invalidate successor business documents such as freight orders
+ Stop the current associated tendering processes
+ Stop and restart the current associated tendering processes
+ Issue alerts
+ You can also define your own actions.
+ You can use the process controller (see Process Controller Configuration ) and conditions (see Condition ) to define the parameters for regulating the change controller. SAP delivers process-controller-relevant and condition-relevant objects for the change controller. For more information, see Objects Delivered by SAP for the Change Controller .
+ Note 
+ This chapter mainly describes how the change controller is to react to changes. But you can also define strategies that are executed by the change controller each time a business document is saved or when a business document is created or deleted.
+ The strategies delivered by SAP are templates that you can enhance or change. For example, in the strategies delivered by SAP, the system always unfixes the business documents for which the strategies are executed to allow the strategies to perform changes on these business documents. If you do not want the business documents to be unfixed during execution of the strategy, you have to create your own strategy without using the following methods:
+ UNFIX_TORC 
+ UNFIX_TORS 
+ UNFIX_TORU 
+ Activities
+ The change controller is executed automatically whenever the situation that you have defined in Customizing occurs. If, for example, you have assigned a certain change strategy to a certain freight unit type, the change controller executes that strategy whenever a freight unit of that type is changed.
+ 

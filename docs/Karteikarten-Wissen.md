@@ -31,7 +31,9 @@ Uebergreifendes: `../MY-APPS-Wissen.md`.
      (erledigt 27.11.) Testmodus (aendert keine Termine) - `docs/lernen/17-testmodus.md`.
      (erledigt 27.11.) Statistikseite - `docs/lernen/18-statistik.md`. Damit ist der Umfang von Version 1 gebaut.
   5. Einfuehrungsseiten (`config/onboarding.ts`) fachlich anpassen - aktuell noch die der Basis.
-  6. Offen fuer die veroeffentlichte Web-App: Webserver muss COOP/COEP-Header senden (expo-sqlite).
+  6. iPhone-Web-App (03.12.2026 vorbereitet, am iPhone noch nicht bestaetigt): Cloudflare Pages, Header in
+     `frontend/public/_headers` (COEP `require-corp`), Manifest/Icons/Service Worker in `frontend/public/`,
+     Build `npm run build:web:cloud`. Siehe Abschnitt 7b.
   7. (erledigt 27.11.) Android-Emulator (Expo Go 58): Alireza hat alles durchgetestet - "funktioniert alles".
   8. Basis-Text `common.offline` ("Aenderungen koennen nicht gespeichert werden") passt nicht zum Offline-Lernen.
   9. Integrationstests loeschen ihre Nutzer; deren persoenliche Organisationen mit Testdaten bleiben im lokalen Supabase.
@@ -92,6 +94,105 @@ Noch zu pruefen (nicht geraten):
 - Vergleich: Wortfeld, bereinigt (Gross-/Kleinschreibung, Leerzeichen, HTML, Artikel/"to"),
   innerhalb derselben Sprache ueber alle Decks; Tippfehler ueber Aehnlichkeitsmass.
 - Offen: Zaehlt dasselbe Wort in Vokabeln und Redewendungen als Duplikat?
+
+## 4a. Konzept Bibliothek (08.12.2026, von Alireza bestaetigt; Baustein 1 Datenmodell und Baustein 2 Umzug gebaut)
+
+Bausteine: 1 Datenmodell (gebaut 08.12.2026), 2 Umzug der vorhandenen Daten (gebaut 08.12.2026), 3 Lernlogik,
+4 Oberflaeche.
+
+**Datenmodell (Baustein 1)** - lokale Migration 6, Server-Migration `20261208090000_library.sql`:
+- `decks.tier` (department/shelf/book/chapter/section, null = noch nicht einsortiert), `decks.on_desk`
+  (Buch auf dem Schreibtisch, Standard aus), `decks.is_open` (Kapitel/Abschnitt aufgeschlagen, Standard an).
+- Buch-Einstellungen in `deck_configs`: `new_card_order` (sequential/mixed, Standard sequential = bisheriges
+  Verhalten), `level_filter` (Liste A1-C2, null = alle), `require_reading` (Standard an = bisheriges Verhalten).
+- Entscheidung Lektion: Lektion haengt am Abschnitt-Deck (`lessons.deck_id`), ist nicht selbst der Abschnitt.
+  Gruende: Karten und Lernen je Ebene laufen ueber `cards.deck_id` und den Deck-Baum; Lektion ist optional
+  (Wortschatz ohne); `lessons`, `read_at`, `notes.lesson_id` und Abgleich bleiben unveraendert.
+  Baustein 2: hoechstens eine Lektion je Abschnitt (eindeutiger Index auf `lessons.deck_id`, erst nach dem
+  Umzug moeglich, heute viele Lektionen je Bereich); `track` wird durch Kapitel ueberfluessig.
+- Migration 5 (`decks.subject`): in Baustein 2 entfernt (Regal ersetzt das Fachgebiet).
+
+**Umzug (Baustein 2)** - Server-Migration `20261208100000_library_move.sql`, lokale Migration 7:
+- Entscheidungen Alireza 08.12.2026: Umzug per Server-Migration (nicht in der App, sonst legt jedes Geraet
+  eigene Abteilungen mit anderen IDs an); Abteilungen fest: Sprachen, Beruf und IT, Naturwissenschaften,
+  Sonstiges (eigene anlegen erst mit der Oberflaeche, Baustein 4).
+- Zuordnung (Cloud-Stand 08.12.: Deutsch 28 Karten direkt, Vokabeln 3616, Redewendungen 10, Grammatik leer;
+  SAP TM mit Prozess 34 Lektionen/430 Karten, Technik 31/327, Technik > BOPF leer, Abrechnung leer;
+  Tageslektionen oben, leer; keine Tageslektionen vorhanden):
+  Sprachen > Deutsch (Regal) > Anki-Altbestand (= Vokabeln), Redewendungen, Grammatik, Allgemein (die 28
+  Karten); Beruf und IT > SAP (neu) > SAP TM (Buch) > Prozess, Technik, Abrechnung, Tageslektionen (Kapitel)
+  > je Lektion ein Abschnitt "Code Titel" (BOPF wird Abschnitt). Sonst unbekannte oberste Bereiche ->
+  Sonstiges > Allgemein > Buch. Lektionskarten im Bereich der Lektion ziehen mit in den Abschnitt, Karten in
+  anderen Bereichen bleiben. Buecher mit Karten: `on_desk`. Buch-Einstellungen unveraendert (Standard).
+- Danach eindeutiger Index `lessons_deck_unique_idx` (lokal + Server, nur nicht geloeschte) und
+  `decks.subject` geloescht.
+- Lokale Migration 7: loescht lokale Lektionen (notes.lesson_id null), Warteschlange und Abgleichsstand von
+  decks/lessons/notes/cards -> App holt diese Tabellen neu. Nicht gesendete Aenderungen daran gehen verloren.
+  Ausrollen: 1. alle Geraete abgleichen, 2. Server-Migration, 3. App-Update sofort (alte App kann ab 2. keine
+  Decks mehr senden: Spalte subject fehlt).
+- Folgen bis Baustein 4: Startseite zeigt oben die vier Abteilungen; Lernmodus = Regal statt Fachgebiet
+  (`data/shelf-mode.ts`, `/study?shelf=`); Menuepunkt "Fachgebiet" entfernt. Neues Unterdeck bekommt die Ebene
+  unter dem Elterndeck (`tierBelow` in `createDeck`); neue oberste Bereiche (Einrichtung, Anki-Import) bleiben
+  ohne Ebene. `cards:send`: Pfad im Kopf (z. B. "SAP TM > Prozess") beginnt auch an einem Buch/Kapitel; jede
+  neue Lektion bekommt einen eigenen Abschnitt, vorhandene Lektion (gleiche Nummer im Kapitel) behaelt ihn.
+  Tageslektionen-Filter: Bereich = Buch der Karten (`dailyLessonAreas`).
+
+
+Ersetzt die beliebig tiefe Deck-Gliederung aus Abschnitt 4 durch feste Ebenen. Die Begriffe
+"Bereich" und "Fachgebiet" fallen weg (heute in der App und in der Sitzung "Lernmodus je Fachgebiet"
+benutzt) und werden zu **Buch**.
+
+| Ebene | Bedeutung | Hat eigene |
+|---|---|---|
+| Abteilung | grosse Wissenswelt (Sprachen, Beruf und IT, Naturwissenschaften, Sonstiges) | Buchvorlagen (Kapitel, Kartenart) |
+| Regal | Fach oder Sprache (Deutsch, Englisch, SAP, Mathematik) | nur Ordnung |
+| Buch | Lernwerk (Wortschatz B2-C2, Redewendungen, Grammatik, SAP TM, Analysis) | Lerneinstellungen, Statistik, Lesezeichen |
+| Kapitel | Teil des Buches (Medizin; Prozess/Technik/Tageslektionen) | getrennt lernbar, aufgeschlagen/zugeklappt |
+| Abschnitt | abschliessbare Einheit, ca. 20-50 Karten (Krankenhaus; Lektion P012) | Fortschritt, Haken "fertig" |
+| Karte | Eigenschaften Niveau, Quelle, Schlagwoerter | Lernstand |
+
+Beispiel: Sprachen > Deutsch > Wortschatz B2-C2 > Medizin > Krankenhaus. Beruf und IT > SAP > SAP TM >
+Prozess > P012. Das alte Anki-Deck wird Buch "Anki-Altbestand" im Regal Deutsch, bis es aufgeloest ist.
+Lektionen (SAP TM) und Themen (Wortschatz) sind beide Abschnitte. Schlagwoerter fangen Querbezuege ab
+(Haftung: Kapitel Recht, Schlagwort Wirtschaft). Hat eine Ebene nur einen Eintrag, ueberspringt die App sie.
+Offen: Abteilungen fest vorgegeben plus eigene anlegbar? (noch nicht entschieden)
+
+**Bedienung**
+- **Schreibtisch (Startseite):** Buecher, die gerade gelernt werden, als Kacheln (Fortschritt, faellig/neu,
+  Lesezeichen "weiter bei ..."), gruppiert nach Regal. Knoepfe: je Buch "Lernen", je Regal z. B.
+  "Deutsch lernen", oben "Alles lernen" mit Einstellung gemischt oder nacheinander (Regal fuer Regal).
+  Getrenntes Lernen (nur Deutsch, ohne SAP TM) muss immer moeglich sein (Alireza ausdruecklich).
+- **Bibliothek:** Abteilungen als Kacheln -> Regale als Reihen mit Buechern -> Buchseite.
+- **Buchseite:** Inhaltsverzeichnis mit Fortschritt je Kapitel/Abschnitt; Schalter aufgeschlagen/zugeklappt;
+  "Auf den Schreibtisch legen" / "Zurueck ins Regal"; Einstellungen: neue Karten pro Tag, Niveau-Filter,
+  Reihenfolge neuer Karten (der Reihe nach z. B. SAP TM / gemischt z. B. Wortschatz), Lernmodus.
+- **Lernen** auf jeder Ebene: alles, Regal, Buch, Kapitel, Abschnitt.
+- **Lektionen in jedem Buch:** Jeder Abschnitt kann optional einen Lektionstext haben (heute `lessons`,
+  Spur wird zum Kapitel). Buch-Einstellung "Karten erst nach dem Lesen freigeben" ein/aus (heute `read_at`).
+  Deutsch Wortschatz: keine Lektionen, aus. SAP TM, Mathe: Lektionen, ein. In der Buchseite zeigt ein
+  Abschnitt mit Lektion "Lesen" und danach seine Karten.
+
+**Regeln mit FSRS**
+- Faellige Wiederholungen: aus allen aufgeschlagenen Teilen der Buecher auf dem Schreibtisch.
+- Neue Karten: nur aus aufgeschlagenen Kapiteln, je Buch bis zum Tageslimit; Lesezeichen wandert mit.
+- Zugeklappt / zurueck im Regal = pausiert, Lernstand bleibt; beim Zurueckholen zeigt die App ehrlich
+  "x ueberfaellig seit Pause".
+- Abschnitt "fertig", wenn alle Karten mindestens einmal gelernt sind.
+
+**Wortschatz Deutsch (Inhalt, Variante C)**
+- Altes Deck (3213 Notizen) als Ausgangsliste: leichte Woerter (A1-B1) streichen, Rest den Kapiteln
+  zuordnen, im neuen Format neu schreiben; je Kapitel neue B2-C2-Woerter ergaenzen (ohne Duplikate).
+  Ziel ca. 10.000 Karten, Ausbau blockweise ("naechste 5 Kapitel", ca. 500 Karten je Sitzung).
+  Dazu Buch Redewendungen (200 uebliche Redewendungen).
+- Kartenformat: Deutsch vorne; hinten Persisch, Formen, Beispiele.
+  - Nomen mit Artikel und ausgeschriebenem Plural; je Bedeutung eigener Plural, z. B.
+    "die Bank, die Banken = Geldinstitut (بانک)" / "die Bank, die Bänke = Sitzbank (نیمکت)".
+  - Mehrere Bedeutungen: 2-3 wichtige, die einfache Grundbedeutung (A1-A2) weglassen; je Bedeutung
+    ein kurzer Beispielsatz.
+  - Verben: keine Angaben wie (Akk)/(Dat), Rektion und Reflexivitaet nur ueber Beispielsatz
+    ("Ich freue mich über das Geschenk.", "Ich putze mir die Zähne.").
+  - Unregelmaessige Verben: Praeteritum und Partizip II (gab, hat gegeben); bei regelmaessigen nichts.
+  - Niveau B2/C1/C2 an der Karte. Persisch und Niveau-Einstufung ohne Garantie: Fehler beim Lernen melden.
 
 ## 5. Version 1 - Umfang
 
@@ -186,7 +287,34 @@ offizielle Schnittstelle bekannt - pruefen.
 | `20261203090000_knowledge_note_type.sql` | eingebauter Notiztyp Fachkarte | muss in der Cloud sein, BEVOR eine App mit Fachkarten abgleicht |
 | `20261203120000_lessons.sql` | Tabelle `lessons`, Spalte `notes.lesson_id`, RLS wie notes, Export | muss in der Cloud sein, BEVOR die App mit Lektionen abgleicht oder `cards:send` Lektionen sendet |
 | `study/lesson-lock.ts` | Karten ungelesener Lektionen gesperrt (nicht ueber `suspended`) | in queue.ts und pensum.ts eingebaut; Erklaerung `docs/lernen/21-lektionen.md` |
+| `data/shelf-mode.ts` + `listShelves` | Lernmodus je Regal auf der Startseite; Auswahl je Geraet (AsyncStorage) | ersetzt seit 08.12.2026 `decks.subject`/`study-mode.ts` |
+| Lokale Migration 7 + `20261208100000_library_move.sql` | Umzug in die Bibliotheksebenen, eindeutiger Index Lektion je Abschnitt, `subject` geloescht | Reihenfolge: Geraete abgleichen, Server-Migration, App-Update; `migrate(db, upTo)` fuer Tests einzelner Migrationen |
+| `send/lesson-file.ts` `planSend` | Versandplan: Pfadanfang auch auf Bibliotheksebenen (`START_ORDER`), Abschnitt je Lektion, Ebene neuer Decks | `scripts/send-cards.ts` sendet `tier`, `position` |
+| `scripts/delete-cards.ts` (`npm run cards:delete`) | Karten OHNE Lektion in der Cloud loeschen (deleted_at), Lektionskarten bleiben | Anmeldung in `scripts/cloud-client.ts` (mit cards:send geteilt); Erklaerung `docs/lernen/26-karten-loeschen.md` |
+| Lokale Migration 6 + `20261208090000_library.sql` | Bibliothek: `decks.tier/on_desk/is_open`, `deck_configs.new_card_order/level_filter/require_reading` | Server-Migration VOR dem App-Update in die Cloud; neue Deck-/Optionszeilen muessen die Pflichtfelder setzen (`upsertLocalRow` schreibt fehlende Spalten als null): `createDeck`, `createConfig`, Kopie in `pensum.ts`, `DECK_COLUMNS` |
 | `data/lessons.ts` + `screens/lessons-screen.tsx`, `lesson-screen.tsx` | Lektionsliste (Spur, Stufe, Fortschritt), Lesen, "gelesen" | Routen `/lessons`, `/lessons/[id]`, `/study?lesson=<id>` |
+
+## 7b. Web-App auf dem iPhone (03.12.2026)
+
+| Thema | Stand | Beleg |
+|---|---|---|
+| Browser auf iOS | Safari und Chrome nutzen beide WebKit; Chrome mit Blink gibt es auf iOS (EU) laut Berichten Nov. 2026 noch nicht | MacRumors 24.11.2026 |
+| expo-sqlite im Browser | braucht `SharedArrayBuffer` (`web/WorkerChannel.ts`) und OPFS-Sync-Zugriff (`AccessHandlePoolVFS`); Safari ab 17 | node_modules/expo-sqlite, sqlite.org/wasm persistence |
+| COEP | iOS kann `credentialless` nicht -> fertige Web-App mit `require-corp`; Dev-Server bleibt `credentialless` | caniuse |
+| Secure Context | nur HTTPS (oder localhost) -> iPhone im WLAN gegen den Dev-Server geht nicht | - |
+| Hosting | **Cloudflare Pages** (kostenlos, `_headers`-Datei). EAS Hosting scheidet aus: bei `web.output: single` schreibt `expo export` die Header des expo-router-Plugins nicht mit (nur static/server) | @expo/cli export/exportApp.js |
+| SPA-Routen | Cloudflare Pages liefert ohne `404.html` fuer jeden Pfad `index.html` | - |
+| Home-Bildschirm | noetig, sonst kann iOS die Daten nicht installierter Web-Apps loeschen | MY-APPS-Wissen Abschnitt 3 |
+| Start ohne Netz | eigener Service Worker `public/sw.js` (Seite network-first, `/_expo/` und `/assets/` cache-first); nur ausserhalb localhost registriert | - |
+| Backend | dieselbe Supabase-Cloud `flashcards-staging`; Gratisplan pausiert nach ca. 1 Woche ohne Aktivitaet | supabase.com Pricing / Project Pausing |
+| Build-Ziel | `npm run build:web:cloud` laedt `.env.cloud` per `node --env-file`; Expo ueberschreibt gesetzte Umgebungsvariablen nicht mit `.env.local` (@expo/env index.js) | - |
+
+Dateien: `frontend/public/index.html` (Expo-Vorlage + Manifest, Apple-Tags, SW-Registrierung),
+`manifest.webmanifest`, `_headers`, `sw.js`, `icons/icon-180|192|512.png` (aus `assets/images/icon.png` verkleinert).
+Bei Aenderungen am Service Worker `CACHE_NAME` hochzaehlen.
+`build:web:cloud` fuehrt danach `scripts/web-move-vendor-assets.mjs` aus: benennt `dist/assets/node_modules` in
+`dist/assets/vendor` um und passt die Verweise an (wrangler laedt node_modules-Ordner nicht hoch).
+Fehlerseite (`shared/ui/states.tsx`) zeigt unter der Meldung die technische Ursache und `crossOriginIsolated`.
 
 ## 8. Fehler und Loesungen
 
@@ -199,6 +327,10 @@ offizielle Schnittstelle bekannt - pruefen.
 | 27.11.2026 | `FSRSValidationError: both stabilities must be positive` im Test | Testdaten ohne `stability_fast` | gelernte Karten in Tests mit `stability_fast > 0` |
 | 27.11.2026 | (vorab vermieden) `withExclusiveTransactionAsync` | gibt es im Browser nicht (expo-sqlite-Doku) | eigene Schreibsperre `writeTransaction` mit `withTransactionAsync` |
 | 29.11.2026 | Handy: erste Antwort beim Lernen und Anlegen von Karte/Bereich langsam, danach flott | eine DB-Verbindung, alles nacheinander: nach jedem Abgleich (App-Start) wurde ALLES neu geladen, auch die Kartenauswahl der laufenden Sitzung; Anlegen wartete aufs Neuladen aller Seiten; Holen schrieb 1000 Zeilen je Transaktion | Neuladen nur, wenn der Abgleich lokal etwas geaendert hat (`lastChangedAt`); Mutation wartet nicht aufs Neuladen; Kartenauswahl je Sitzung eingefroren; Holen in Transaktionen zu 100 Zeilen. Ursache aus dem Code abgeleitet, am Handy noch nicht bestaetigt |
+| 03.12.2026 | Lektionsbau P012-P030/T011-T030: riesiger Token-Verbrauch, nur 13 Lektionen entstanden | 8 Opus-Agenten parallel gestartet; jeder las Brief, Format, Vorlagen, Kurse, U20 von null; 5-Stunden-Limit sofort erreicht, Agenten brachen ab und lasen nach dem Neustart wieder alles; beim Stoppen ging ungeschriebene Recherche verloren; ein vollstaendiger Agent brauchte ~280.000 Token fuer 3 Lektionen | NIE mehrere Agenten auf einmal, fuer Lektionen gar keine (Alireza ausdruecklich). Allein, nacheinander, nach `lektionsbau-vorbereitung.md` Abschnitt 3a: frische Sitzung je Block, Quellen-Cache per Skript + grep, gezielte U20-Abfragen, Faktennotiz je Lektion, Gegenpruefung gegen die Notiz |
+| 03.12.2026 | iPhone (Cloudflare Pages): "Deine Karten konnten nicht geladen werden", Detail `CompileError: WebAssembly.Module doesn't parse at byte 0: module doesn't start with '\0asm'`, crossOriginIsolated=true | `dist/assets/node_modules/...wasm` fehlte auf dem Server, er lieferte stattdessen index.html (per curl belegt); wrangler laedt Ordner namens node_modules nicht hoch | Nach dem Export Ordner in `assets/vendor` umbenennen und Verweise ersetzen (`scripts/web-move-vendor-assets.mjs`) |
+| 08.12.2026 | Nach dem Umzug: neues Geraet zeigt die Einrichtungsseite (kein Deck geholt), iPhone ohne Regal-Knoepfe | Holen schreibt Pakete zu 100 Zeilen nach server_updated_at; Unterdeck aelter als Elterndeck (13 Faelle nach dem Umzug, entsteht auch beim Umbenennen eines Elterndecks) -> `FOREIGN KEY constraint failed` am Paketende, Abgleich bricht ab | `sync/pull.ts`: Decks eines Abgleichs gesammelt in EINER Transaktion schreiben (`SELF_REFERENCING_TABLES`), Test in sync.test.ts |
+| 04.12.2026 | Lektionskarten im grossen Lernen, obwohl die Lektion nie gelesen wurde | Die 4 Dateien `lektionen/gesendet/fachkarten-2026-12-03-*` (P01, T01, T02, TM Auftrag bis Abrechnung, rund 50 Karten) haben kein `nummer:` - `cards:send` legt dann keine Lektion an, die Notizen haben `lesson_id = null` und sind nie gesperrt. Spaetere Lektionen mit gleicher Frage bekommen keine eigene Karte (Duplikat uebersprungen). Lueckenpruefung im Code: Notiz vor ihrer Lektion abgeglichen kann nicht frei werden - Fremdschluessel `notes.lesson_id` (foreign_keys ON, Pruefung am Transaktionsende) laesst das Holen dann scheitern | Sperre im Code ist richtig. Entscheidung Alireza: loeschen mit `npm run cards:delete` (56 Karten), danach P004 erneut senden (3 fehlende Fragen); T017/T018/T021 erst danach senden (je 1 Frage betroffen) |
 
 ## 9. Chronik
 
@@ -272,4 +404,21 @@ offizielle Schnittstelle bekannt - pruefen.
 - 03.12.2026 - Ablaufdiagramme im Text: Codeblock ```diagram (Schritte, Kaesten nebeneinander, Notiz, Pfeilbeschriftung), gezeichnet mit Views ohne SVG (components/diagram-view.tsx), Bildschirmleser bekommen einen Satz; alte App-Versionen zeigen den Block als Code. 5 neue Tests, insgesamt 159 gruen, tsc/eslint ohne Befund. Erklaerung docs/lernen/22-diagramme.md.
 - 03.12.2026 - Tageslektionen (Spur daily, Nummer D + Datum; Server-Migration 20261203150000, lokale Migration 4 baut lessons neu mit ausgeschalteten Fremdschluesseln), Lektion loeschen (mit Notizen und Karten, auch in anderen Bereichen), Bereich loeschen nimmt seine Lektionen mit, Tabellen und Kaesten (:::pitfall/important/exam/solution) im Text, neue Farben warning/accent/infoText. Erklaerung docs/lernen/23-tageslektionen-und-textbloecke.md.
 - 03.12.2026 - Lernpunkte aus allen Claude-Sitzungen: Benutzer-Skills `merken` (schreibt in `lektionen/eingang/JJJJ-MM-TT.md`, Eintrag mit bereich/prio/kern/beleg/status) und `tageslektion` (Auswahlliste bis 20, 10 empfohlen, erst nach Freigabe Lektion D+Datum mit Karten) unter `~/.claude/skills/`, globale Regel in `~/.claude/CLAUDE.md`. Nur SAP-Themen; Bereiche nach Fachgebiet (SAP GTT, SAP EM, SAP MDK ...), nie nach Projekt. `cards:send` liest `eingang/` nicht (nur Dateien direkt in `lektionen/`).
+- 03.12.2026 - Vorbereitung Lektionsvorrat (je Spur 10: P002-P011, T001-T010): Bauschema, Leitfragen, Quellen,
+  offene Entscheidungen in `docs/lektionsbau-vorbereitung.md`. Bau startet auf Alirezas Zeichen.
+- 03.12.2026 - Spur P des Lehrplans neu nach der offiziellen Learning Journey (S48600, S4TM2, S4TM3, SL_RISE419;
+  Kurse auf learning.sap.com frei lesbar). C_S4TM ist jetzt ein Scenario Based Assessment (2 h, 60 %) ->
+  jede P-Lektion mit Szenario-Uebung, 6 Szenario-Trainings, 2 Probepruefungen. Lektionen datumsunabhaengig.
+  Alte Fassung des Lehrplans nicht aufbewahrt (Scratchpad).
 - 03.12.2026 - Quiz im Lektionstext (:::quiz, "Gelesen" erst nach allen Antworten), Bilder (![Text](bilder/x.png), privater Bucket lesson-images per Server-Migration 20261203170000, Hochladen in cards:send, Zwischenspeicher auf dem Handy, Vollbild-Zoom im Modal mit gesture-handler/reanimated aus der APK), Filter der Tageslektionen nach oberstem Stapel, Pruefbefehl `npm run cards:check` (Skill tageslektion Schritt 6). Keine lokale Migration. pgTAP 12_lesson_images nicht gelaufen (Docker aus), Zoom am Handy noch nicht geprueft. Erklaerung docs/lernen/24-quiz-bilder-filter.md.
+- 03.12.2026 - Paket 1 gebaut: P001-P011 und T001-T010 als Lektionsdateien in `lektionen/` (fachkarten-pNNN-*.md, fachkarten-tNNN-*.md), alle mit `cards:check` ohne Problem. Quellen: SAP Learning S48600/S4TM2, TM 9.x Enhancement Guide Kap. 3, U20 Mandant 510 (jede EG-Aussage in U20 nachgeprueft). Nicht gesendet - `npm run cards:send` macht Alireza. Alte Dateien (fachkarten-2026-12-03-*) liegen noch in `lektionen/` und gehen beim Senden mit (Duplikate werden uebersprungen); P01/Auftrag-bis-Abrechnung ist durch P004 ersetzt, T01/T02 (BOPF lesen, aendern/sichern) ueberschneiden sich mit spaeteren T014/T016/T018.
+- 03.12.2026 - iPhone-Web-App vorbereitet (Abschnitt 7b): Cloudflare Pages, COEP require-corp, Manifest, Icons, Service Worker, Skript `build:web:cloud`. tsc/eslint ohne Befund. Am iPhone noch nicht getestet.
+- 03.12.2026 - iPhone-Test 1: Seite laedt, Anmeldung geht, lokale DB scheitert an fehlender wasm-Datei (node_modules-Ordner nicht hochgeladen) -> Umbenennungsschritt im Build. Erst "Not secure" in Chrome iOS, nach neuem Tab mit Hauptadresse behoben (Zertifikat erst ab 19:16 gueltig).
+- 03.12.2026 - iPhone-Test 2 (Chrome iOS, https://karteikarten-7s9.pages.dev): App laeuft, lokale DB startet, Bereiche und Lektionen kommen aus der Cloud (Lektionen erst nach `cards:send`). Erster Start langsam. Offen: Lernen + Abgleich zum Android-Handy, Home-Bildschirm, Start ohne Netz, zweiter Start schnell?
+- 05.12.2026 - iPhone-Test 3: Safari laeuft (nach Loeschen der Websitedaten), Chrome iOS zeigt "Deine Karten konnten nicht geladen werden" (vorher WebKit `UnknownError: ... unknown transient reason`, danach ohne Detailzeile -> Chrome fuehrt vermutlich alten Stand aus seinem Zwischenspeicher aus; Ursache nicht geklaert). Empfehlung: Safari + Home-Bildschirm. Geaendert: Fehlerzeile in normaler Schrift (states.tsx), Fehler nennen den Schritt `[open]`/`[pragma]`/`[migrate]`/`[read ...]` (local-db.ts `withStage`, use-local-data.ts).
+- 05.12.2026 - Bugfix: Startseite leitete bei leerer lokaler DB sofort auf /setup um, bevor der erste Abgleich die Bereiche geholt hatte -> bei jedem Neustart wurde z. B. ein weiterer Bereich "Englisch" angelegt. Jetzt: Ladeanzeige, bis ein Abgleich fertig ist (useSyncStatus().lastSyncedAt); /setup nur offline, bei Abgleichfehler oder wenn nach dem Abgleich wirklich keine Bereiche da sind (today-screen.tsx).
+- 04.12.2026 - Lernmodus je Fachgebiet: `decks.subject` (Server-Migration 20261204090000, lokale Migration 5), Fachgebiet im Bereichsmenue, Startseite mit Knoepfen "Alle" + Fachgebiete (Auswahl je Geraet), Ring/Zahlen/Bereiche/Lektionen-Zahl/Lernen nur fuer das Fachgebiet, `/study?subject=`. Pensum/Statistik/Tageslimits unveraendert. Jest 190 gruen (+5), tsc/eslint ohne Befund. pgTAP nicht gelaufen, Cloud-Migration und Geraetetest offen. Persische Texte ungeprueft. Erklaerung docs/lernen/25-lernmodus.md.
+- 04.12.2026 - `npm run cards:delete`: Karten ohne Lektion per Datei in der Cloud loeschen (--dry-run, Nachfrage), Anmeldung nach `scripts/cloud-client.ts` ausgelagert. Jest 191 gruen, tsc/eslint ohne Befund. Gegen die Cloud noch nicht gelaufen. Erklaerung docs/lernen/26-karten-loeschen.md.
+- 08.12.2026 - Bibliothek Baustein 1 Datenmodell: lokale Migration 6 + Server-Migration 20261208090000 (Ebene, Schreibtisch, aufgeschlagen, Buch-Einstellungen), Abgleich (table-specs), database.types.ts von Hand, Deck-Typ/DECK_COLUMNS, createDeck/createConfig/pensum setzen die neuen Felder. Entscheidung: Lektion haengt am Abschnitt-Deck. Jest 192 gruen (+1 Schema-Test), tsc/eslint ohne Befund. pgTAP nicht geschrieben/gelaufen, Cloud-Migration offen. Daten noch nicht umgezogen (Baustein 2).
+- 08.12.2026 - Bibliothek Baustein 2 Umzug: Server-Migration 20261208100000 (Abteilungen, Zuordnung, Abschnitt je Lektion, eindeutiger Index, subject weg), lokale Migration 7 (neu holen), Lernmodus je Regal statt Fachgebiet, Menue Fachgebiet entfernt, createDeck mit Ebene, cards:send mit Abschnitten, dailyLessonAreas je Buch. Jest 193 gruen, tsc/eslint ohne Befund. pgTAP 119 gruen (11_lessons: Export zaehlt 2 Lektionen; 12_lesson_images: neueres Supabase verbietet direktes Loeschen in storage.objects -> throws_ok). Lokale DB ohne echte Daten: Zuordnung selbst erst in der Cloud geprueft. Cloud-Migration und Geraetetest offen. Lokal laeuft Docker ueber Rancher Desktop (dockerd), kein Docker Desktop.
+- 08.12.2026 - Cloud-Migration library + library_move eingespielt, Baum geprueft (Abteilungen, Prozess 34/34, Technik 32 Abschnitte/31 Lektionen: BOPF wurde als Kind eines Kapitels zum Abschnitt). Danach Abgleich-Fehler Unterdeck vor Elterndeck behoben (Abschnitt 8). Jest 194 gruen, tsc ohne Befund. Am PC versehentlich Bereich(e) "Englisch" ueber die Einrichtungsseite angelegt: nach dem Update loeschen. Nach erneutem Upload (erster Upload war noch der alte Build) PC/Inkognito: Regal-Knoepfe Alle/Deutsch/SAP da, Abgleich laeuft durch. Beim allerersten Start kurz "Bitte einmal mit dem Internet verbinden" (noOrganization), nach Neuladen weg. iPhone geprueft. Baustein 2 von Alireza abgenommen (08.12.2026). Regel bestaetigt (Alireza 08.12.2026): Karten einer Lektion erst nach dem Lesen frei, Karten ohne Lektion (z. B. Deutsch-Wortschatz) sofort frei - entspricht dem heutigen Verhalten, kein Schalter je Buch vorgemerkt.

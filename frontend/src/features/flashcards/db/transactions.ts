@@ -23,8 +23,11 @@ export function writeTransaction<T>(db: LocalDb, fn: () => Promise<T>): Promise<
   return run;
 }
 
-/** Fuehrt alle noch fehlenden Migrationen aus, jede in einer eigenen Transaktion (Nummer in PRAGMA user_version). */
-export async function migrate(db: LocalDb): Promise<void> {
+/**
+ * Fuehrt alle noch fehlenden Migrationen aus, jede in einer eigenen Transaktion (Nummer in PRAGMA user_version).
+ * upTo: last migration to run (tests check a migration on the state right after it).
+ */
+export async function migrate(db: LocalDb, upTo: number = LOCAL_DB_MIGRATIONS.length): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []);
   const version = row?.user_version ?? 0;
 
@@ -33,7 +36,7 @@ export async function migrate(db: LocalDb): Promise<void> {
     throw new Error(`local db version ${version} is newer than app (${LOCAL_DB_MIGRATIONS.length})`);
   }
 
-  for (let next = version + 1; next <= LOCAL_DB_MIGRATIONS.length; next++) {
+  for (let next = version + 1; next <= upTo; next++) {
     const sql = LOCAL_DB_MIGRATIONS[next - 1];
     if (!MIGRATIONS_WITHOUT_FOREIGN_KEYS.has(next)) {
       await writeTransaction(db, async () => {

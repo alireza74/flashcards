@@ -64,15 +64,12 @@ export async function getDeckCounts(db: LocalDb, deckId: string, now: number): P
   return countsForDecks(db, await getDeckTreeIds(db, deckId), now, deckId);
 }
 
-/** Zaehlungen ueber alle Decks (Startseite "Heute"). */
-export async function getTodayCounts(db: LocalDb, now: number): Promise<DeckCounts> {
-  const rows = await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', []);
-  return countsForDecks(
-    db,
-    rows.map((r) => r.id),
-    now,
-    null,
-  );
+/** Zaehlungen ueber alle Decks (Startseite "Heute") or only the given decks (study mode of a shelf). */
+export async function getTodayCounts(db: LocalDb, now: number, deckIds?: string[]): Promise<DeckCounts> {
+  const ids =
+    deckIds ??
+    (await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', [])).map((r) => r.id);
+  return countsForDecks(db, ids, now, null);
 }
 
 export type TodayProgress = {

@@ -1,0 +1,121 @@
+ Creating Default Routes and Schedules 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Business Processes in SAP S/4HANA, Transportation Management / 
+ Creating Default Routes and Schedules 
+ ... / Home / Browse / Courses / Exploring Business Processes in SAP S/4HANA, Transportation Management / Creating Default Routes and Schedules 
+ Introducing Transportation Management 
+ Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz Defining Transportation Management Master Data 
+ Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz Developing Transportation Networks 
+ Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz Managing Transportation Capacities, Conditions and Incompatibilities 
+ Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz Creating Transportation Requirements 
+ Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz Planning Transportation 
+ Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz Monitoring Transportation Execution 
+ Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz Processing Transportation Cost and Charges 
+ Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Introducing Transportation Management 
+ Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz Defining Transportation Management Master Data 
+ Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz Developing Transportation Networks 
+ Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz Managing Transportation Capacities, Conditions and Incompatibilities 
+ Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz Creating Transportation Requirements 
+ Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz Planning Transportation 
+ Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz Monitoring Transportation Execution 
+ Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz Processing Transportation Cost and Charges 
+ Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+Creating Default Routes and Schedules 
+Objective 
+After completing this lesson, you will be able to create default routes and schedules. 
+Default Routes and Schedules 
+Default Routes 
+Definition 
+A default route outlines a sequence of locations from a specified origin to a predetermined destination, encompassing individual locations or entire zones. The default route acts as a blueprint for transporting goods from the origin to the destination, directing the flow through the transportation network. 
+Default routes can predefine the sequence of transshipment locations for intermodal transports. Truck and trailer scenarios involving dynamic recoupling can also predefine the sequence of coupling and uncoupling locations for the trailer unit. 
+Transportation mode, carrier, schedule, and other relevant details for each default route can be specified for each transportation stage. 
+Schedules 
+Definition 
+The Schedule function defines a sequence of stops, such as ports, airports, or gateways, valid for a specific timeframe. Ships, trucks, or airplanes can move goods at recurring intervals along the entire sequence or any part of it. The movement of goods depends on transit durations between stops, cut-off times, and the length of stay at each stop. 
+Schedules can be maintained for each business partner or carrier, and different loading and unloading points, such as ports and airports, can be identified. 
+ Gateway Schedules: Gateway schedules are for transportation hubs, such as container freight stations (CFS), where freight is consolidated and deconsolidated. A reference to a carrier schedule can be entered for each transportation stage, transferring departure rules and voyages. 
+Road Gateway Schedule: Defines a direct connection between two gateways via road. 
+Sailing Schedule: Defines a connection between two ocean gateways, including information about ports of loading and discharge. 
+Master Flight Schedule: Defines a connection between airport gateways and can be used to map connecting flights by referencing several carrier flight schedules. 
+ Carrier Schedules: Carrier schedules define sequences of stops that do not necessarily involve gateways. By specifying departure rules, departures can be generated automatically while considering transit durations and cut-off times. 
+Ocean Carrier Schedule: Defines a standard sequence of stops a ship serves. 
+Carrier Flight Schedule: Defines a standard sequence of stops for a plane or connection flights with multiple stages and various carriers. 
+Road Schedule: Defines a standard sequence of stops a truck serves. 
+ Continue to quiz 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

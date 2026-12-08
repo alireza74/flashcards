@@ -1,0 +1,12 @@
+# Cloudflare Pages response headers.
+# expo-sqlite on web needs SharedArrayBuffer -> page must be cross-origin isolated.
+# iOS (Safari and Chrome, both WebKit) does not support COEP "credentialless", so use "require-corp".
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+/sw.js
+  Cache-Control: no-cache
+
+/
+  Cache-Control: no-cache

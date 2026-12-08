@@ -1,0 +1,36 @@
+ 
+ Creation of Deliveries from TM Creation of Deliveries from TM 
+ Use
+ You use this process if you want to create a delivery proposal in Transportation Management ( TM ) and send the
+proposal to Logistics Execution (LE) where the delivery is created. The delivery
+proposal is based on the results of transportation planning such as consolidation
+and dates, taking into account transportation-planning-relevant information such as
+resource availability and transportation durations. TM can also trigger
+the creation of deliveries prior to transportation planning.
+ Process
+ The process for creating delivery proposals in TM and the subsequent
+creation of deliveries in LE is as follows:
+ Select input ( TM )
+ The user can start delivery creation by using a background report or
+interactively. For more information, see Creation of
+Delivery Proposals .
+ TM considers
+data for delivery creation from the available freight units, freight orders,
+and freight bookings..
+ Generate delivery proposals ( TM )
+ Based on the chosen input, TM creates
+delivery proposals. A proposal consists of groups of freight units that can
+be delivered together. Depending on the input method used, TM either
+sends the proposals automatically to LE to create deliveries, or the user
+can check the proposals and then send them to LE.
+ If the user specified a delivery profile that requires the planning results
+to be fixed for planned freight units, freight orders, or freight bookings,
+the system fixes the planning results during delivery proposal creation.
+Otherwise, the system does not fix the planning results.
+ Create deliveries (LE)
+ When LE receives the request to create deliveries, LE creates the deliveries.
+These can be inbound or outbound deliveries. LE might split the proposed
+deliveries further, for example, based on additional split criteria.
+However, LE does not change the dates that were proposed by TM nor
+consolidate proposed deliveries.
+ 

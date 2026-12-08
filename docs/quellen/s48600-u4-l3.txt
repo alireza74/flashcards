@@ -1,0 +1,138 @@
+ Scenario Builder 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Business Processes in SAP S/4HANA, Transportation Management / 
+ Scenario Builder 
+ ... / Home / Browse / Courses / Exploring Business Processes in SAP S/4HANA, Transportation Management / Scenario Builder 
+ Introducing Transportation Management Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz 
+ Defining Transportation Management Master Data Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz 
+ Developing Transportation Networks Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz 
+ Managing Transportation Capacities, Conditions and Incompatibilities Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz 
+ Creating Transportation Requirements Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz 
+ Planning Transportation Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz 
+ Monitoring Transportation Execution Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz 
+ Processing Transportation Cost and Charges Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Introducing Transportation Management Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz 
+ Defining Transportation Management Master Data Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz 
+ Developing Transportation Networks Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz 
+ Managing Transportation Capacities, Conditions and Incompatibilities Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz 
+ Creating Transportation Requirements Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz 
+ Planning Transportation Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz 
+ Monitoring Transportation Execution Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz 
+ Processing Transportation Cost and Charges Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Scenario Builder
+ Objective
+ After completing this lesson, you will be able to use the Scenario Builder.
+ Scenario Builder
+ Scenario Builder Overview
+ The Scenario Builder is a powerful tool designed to facilitate the rapid creation of master and transactional data for testing, demonstrations, and training purposes. It enables users to efficiently develop and execute scenarios within the SAP Transportation Management (TM) system.
+ Administrators can use Scenario Builder to create comprehensive scenario templates, encompassing all necessary data, including system objects and customization settings, required for running a scenario in TM.
+ Testers can easily browse available scenario templates and generate their own copies of the scenario data within the system. This approach eliminates uncertainties related to the required data and significantly reduces the time spent on test preparation.
+ Key Features
+ Comprehensive Data Inclusion: Administrators can incorporate both customization data and various system objects into a scenario template, ensuring that all elements needed for scenario execution are included.
+ Reusable Templates: Once created, scenario templates can be reused indefinitely by an unlimited number of users, offering efficiency and consistency across multiple test cases.
+ Personalized Data Copies: Scenario Builder allows each user to generate individual copies of the scenario data, enabling multiple users to work concurrently with the same data without conflicts. This feature is particularly beneficial for group testing, workshops, and collaborative exercises.
+ Template Portability: Scenario templates can be exported and shared for collaboration or local editing, providing flexibility for teams working across different environments.
+ Note
+ The Scenario Builder is intended specifically for demonstration, testing, and proof of concept purposes. It's not designed for use in live operational environments.
+ Personal Prefixes
+ Personal prefixes allow users of a scenario template to generate scenario data using unique identifiers such as their initials or user ID. This ensures that each user works with their own version of the scenario data, allowing for simultaneous usage without interference.
+ With Sample Data: The system generates sample data, and you will receive Excel files containing this data format.
+ Without Sample Data: The system provides empty Excel files for you to populate with your own data.
+ Objects Supported by Scenario Builder
+ The following master data and configuration objects are supported by the scenario builder:
+ Master Data: Locations
+ Transportation Zones
+ Transshipment Location Assignments
+ Schedules
+ Transportation Lanes
+ Vehicle Resources
+ Default Routes
+ Business Partners (TM-specific data only)
+ Materials (TM-specific data only)
+ Configuration Objects: Freight Unit Building Rules
+ Selection Profiles
+ Scheduling Settings
+ Optimizer Settings
+ Planning Profiles
+ Capacity Selection Settings
+ Customizing (BC Sets)
+ Report Variants
+ Watch the simulation Review Scenario Builder to review a scenario builder template.
+ Exercise Start Exercise 
+ Continue to quiz 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

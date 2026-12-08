@@ -204,6 +204,8 @@ export const en: Translations = {
       nothingToday: 'Nothing due today',
       comingBack: '{{count}} cards come back later today',
       areas: 'Your areas',
+      modeLabel: 'Study mode',
+      modeAll: 'All',
       emptyTitle: 'Nothing to study yet',
       emptyText: 'Create your first study area - for example a language or a school subject.',
       addCard: '+ Card',

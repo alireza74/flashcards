@@ -1,0 +1,10 @@
+Planning Strategies (2025.002)
+
+Planning StrategiesPlanning Strategies
+ Use
+You use planning strategies to define the planning steps that the system is to perform and the sequence in which it is to perform them. Each planning strategy comprises one or more methods that represent the individual planning steps.
+ Features
+We deliver multiple standard planning strategies with methods. You can change these by adding or replacing methods.
+ You define planning strategies and methods in Customizing. For more information about the process controller configuration, see Process Controller Configuration.
+ Activities
+To use standard planning strategies, you have to specify them in the corresponding profiles and settings for the relevant area. For manual planning, specify the standard planning strategies in the planning profile, for example (see Manual Planning). For carrier selection, specify them in the carrier selection settings (see Carrier Selection). For load optimization, specify them in the load planning settings (see Automatic Load Planning).

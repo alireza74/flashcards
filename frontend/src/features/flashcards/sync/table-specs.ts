@@ -35,6 +35,9 @@ export const TABLE_COLUMNS: Record<SyncedTable, Columns> = {
     reviews_per_day: 'number',
     answer_buttons: 'number',
     maximum_interval: 'number',
+    new_card_order: 'text',
+    level_filter: 'textArray',
+    require_reading: 'bool',
     ...SYNC_COLUMNS,
   },
   decks: {
@@ -46,6 +49,9 @@ export const TABLE_COLUMNS: Record<SyncedTable, Columns> = {
     lang: 'text',
     config_id: 'text',
     position: 'number',
+    tier: 'text',
+    on_desk: 'bool',
+    is_open: 'bool',
     ...SYNC_COLUMNS,
   },
   note_types: {

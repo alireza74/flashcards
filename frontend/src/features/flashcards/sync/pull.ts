@@ -20,6 +20,10 @@ export const PULL_OVERLAP_MS = 5 * 60 * 1000;
 /** Zeilen je Schreibtransaktion: klein, damit Antworten beim Lernen nicht lange warten (alle Schreibvorgaenge
  * laufen nacheinander, siehe db/transactions.ts). */
 export const PULL_WRITE_CHUNK = 100;
+/** Tables that reference themselves (decks.parent_id): a child can arrive before its parent (the parent was
+ * changed later). All rows of one pull are written in a single transaction, so the deferred foreign key check
+ * only runs once every parent is there. */
+const SELF_REFERENCING_TABLES: readonly SyncedTable[] = ['decks'];
 
 export type PullResult = {
   received: number;
@@ -33,10 +37,11 @@ async function applyRows(
   db: LocalDb,
   table: SyncedTable,
   rows: ServerRow[],
+  chunkSize: number = PULL_WRITE_CHUNK,
 ): Promise<{ applied: number; changed: number }> {
   const counts = { applied: 0, changed: 0 };
-  for (let start = 0; start < rows.length; start += PULL_WRITE_CHUNK) {
-    const chunk = rows.slice(start, start + PULL_WRITE_CHUNK);
+  for (let start = 0; start < rows.length; start += chunkSize) {
+    const chunk = rows.slice(start, start + chunkSize);
     await writeTransaction(db, async () => {
       // Fremdschluessel erst am Ende der Transaktion pruefen (z. B. Unterdeck vor Elterndeck geliefert).
       await db.execAsync('PRAGMA defer_foreign_keys = ON');
@@ -72,6 +77,8 @@ async function pullTable(db: LocalDb, remote: SyncRemote, table: SyncedTable): P
   const result: PullResult = { received: 0, applied: 0, changed: 0 };
   let after: PullCursor | null = null;
   let newest = lastPulledAt;
+  const selfReferencing = SELF_REFERENCING_TABLES.includes(table);
+  const collected: ServerRow[] = [];
 
   for (;;) {
     const page = await remote.pull(table, since, after, PULL_PAGE_SIZE);
@@ -79,9 +86,13 @@ async function pullTable(db: LocalDb, remote: SyncRemote, table: SyncedTable): P
     if (page.rows.length === 0) break;
 
     result.received += page.rows.length;
-    const counts = await applyRows(db, table, page.rows);
-    result.applied += counts.applied;
-    result.changed += counts.changed;
+    if (selfReferencing) {
+      collected.push(...page.rows);
+    } else {
+      const counts = await applyRows(db, table, page.rows);
+      result.applied += counts.applied;
+      result.changed += counts.changed;
+    }
 
     const last = page.rows[page.rows.length - 1];
     after = {
@@ -92,6 +103,12 @@ async function pullTable(db: LocalDb, remote: SyncRemote, table: SyncedTable): P
     if (!newest || parseServerTime(after.serverUpdatedAt) >= parseServerTime(newest)) newest = after.serverUpdatedAt;
 
     if (page.rows.length < PULL_PAGE_SIZE) break;
+  }
+
+  if (collected.length > 0) {
+    const counts = await applyRows(db, table, collected, collected.length);
+    result.applied += counts.applied;
+    result.changed += counts.changed;
   }
 
   if (newest && newest !== lastPulledAt) {

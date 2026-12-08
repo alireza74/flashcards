@@ -1,0 +1,128 @@
+ Creating Transportation Zones 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Business Processes in SAP S/4HANA, Transportation Management / 
+ Creating Transportation Zones 
+ ... / Home / Browse / Courses / Exploring Business Processes in SAP S/4HANA, Transportation Management / Creating Transportation Zones 
+ Introducing Transportation Management 
+ Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz Defining Transportation Management Master Data 
+ Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz Developing Transportation Networks 
+ Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz Managing Transportation Capacities, Conditions and Incompatibilities 
+ Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz Creating Transportation Requirements 
+ Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz Planning Transportation 
+ Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz Monitoring Transportation Execution 
+ Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz Processing Transportation Cost and Charges 
+ Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Introducing Transportation Management 
+ Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz Defining Transportation Management Master Data 
+ Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz Developing Transportation Networks 
+ Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz Managing Transportation Capacities, Conditions and Incompatibilities 
+ Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz Creating Transportation Requirements 
+ Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz Planning Transportation 
+ Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz Monitoring Transportation Execution 
+ Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz Processing Transportation Cost and Charges 
+ Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+Creating Transportation Zones 
+Objective 
+After completing this lesson, you will be able to create transportation zones. 
+Transportation Zones 
+Transportation Zone 
+Definition 
+A transportation zone is a business object that aggregates multiple locations. This business object is used to group locations into transportation zones. The system can propagate certain properties assigned to a transportation zone to all locations within it, minimizing the volume of master data maintained. 
+Transportation zones can encompass individual locations, one-time locations, and subzones within other zones. For instance, all locations supplied by the same warehouse (whether individual locations or transportation zones) can be aggregated into a single transportation zone. 
+As transportation zones are not physical entities, they do not possess addresses. Nevertheless, geographical coordinates can be assigned to them. SAP TM provides two options for calculating these coordinates. The system can either estimate the center point of the zone based on the coordinates of all included locations after defining the locations, regions, or postal codes, or the geographical coordinates can be manually entered into SAP TM. 
+Each transportation zone is uniquely identified by a specific name. The combination of the name and type distinctly defines and specifies every transportation zone. In Transportation Management (TM), the types of transportation zones include: 
+Direct zone: Locations are assigned to the transportation zone directly by entering the name of each location. 
+Postal code zone: Locations are assigned to the transportation zone by specifying a valid postal code range for a particular country or region. 
+Region zone: Locations are assigned to the transportation zone by specifying a country/region and a specific region. If only a country/region is entered, the system automatically includes all regions within that country/region. 
+Mixed zone: A mixed zone combines any other zone types. 
+Transportation Zone Hierarchy 
+A hierarchy that can be defined for organizing transportation zones. This object structures transportation zones hierarchically by allowing the assignment of one transportation zone to another. Therefore, all locations in a subordinate zone automatically become part of the superordinate zone. Transportation zones within a hierarchy inherit properties from their superior zone. The following conditions apply when defining a transportation zone hierarchy: 
+A transportation zone cannot be assigned to itself. 
+A transportation zone cannot be assigned to another zone if it already contains that zone. 
+The zone hierarchy can be leveraged in the following scenarios: 
+The VSR optimizer considers the transportation zone hierarchy during the optimization run. 
+The lane determination function considers the transportation zone hierarchy when identifying a specific transportation lane. 
+The transshipment location determination function uses the transportation zone hierarchy to identify all valid transshipment locations for a given location. 
+Transshipment Location 
+Transshipment Location 
+Definition 
+A transshipment location is used for unloading goods from one vehicle resource and loading them onto another during transportation. 
+Transshipment locations are applicable when different means of transport or carriers are required in the transportation process. These locations are also used to consolidate or deconsolidate goods for transport. 
+A transshipment location is defined by assigning it to another location or a transportation zone. When assigned to a transportation zone, it can serve as a transshipment location for all locations within that zone. 
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

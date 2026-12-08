@@ -9,7 +9,7 @@ import * as Crypto from 'expo-crypto';
 
 import { useAuth } from '@/core/auth/auth-provider';
 
-import { getLocalDb } from '../db/local-db';
+import { getLocalDb, withStage } from '../db/local-db';
 import type { LocalDb } from '../db/local-db-types';
 import { getStoredOrganizationId } from '../sync/sync-engine';
 import { requestSync } from '../sync/sync-triggers';
@@ -25,7 +25,10 @@ export function useLocalQuery<T>(parts: unknown[], read: (db: LocalDb) => Promis
   return useQuery({
     queryKey: localQueryKey(userId, ...parts),
     enabled: enabled && userId !== undefined,
-    queryFn: async () => read(await getLocalDb(userId!)),
+    queryFn: async () => {
+      const db = await getLocalDb(userId!);
+      return withStage(`read ${String(parts[0])}`, () => read(db));
+    },
   });
 }
 

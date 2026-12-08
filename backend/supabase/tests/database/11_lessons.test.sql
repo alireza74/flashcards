@@ -70,10 +70,23 @@ select throws_ok(
 );
 
 select lives_ok(
-  $$ insert into public.lessons (organization_id, deck_id, code, track, level, title, position)
-     values ((select id from org_ids where user_id = '11111111-1111-1111-1111-111111111111'),
-             'aaaaaaaa-0000-4000-8000-000000000001', 'D20261203', 'daily', 1, 'Tageslektion', 20261203) $$,
+  $$ with section as (
+       insert into public.decks (id, organization_id, name)
+       values ('aaaaaaaa-0000-4000-8000-000000000003',
+               (select id from org_ids where user_id = '11111111-1111-1111-1111-111111111111'), 'D20261203')
+       returning id, organization_id
+     )
+     insert into public.lessons (organization_id, deck_id, code, track, level, title, position)
+     select organization_id, id, 'D20261203', 'daily', 1, 'Tageslektion', 20261203 from section $$,
   'Spur daily (Tageslektion) ist erlaubt'
+);
+
+select throws_ok(
+  $$ insert into public.lessons (organization_id, deck_id, code, track, level, title)
+     values ((select id from org_ids where user_id = '11111111-1111-1111-1111-111111111111'),
+             'aaaaaaaa-0000-4000-8000-000000000001', 'T002', 'technical', 1, 'zweite') $$,
+  '23505', null,
+  'Hoechstens eine Lektion je Abschnitt-Deck'
 );
 
 select throws_ok(
@@ -121,8 +134,8 @@ select throws_ok(
 
 select results_eq(
   $$ select jsonb_array_length(public.export_my_data()->'flashcards'->'lessons') $$,
-  array[1],
-  'Datenexport enthaelt Alices Lektion'
+  array[2],
+  'Datenexport enthaelt Alices Lektionen (T001 und Tageslektion)'
 );
 
 -- ---- ohne Anmeldung ----

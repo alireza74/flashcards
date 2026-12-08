@@ -1,0 +1,36 @@
+ 
+ Transfer of Packing Information from LE to TM Transfer of Packing Information from LE to TM 
+ Business Details 
+ With this feature, you can have the underlying packing information of handling
+units communicated from Logistics Integration (LE) to Transportation Management ( TM ) if these handling
+units have been created using either unified package building or a packing
+instruction directly. 
+ During freight unit building, the packing information is taken over into the freight unit item
+hierarchy. This is reflected in the freight unit by taking over the packing
+information and displaying it in the Unified Package Building
+Engine and the Unified Package Building Rule 
+fields under the package details. If unified package building is configured in the
+freight unit building rule, freight unit building considers the packing information
+from LE with higher priority. Hence, unified package building is not
+triggered. 
+ This feature is relevant for delivery-based outbound processes. It
+supports the automatic packing of items in Sales and Distribution 
+( SD ) and LE . 
+ Technical Details 
+ Type 
+ New 
+ Functional Localization 
+ No localization 
+ Scope Item 
+ Not applicable 
+ Technical Object Name 
+ Not applicable 
+ Application Component 
+ TM-INT-LI-LE 
+( Integration with Logistics
+Execution ); TM-PLN-FUB ( Freight Unit Building ) 
+ Availability 
+ SAP S/4HANA Cloud Private Edition and SAP S/4HANA 
+ Valid as Of 
+ 2025 FPS01 
+ 

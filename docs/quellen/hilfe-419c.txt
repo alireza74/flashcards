@@ -1,0 +1,219 @@
+ 
+ Creation of Delivery Proposals Creation of Delivery Proposals
+ Use
+ Transportation Management ( TM ) can propose
+inbound deliveries and outbound deliveries and send these proposals to SAP ERP to
+trigger the creation of deliveries.
+ Prerequisites
+ An order-based transportation requirement exists.
+ Freight units exist for the order-based transportation requirement.
+ The order-based transportation requirement is not blocked for delivery.
+ A delivery is expected for the order in the ERP system. This can be
+determined, for example, by the order type or shipping conditions.
+ If you want to use a selection profile to select the relevant input for the
+delivery proposal, you have defined a selection profile (see Selection
+Profile ).
+ If you want to use a delivery profile during delivery creation, you have
+defined a delivery profile (see Delivery
+Profile ).
+ If you want to send delivery proposals to SAP ERP from the freight order UI,
+you have assigned a delivery profile to the relevant freight order types.
+You do this in Customizing for Transportation
+Management under Freight Order Management † † Freight Order † † Define Freight Order Types .
+ If you want to handle actual amounts that differ from the planned amount, you have to
+activate this functionality for the relevant OTR type in Customizing for
+ Transportation Management under Integration † † Logistics Integration † † External TM System Integration † † Order-Based Transportation Requirement † † Define Order-Based Transportation Requirement
+ Types 
+ When using the background report, a delivery proposal must not have already been made
+for the freight units. This includes freight units for which a delivery failed to be
+created.
+ Features
+ Background Report 
+ The user can create delivery proposals for order-based transportation requirements by using a
+background function (using transaction
+ SE38 to run program
+ /SCMTMS/DLV_BATCH ). The user can
+enter selection criteria or use selection profiles. In both cases, the user can
+also enter a delivery profile. The system selects the documents, creates the
+delivery proposals, and sends them automatically to SAP ERP.
+ If a freight unit has previously been used for a delivery proposal, but no
+delivery-based transportation requirement was ultimately created, the user
+cannot use the function to create a new delivery proposal for that freight unit.
+Instead, the user has to create the delivery proposal interactively.
+ For more information about the background function, see Creation of Deliveries
+in SAP ERP .
+ Interactive Delivery Creation 
+ The user can create deliveries interactively as follows:
+ From the launchpad, using the Delivery Proposal Builder app.
+ The user specifies one or more profiles according to which the system
+selects and displays a list of business documents. The user then selects
+the relevant documents in the list and triggers delivery proposal
+creation. The user can review the delivery proposals before sending them
+to SAP ERP
+ From the following overviews:
+ Overview of freight orders or freight bookings in the Freight
+Orders app, which you open from the
+launchpad.
+ Overview of order-based transportation requirements or order-based freight units in the
+ Order-Based Transportation
+Requirements app, which you open from the
+launchpad.
+ Overview of order-based freight orders or order-based freight bookings in the
+ Transportation Cockpit app, which you
+open from the launchpad.
+ The user selects the relevant business documents in the overview and
+chooses the Create Deliveries in ERP pushbutton.
+The system displays a list of freight units related to the selected
+business documents. The user selects the relevant freight units and
+triggers delivery proposal creation. The user can review the delivery
+proposals before sending them to SAP ERP
+ From the Transportation Cockpit 
+ The user triggers delivery proposal creation for specific business
+documents after carrying out planning in the Transportation
+Cockpit . The user selects the business documents in the
+ Transportation Cockpit , specifies a delivery
+profile, and chooses the Create Delivery
+Proposals pushbutton. The system automatically creates
+and displays the delivery proposals. The user can review the delivery
+proposals before sending them to SAP ERP.
+ The user can also trigger the creation and sending of delivery proposals for a
+specific freight order by choosing Follow Up † † Send Delivery Proposals to ERP in the freight order UI. The system automatically creates the
+delivery proposals and sends them to SAP ERP. In this case, the user cannot
+review the delivery proposals before they are sent to SAP ERP. Note that if the
+user generates the delivery proposal from a freight order UI, the system creates
+the delivery proposals according to the delivery profile assigned to the freight
+order type.
+ Source of Data 
+ TM collects data
+from the relevant documents as follows:
+ Dates
+ TM uses
+dates from the freight order or freight booking. If the order-based
+transportation requirement is not planned, that is no freight order or
+freight booking exists, then TM uses
+dates from the freight units.
+ Quantities
+ TM uses
+quantities from the freight units.
+ ERP document references
+ TM 
+retrieves document references (such as order document number) from the
+order-based transportation requirement.
+ Consolidation 
+ If order-based transportation requirements have been planned, and freight orders
+or freight bookings exist for the transportation requirements, TM uses only one
+freight order or one freight booking for each delivery proposal. That is, only
+freight units that belong to the same freight order or freight booking can be
+consolidated into a single delivery proposal. In this way, freight units from
+various order-based transportation requirements can be consolidated into a
+single delivery proposal if they belong to the same freight order or freight
+booking. If, however, freight units from a single order-based transportation
+requirement were distributed across multiple freight orders or freight bookings,
+then multiple deliveries are proposed for the freight units of this one
+order-based transportation requirement.
+ If order combination is not allowed for an order-based transportation
+requirement, TM 
+does not group freight units from this transportation requirement together with
+freight units from other order-based transportation requirements. If freight
+units for such order-based transportation requirements have been consolidated
+into the same freight order or freight booking during planning, TM does not
+include them in the same delivery proposal, but instead creates multiple
+delivery proposals.
+ In addition, freight units can only be consolidated into the same delivery
+proposal if the following data is the same:
+ SAP ERP system from which the order was received
+ Source location
+ Destination location
+ Incoterms
+ Shipping conditions
+ SAP ERP document type, such as purchase order or sales order
+ Start stop (if planning has already been done)
+ Destination stop (if planning has already been done)
+ If an order-based transportation requirement has not been planned in TM , and no freight
+order or freight booking exists, TM can also create
+delivery proposals for the corresponding freight units. In this case, TM creates
+delivery proposals according to the settings in the delivery profile. For more
+information about the delivery profile, see Delivery Profile .
+ Bill of Materials (BOMs) 
+ Either a BOM header or BOM items can be goods-movement-relevant. If a BOM header
+is goods-movement relevant, TM can, if
+necessary, distribute the quantity across multiple delivery proposals. If BOM
+items are delivery relevant, TM expects a
+common delivery group for all items and does not distribute the items or their
+quantities across multiple delivery proposals.
+ Consumption of Schedule Lines in SAP ERP 
+ The delivery proposal in TM takes into
+account that SAP ERP consumes order schedule lines in chronological order.
+Therefore, TM 
+does not propose a delivery for a schedule line before another schedule line of
+the same order item that has an earlier delivery date has been used for a
+delivery proposal. If freight unit selection results in this situation, TM excludes the
+affected freight units from the selection.
+ If an error occurs in SAP ERP when creating a delivery, then SAP ERP does not
+create deliveries that correspond to later schedule lines of the same order
+item, or the delivery is created but excludes the later schedule lines of that
+item.
+ Execution and Planning Blocks in SAP ERP 
+ You can use the delivery profile to determine how, during delivery creation, the
+ TM system
+deals with objects that are blocked for planning or execution. You can choose
+either or both of the following options:
+ Exclude freight units or freight orders that are blocked for planning
+ Exclude freight units or freight orders that are blocked for
+execution
+ Note 
+ Previously the system excluded all objects with the status ‚ÄúBlocked for
+Execution‚Äù , from delivery creation. The option to exclude objects with
+the status ‚ÄúBlocked for Planning‚Äù was not previously available.
+ The system considers freight units and freight orders to check whether they are
+blocked for planning or blocked for execution. If a freight order or its
+assigned freight units are blocked, the system ‚Äì depending on the settings you
+have chosen in the delivery profile and depending on how you start delivery
+creation ‚Äì prevents the user from creating a delivery. The system runs the check
+based only on the object (freight orders, bookings, transportation units,
+freight units) that you have selected as the starting point for creation of
+delivery proposals.
+ Example 
+ A freight unit is assigned to a pre-carriage and a main-carriage freight
+order. The main-carriage freight order is blocked for execution, but the
+freight unit has no blocks. The delivery profile has been configured to
+exclude freight units or freight orders that are blocked for execution.
+ If you start creation of delivery proposals with the pre-carriage freight
+order, the system allows creation of deliveries.
+ If you start creation of delivery proposals with the main-carriage freight
+order, which is blocked for execution, the system prevents you from creating
+a delivery.
+ The system checks for blocks in freight orders only when you start delivery
+creation in a freight order context, for example, from the freight order POWL or
+the freight order UI or by using a freight order selection profile in the report
+ ‚ÄúCreate Deliveries in ERP‚Äù . Otherwise only the blocks in freight units
+are considered.
+ Delivery Proposals with Freight Document Hierarchies 
+ With transportation units, TM provides a new
+three-tier hierarchy of freight documents. This can comprise a freight order on
+the highest level, transportation units on the middle level, and freight units
+on the lowest level. For two-tier hierarchies, the highest level can include
+freight orders, freight bookings and transportation units. On the lowest level,
+you can have freight units and automatically generated transportation units. In
+addition, automatically generated transportation units and automatically
+generated freight orders can represent a one level hierarchy.
+ You can create delivery proposals for each of these hierarchy types. If not
+explicitly stated, the term freight unit can also mean
+ automatically generated freight order or
+ automatically generated transportation unit , in order
+to represent objects on the lowest hierarchy level. In the same way the term
+ freight order can also mean freight
+booking or transportation unit in order to
+represent objects on the highest hierarchy level.
+ Delivery Proposals for Bulk Material 
+ Bulk materials are fluids and materials like sand or coal, that are given in base
+units of measure of volume or weight. You can use TM to deal with
+the differences in actual and planned quantity that occur naturally during the
+loading of liquid or dry bulk material.
+ In the Freight Order UI you can enter the volume and/or the weight of the actual
+quantities that were measured during or after loading. If these quantities
+differ from the planned quantities that were received from the OTR, the system
+creates a delivery proposal with the actual quantities. Subsequently, the ERP
+system creates a delivery accordingly. Differing quantities do not lead to split
+Freight Units.
+ 

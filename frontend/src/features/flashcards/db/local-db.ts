@@ -28,11 +28,21 @@ export function getLocalDb(userId: string): Promise<LocalDb> {
   return db;
 }
 
+/** Error with the step that failed, so the error text on screen shows where it broke (e.g. on iPhone). */
+export async function withStage<T>(stage: string, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    const text = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    throw new Error(`[${stage}] ${text}`, { cause: error });
+  }
+}
+
 async function openAndMigrate(userId: string): Promise<SQLiteDatabase> {
-  const db = await openDatabaseAsync(`flashcards-${userId}.db`);
+  const db = await withStage('open', () => openDatabaseAsync(`flashcards-${userId}.db`));
   // Verbindungseinstellungen ausserhalb der Migrations-Transaktion.
   // WAL: Lesen und Schreiben blockieren sich weniger. foreign_keys ist in SQLite standardmaessig aus.
-  await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-  await migrate(db);
+  await withStage('pragma', () => db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;'));
+  await withStage('migrate', () => migrate(db));
   return db;
 }
