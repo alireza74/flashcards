@@ -5,6 +5,7 @@
 
 import { SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
 import { answerCard, schedulerConfigOf } from '../study/review';
+import { deckTree } from '../study/library-scope';
 import { DEFAULT_CONFIG, limitingDecks, loadStudyCards } from '../study/queue';
 import { createMigratedTestDb, type TestDb } from '../test-helpers/node-local-db';
 import { createArea } from './areas';
@@ -141,15 +142,20 @@ describe('Lernpensum', () => {
   });
 
   it('welche Decks begrenzen eine Karte', () => {
-    const parents = new Map<string, string | null>([
-      ['area', null],
-      ['vocab', 'area'],
-      ['lesson', 'vocab'],
-    ]);
-    expect(limitingDecks('lesson', parents)).toEqual(['lesson', 'vocab']);
-    expect(limitingDecks('vocab', parents)).toEqual(['vocab']);
-    expect(limitingDecks('area', parents)).toEqual(['area']);
-    expect(limitingDecks('unknown', parents)).toEqual([]);
+    const node = (id: string, parent_id: string | null) => ({
+      id,
+      parent_id,
+      tier: null,
+      on_desk: 0,
+      is_open: 1,
+      position: 0,
+      config_id: null,
+    });
+    const tree = deckTree([node('area', null), node('vocab', 'area'), node('lesson', 'vocab')]);
+    expect(limitingDecks('lesson', tree)).toEqual(['lesson', 'vocab']);
+    expect(limitingDecks('vocab', tree)).toEqual(['vocab']);
+    expect(limitingDecks('area', tree)).toEqual(['area']);
+    expect(limitingDecks('unknown', tree)).toEqual([]);
   });
 });
 

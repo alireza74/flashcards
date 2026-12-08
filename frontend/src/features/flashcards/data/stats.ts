@@ -7,7 +7,8 @@
 //   Gefestigt state 2 und Abstand >= 21 Tage   ("gelernt")
 
 import type { LocalDb } from '../db/local-db-types';
-import { LEARN_AHEAD_MS, loadStudyCards } from '../study/queue';
+import { activeDeckIds } from '../study/library-scope';
+import { LEARN_AHEAD_MS, loadDeckTree, loadStudyCards } from '../study/queue';
 import { startOfNextStudyDay, startOfStudyDay } from '../study/study-day';
 import { getDeckTreeIds } from './decks';
 
@@ -88,12 +89,15 @@ export type TodayProgress = {
 /**
  * Fortschritt fuer den Ring: alle Decks (Startseite) oder nur die angegebenen (Bereich mit Unterdecks).
  * totals muss zu denselben Decks gehoeren (getTodayCounts bzw. getDeckCounts).
+ * startDeckId: Startdeck wie bei den Zaehlungen (null = alles oder Regal) - "kommt noch einmal" zaehlt nur
+ * Decks, die nach den Bibliotheksregeln mitlernen (Schreibtisch, aufgeschlagen).
  */
 export async function getTodayProgress(
   db: LocalDb,
   now: number,
   totals: DeckCounts,
   deckIds?: string[],
+  startDeckId: string | null = null,
 ): Promise<TodayProgress> {
   const dayStart = startOfStudyDay(now);
   const deckFilter = deckIds ? `AND c.deck_id IN (${inList(deckIds) || 'NULL'})` : '';
@@ -102,11 +106,13 @@ export async function getTodayProgress(
      WHERE r.is_test = 0 AND r.reviewed_at >= ? ${deckFilter}`,
     [dayStart, ...(deckIds ?? [])],
   );
+  const tree = await loadDeckTree(db);
+  const activeIds = activeDeckIds(deckIds ?? [...tree.keys()], startDeckId, tree);
   const laterRow = await db.getFirstAsync<{ n: number }>(
     `SELECT count(*) AS n FROM cards c JOIN decks d ON d.id = c.deck_id
      WHERE c.deleted_at IS NULL AND d.deleted_at IS NULL AND c.suspended = 0 AND c.state IN (1, 3)
-       AND c.due_at > ? AND c.due_at < ? ${deckFilter}`,
-    [now + LEARN_AHEAD_MS, startOfNextStudyDay(now), ...(deckIds ?? [])],
+       AND c.due_at > ? AND c.due_at < ? AND c.deck_id IN (${inList(activeIds) || 'NULL'})`,
+    [now + LEARN_AHEAD_MS, startOfNextStudyDay(now), ...activeIds],
   );
   const done = doneRow?.n ?? 0;
   const open = totals.due + totals.newToday;

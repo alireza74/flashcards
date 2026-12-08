@@ -35,7 +35,13 @@ export function StatsScreen() {
   const stats = useLocalQuery(['stats', scope], async (db) => {
     const now = Date.now();
     const counts = deckId ? await getDeckCounts(db, deckId, now) : await getTodayCounts(db, now);
-    const progress = await getTodayProgress(db, now, counts, deckId ? await getDeckTreeIds(db, deckId) : undefined);
+    const progress = await getTodayProgress(
+      db,
+      now,
+      counts,
+      deckId ? await getDeckTreeIds(db, deckId) : undefined,
+      deckId ?? null,
+    );
     return getStatistics(db, deckId, now, progress.status === 'done');
   });
 

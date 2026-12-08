@@ -2,14 +2,17 @@
 //
 // loadStudyCards (Datenbank):
 //   - Lernkarten (Lernen / Neu lernen) mit Termin bis "jetzt + 20 min"
-//   - Wiederholungen mit Termin bis Ende des Lerntags (4 Uhr) und neue Karten in der Reihenfolge des Anlegens,
-//     jeweils begrenzt durch die Tageslimits der Decks (siehe "Tageslimits" unten)
+//   - Wiederholungen mit Termin bis Ende des Lerntags (4 Uhr) und neue Karten (Reihenfolge je Buch: der Reihe
+//     nach oder gemischt, Niveau-Filter des Buches), jeweils begrenzt durch die Tageslimits
+//   - nur Decks, die nach den Bibliotheksregeln mitlernen (Schreibtisch, aufgeschlagen: study/library-scope.ts)
 //   - Gegenrichtung: hatte eine andere Karte derselben Notiz heute schon eine Antwort, bleibt diese
 //     Karte (neu oder Wiederholung) bis morgen liegen; je Notiz hoechstens eine neue/Wiederholungskarte
 //   - Karten ungelesener Lektionen bleiben draussen (study/lesson-lock.ts)
 //   - optional nur die Karten einer Lektion (Knopf "Karten lernen" auf dem Lesebildschirm)
 //
-// Tageslimits (neu pro Tag, Wiederholungen pro Tag) gelten je Deck:
+// Tageslimits (neu pro Tag, Wiederholungen pro Tag):
+//   - In einem Buch begrenzt nur das Buch (Buch-Einstellungen), egal ob vom Kapitel oder Regal aus gelernt.
+//   - Ausserhalb eines Buches (alte Bereiche) gilt je Deck:
 //   - Ein Deck begrenzt sich selbst und alle seine Unterdecks zusammen ("Vokabeln" 20 = alle Lektionen zusammen).
 //   - Ausnahme oberstes Deck (Bereich, z. B. "Spanisch"): begrenzt nur Karten, die direkt in ihm liegen.
 //     Ein Bereich hat so kein Gesamtlimit - die Summe ergibt sich aus seinen Decks (20 + 10 + 5 = 35).
@@ -20,6 +23,21 @@
 
 import type { LocalDb } from '../db/local-db-types';
 import { unlockedCardSql } from './lesson-lock';
+import {
+  activeDeckIds,
+  alternateByBook,
+  bookOf,
+  DECK_NODE_COLUMNS,
+  deckTree,
+  levelFilterSql,
+  limitingDecks,
+  parseLevelFilter,
+  sortNewCards,
+  type DeckNode,
+  type DeckTree,
+  type DeskOrder,
+  type NewCardOrder,
+} from './library-scope';
 import type { CardState } from './scheduler';
 import { startOfNextStudyDay, startOfStudyDay } from './study-day';
 
@@ -115,20 +133,7 @@ export function interleave(reviews: StudyCard[], fresh: StudyCard[]): StudyCard[
   return result;
 }
 
-type DeckLimitInfo = { id: string; parent_id: string | null; config_id: string | null };
-
-/** Decks, deren Tageslimit eine Karte dieses Decks begrenzt (siehe Kopfkommentar). */
-export function limitingDecks(deckId: string, parents: Map<string, string | null>): string[] {
-  if (!parents.has(deckId)) return [];
-  if (parents.get(deckId) === null) return [deckId];
-  const chain: string[] = [];
-  let current: string | null | undefined = deckId;
-  while (current && parents.get(current) !== null && parents.has(current)) {
-    chain.push(current);
-    current = parents.get(current);
-  }
-  return chain;
-}
+export { limitingDecks };
 
 type LimitCounter = {
   take(deckId: string): boolean;
@@ -138,13 +143,13 @@ type LimitCounter = {
 
 /** Zaehler: Platz je begrenzendem Deck = Limit minus heute schon gelernt (ueber alle Unterdecks). */
 function limitCounter(
-  parents: Map<string, string | null>,
+  tree: DeckTree,
   limitOf: (deckId: string) => number,
   usedByDeck: Map<string, number>,
 ): LimitCounter {
   const used = new Map<string, number>();
   for (const [deckId, count] of usedByDeck)
-    for (const limiting of limitingDecks(deckId, parents)) used.set(limiting, (used.get(limiting) ?? 0) + count);
+    for (const limiting of limitingDecks(deckId, tree)) used.set(limiting, (used.get(limiting) ?? 0) + count);
   const left = new Map<string, number>();
   const leftOf = (id: string) => {
     if (!left.has(id)) left.set(id, Math.max(0, limitOf(id) - (used.get(id) ?? 0)));
@@ -152,11 +157,11 @@ function limitCounter(
   };
   return {
     room(deckId) {
-      const chain = limitingDecks(deckId, parents);
+      const chain = limitingDecks(deckId, tree);
       return chain.length === 0 ? 0 : Math.min(...chain.map(leftOf));
     },
     take(deckId) {
-      const chain = limitingDecks(deckId, parents);
+      const chain = limitingDecks(deckId, tree);
       if (chain.length === 0 || chain.some((id) => leftOf(id) <= 0)) return false;
       for (const id of chain) left.set(id, leftOf(id) - 1);
       return true;
@@ -167,21 +172,39 @@ function limitCounter(
 export type StudyFilter = {
   /** nur Karten der Notizen dieser Lektion */
   lessonId?: string;
+  /** neue Karten mehrerer Buecher: Buch fuer Buch (Standard) oder abwechselnd je eine Karte */
+  deskOrder?: DeskOrder;
 };
 
+/** All decks of the organization (not deleted) as a tree for the library rules. */
+export async function loadDeckTree(db: LocalDb): Promise<DeckTree> {
+  return deckTree(
+    await db.getAllAsync<DeckNode>(`SELECT ${DECK_NODE_COLUMNS} FROM decks WHERE deleted_at IS NULL`, []),
+  );
+}
+
+/**
+ * startDeckId: deck the session starts at (null = everything, also a shelf on the start page).
+ * Decks that do not take part (desk, closed) are left out here.
+ */
 export async function loadStudyCards(
   db: LocalDb,
-  deckIds: string[],
+  requestedDeckIds: string[],
   startDeckId: string | null,
   now: number,
   filter: StudyFilter = {},
 ): Promise<StudyLoad> {
   const config = await loadConfig(db, startDeckId);
-  const configRows = await db.getAllAsync<DeckConfig & { id: string }>(
+  const configRows = await db.getAllAsync<
+    DeckConfig & { id: string; new_card_order: NewCardOrder | null; level_filter: string | null }
+  >(
     'SELECT * FROM deck_configs WHERE deleted_at IS NULL',
     [],
   );
   const configs: Record<string, DeckConfig> = Object.fromEntries(configRows.map((row) => [row.id, row]));
+  // Deckbaum fuer Bibliotheksregeln und Tageslimits
+  const tree = await loadDeckTree(db);
+  const deckIds = activeDeckIds(requestedDeckIds, startDeckId, tree);
   if (deckIds.length === 0) return { learning: [], queue: [], config, configs };
   const dayStart = startOfStudyDay(now);
   const decks = inList(deckIds);
@@ -194,13 +217,18 @@ export async function loadStudyCards(
   const base = `FROM cards c JOIN decks d ON d.id = c.deck_id
     WHERE c.deleted_at IS NULL AND c.suspended = 0 AND c.deck_id IN (${decks}) ${available}`;
 
-  // Deckbaum und Lernoptionen fuer die Tageslimits
-  const deckRows = await db.getAllAsync<DeckLimitInfo>(
-    'SELECT id, parent_id, config_id FROM decks WHERE deleted_at IS NULL',
-    [],
-  );
-  const parents = new Map(deckRows.map((d) => [d.id, d.parent_id]));
-  const deckConfig = new Map(deckRows.map((d) => [d.id, (d.config_id && configs[d.config_id]) || DEFAULT_CONFIG]));
+  const configRowOf = (deckId: string) => {
+    const configId = tree.get(deckId)?.config_id;
+    return configId ? configRows.find((row) => row.id === configId) : undefined;
+  };
+  const deckConfig = new Map([...tree.keys()].map((id) => [id, configRowOf(id) ?? DEFAULT_CONFIG]));
+  // Buch-Einstellungen: Reihenfolge und Niveau-Filter neuer Karten
+  const orderOfBook = (bookId: string): NewCardOrder =>
+    configRowOf(bookId)?.new_card_order === 'mixed' ? 'mixed' : 'sequential';
+  const levelsOfDeck = (deckId: string) => {
+    const book = bookOf(deckId, tree);
+    return book === null ? null : parseLevelFilter(configRowOf(book)?.level_filter);
+  };
 
   // Notizen, von denen heute schon eine Karte beantwortet wurde (fuer die Gegenrichtung)
   const answeredToday = await db.getAllAsync<{ note_id: string; card_id: string }>(
@@ -227,12 +255,12 @@ export async function loadStudyCards(
     [dayStart],
   );
   const reviewLimit = limitCounter(
-    parents,
+    tree,
     (id) => deckConfig.get(id)?.reviews_per_day ?? DEFAULT_CONFIG.reviews_per_day,
     new Map(usedRows.map((r) => [r.deck_id, r.reviews])),
   );
   const newLimit = limitCounter(
-    parents,
+    tree,
     (id) => deckConfig.get(id)?.new_per_day ?? DEFAULT_CONFIG.new_per_day,
     new Map(usedRows.map((r) => [r.deck_id, r.fresh])),
   );
@@ -262,19 +290,20 @@ export async function loadStudyCards(
   for (const deckId of deckIds) {
     const room = newLimit.room(deckId);
     if (room <= 0) continue;
+    const book = bookOf(deckId, tree);
+    const order = book === null ? 'sequential' : orderOfBook(book);
+    const levels = levelFilterSql('c', levelsOfDeck(deckId));
     const rows = await db.getAllAsync<StudyCard & { created_at: number }>(
       `SELECT ${CARD_COLUMNS}, c.created_at FROM cards c JOIN decks d ON d.id = c.deck_id
-       WHERE c.deleted_at IS NULL AND c.suspended = 0 AND c.deck_id = ? AND c.state = 0 ${available}
-       ORDER BY c.created_at, c.template_ord LIMIT ?`,
-      [deckId, ...lessonParams, room * 2 + answeredNoteIds.size + usedNotes.size],
+       WHERE c.deleted_at IS NULL AND c.suspended = 0 AND c.deck_id = ? AND c.state = 0 ${available} ${levels.sql}
+       ORDER BY ${order === 'mixed' ? 'c.id' : 'c.created_at, c.template_ord, c.id'} LIMIT ?`,
+      [deckId, ...lessonParams, ...levels.params, room * 2 + answeredNoteIds.size + usedNotes.size],
     );
     newCandidates.push(...rows);
   }
-  // wieder in die Reihenfolge des Anlegens ueber alle Decks bringen
-  newCandidates.sort(
-    (a, b) => a.created_at - b.created_at || a.template_ord - b.template_ord || (a.id < b.id ? -1 : 1),
-  );
-  const fresh = pick(newCandidates, newLimit);
+  // Reihenfolge ueber alle Decks: je Buch nach Gliederung (der Reihe nach) oder gemischt
+  const picked = pick(sortNewCards(newCandidates, tree, orderOfBook), newLimit);
+  const fresh = filter.deskOrder === 'alternate' ? alternateByBook(picked, tree) : picked;
 
   return { learning, queue: interleave(reviews, fresh), config, configs };
 }

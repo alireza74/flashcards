@@ -40,7 +40,8 @@ async function setup() {
   const deck = async (name: string, parentId: string | null, tier: DeckTier) => {
     const id = await createDeck(ctx, { name, parentId, kind: 'general', lang: null }, null);
     const row = await ctx.db.getFirstAsync<LocalRow>('SELECT * FROM decks WHERE id = ?', [id]);
-    await saveRow(ctx.db, 'decks', { ...row!, tier }, NOW);
+    // books lie on the desk (as after the move, building block 2)
+    await saveRow(ctx.db, 'decks', { ...row!, tier, on_desk: tier === 'book' ? 1 : 0 }, NOW);
     return id;
   };
   const languages = await deck('Sprachen', null, 'department');

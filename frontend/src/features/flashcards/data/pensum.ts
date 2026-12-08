@@ -5,13 +5,24 @@
 //   - ein oberstes Deck (Bereich) nur die Karten direkt darin.
 // Darum zeigt die Seite fuer einen Bereich je Unterdeck eine Zeile (plus den Bereich selbst, falls direkt
 // Karten darin liegen) und fuer jedes andere Deck genau eine Zeile.
+// Bibliothek: in einem Buch begrenzt nur das Buch -> fuer Buch, Kapitel und Abschnitt eine Zeile fuer das Buch,
+// fuer Abteilung und Regal eine Zeile je Buch darin. "Wartend" ohne zugeklappte Kapitel/Abschnitte und mit
+// dem Niveau-Filter des Buches.
 //
 // Aendern: Teilt sich das Deck seine Lernoptionen mit anderen Decks, bekommt es eine eigene Kopie -
 // die anderen Decks bleiben unveraendert.
 
 import type { LocalDb } from '../db/local-db-types';
 import { unlockedCardSql } from '../study/lesson-lock';
-import { DEFAULT_CONFIG } from '../study/queue';
+import {
+  activeDeckIds,
+  bookOf,
+  deckOutline,
+  levelFilterSql,
+  parseLevelFilter,
+  type DeckTree,
+} from '../study/library-scope';
+import { DEFAULT_CONFIG, loadDeckTree } from '../study/queue';
 import { saveRows } from '../sync/local-write';
 import type { LocalRow } from '../sync/table-specs';
 import type { DataContext } from './context';
@@ -37,13 +48,14 @@ export type Limits = { newPerDay: number; reviewsPerDay: number };
 
 export const MAX_PER_DAY = 9999;
 
-async function countNew(db: LocalDb, deckIds: string[]): Promise<number> {
+async function countNew(db: LocalDb, deckIds: string[], levels: string[] | null = null): Promise<number> {
   if (deckIds.length === 0) return 0;
+  const levelFilter = levelFilterSql('cards', levels);
   const row = await db.getFirstAsync<{ n: number }>(
     `SELECT count(*) AS n FROM cards
      WHERE deleted_at IS NULL AND suspended = 0 AND state = 0 AND ${unlockedCardSql('cards')}
-       AND deck_id IN (${deckIds.map(() => '?').join(', ')})`,
-    deckIds,
+       AND deck_id IN (${deckIds.map(() => '?').join(', ')}) ${levelFilter.sql}`,
+    [...deckIds, ...levelFilter.params],
   );
   return row?.n ?? 0;
 }
@@ -61,9 +73,55 @@ async function limitsOf(db: LocalDb, deck: Deck): Promise<Limits> {
   };
 }
 
+/** Row of a book: its limits, new cards waiting in its open chapters/sections under its level filter. */
+async function bookRow(db: LocalDb, book: Deck, tree: DeckTree): Promise<PensumRow> {
+  const levels = book.config_id
+    ? await db.getFirstAsync<{ level_filter: string | null }>(
+        'SELECT level_filter FROM deck_configs WHERE id = ? AND deleted_at IS NULL',
+        [book.config_id],
+      )
+    : null;
+  const deckIds = activeDeckIds(await getDeckTreeIds(db, book.id), book.id, tree);
+  return {
+    deckId: book.id,
+    name: book.name,
+    ...(await limitsOf(db, book)),
+    waitingNew: await countNew(db, deckIds, parseLevelFilter(levels?.level_filter)),
+    direct: false,
+  };
+}
+
 export async function getPensum(db: LocalDb, deckId: string): Promise<PensumRow[]> {
   const deck = await getDeck(db, deckId);
   if (!deck) return [];
+  const tree = await loadDeckTree(db);
+
+  // Bibliothek: Buch, Kapitel, Abschnitt -> Zeile des Buches
+  const ownBook = bookOf(deck.id, tree);
+  if (ownBook !== null) {
+    const book = await getDeck(db, ownBook);
+    return book ? [await bookRow(db, book, tree)] : [];
+  }
+  // Abteilung, Regal -> eine Zeile je Buch darin (in der Reihenfolge der Gliederung)
+  const subtree = new Set(await getDeckTreeIds(db, deck.id));
+  const books = [...tree.values()]
+    .filter((node) => node.tier === 'book' && subtree.has(node.id))
+    .sort((a, b) => {
+      const outlineA = deckOutline(a.id, tree);
+      const outlineB = deckOutline(b.id, tree);
+      for (let i = 0; i < Math.min(outlineA.length, outlineB.length); i++)
+        if (outlineA[i] !== outlineB[i]) return outlineA[i] - outlineB[i];
+      return outlineA.length - outlineB.length;
+    });
+  if (books.length > 0) {
+    const rows: PensumRow[] = [];
+    for (const node of books) {
+      const book = await getDeck(db, node.id);
+      if (book) rows.push(await bookRow(db, book, tree));
+    }
+    return rows;
+  }
+
   const children = await listChildDecks(db, deckId);
 
   if (deck.parent_id !== null || children.length === 0) {

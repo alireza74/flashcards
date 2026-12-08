@@ -95,10 +95,10 @@ Noch zu pruefen (nicht geraten):
   innerhalb derselben Sprache ueber alle Decks; Tippfehler ueber Aehnlichkeitsmass.
 - Offen: Zaehlt dasselbe Wort in Vokabeln und Redewendungen als Duplikat?
 
-## 4a. Konzept Bibliothek (08.12.2026, von Alireza bestaetigt; Baustein 1 Datenmodell und Baustein 2 Umzug gebaut)
+## 4a. Konzept Bibliothek (08.12.2026, von Alireza bestaetigt; Bausteine 1 Datenmodell, 2 Umzug, 3 Lernlogik gebaut)
 
-Bausteine: 1 Datenmodell (gebaut 08.12.2026), 2 Umzug der vorhandenen Daten (gebaut 08.12.2026), 3 Lernlogik,
-4 Oberflaeche.
+Bausteine: 1 Datenmodell (gebaut 08.12.2026), 2 Umzug der vorhandenen Daten (gebaut 08.12.2026), 3 Lernlogik
+(gebaut 08.12.2026), 4 Oberflaeche.
 
 **Datenmodell (Baustein 1)** - lokale Migration 6, Server-Migration `20261208090000_library.sql`:
 - `decks.tier` (department/shelf/book/chapter/section, null = noch nicht einsortiert), `decks.on_desk`
@@ -136,6 +136,29 @@ Bausteine: 1 Datenmodell (gebaut 08.12.2026), 2 Umzug der vorhandenen Daten (geb
   ohne Ebene. `cards:send`: Pfad im Kopf (z. B. "SAP TM > Prozess") beginnt auch an einem Buch/Kapitel; jede
   neue Lektion bekommt einen eigenen Abschnitt, vorhandene Lektion (gleiche Nummer im Kapitel) behaelt ihn.
   Tageslektionen-Filter: Bereich = Buch der Karten (`dailyLessonAreas`).
+
+**Lernlogik (Baustein 3)** - `study/library-scope.ts`, eingebaut in `queue.ts`, `stats.ts`, `pensum.ts`; keine
+Migration. Regeln (Alireza 08.12.2026 freigegeben):
+- Tageslimit je Buch: in einem Buch begrenzt nur das Buch (Buch-Einstellungen), Regal/Abteilung/Kapitel/
+  Abschnitt nicht. Decks ohne Buch: alte Regel (Deck + Unterdecks, oberstes Deck nur direkte Karten). Vorher
+  begrenzte seit dem Umzug das Regal alle seine Buecher zusammen.
+- Schreibtisch (`on_desk`): nur bei "Alles", Abteilung oder Regal zaehlen Buecher auf dem Schreibtisch. Buch,
+  Kapitel, Abschnitt direkt gestartet: wird gelernt, auch im Regal. Decks ohne Buch zaehlen immer.
+- Zugeklappt (`is_open = 0`): Kapitel/Abschnitt pausiert (keine faelligen, Lern- oder neuen Karten). Ausnahme:
+  das Startdeck selbst und alles darueber.
+- Reihenfolge neuer Karten (`new_card_order`): sequential = Gliederung (Positionen Kapitel, Abschnitt), dann
+  Anlegezeit; mixed = nach Karten-ID (zufaellige UUIDs = feste Mischung, jeden Tag die naechsten).
+- Niveau-Filter (`level_filter`): nur fuer neue Karten; Karten ohne Niveau bleiben frei.
+- Schreibtisch nacheinander/abwechselnd: `StudyFilter.deskOrder` ('sequential' Standard = Buch fuer Buch in der
+  Reihenfolge der Gliederung; 'alternate' = reihum je eine neue Karte pro Buch). Aendert nur die Reihenfolge,
+  nicht die Auswahl. Wo die Einstellung gespeichert wird und der Schalter: Baustein 4 (heute nirgends gesetzt).
+- `require_reading` wird nicht gebraucht (Sperre haengt nur an der Lektion), bleibt als ungenutzte Spalte;
+  entfernen mit der naechsten Schemaaenderung.
+- Zaehlungen (Tageszahlen, Ring "kommt noch einmal") folgen denselben Regeln; Karteibox-Zahlen (neu/jung/
+  gefestigt) zaehlen weiter alle Karten. Pensum: Abteilung/Regal = Zeile je Buch, Buch/Kapitel/Abschnitt = Zeile
+  des Buches; "wartend" ohne Zugeklapptes, mit Niveau-Filter.
+- Nach dem Umzug liegen alle Buecher mit Karten auf dem Schreibtisch und alles ist aufgeschlagen: sichtbar
+  aendern sich bis Baustein 4 nur Limits (je Buch statt je Regal) und Reihenfolge (Gliederung).
 
 
 Ersetzt die beliebig tiefe Deck-Gliederung aus Abschnitt 4 durch feste Ebenen. Die Begriffe
@@ -292,6 +315,7 @@ offizielle Schnittstelle bekannt - pruefen.
 | `send/lesson-file.ts` `planSend` | Versandplan: Pfadanfang auch auf Bibliotheksebenen (`START_ORDER`), Abschnitt je Lektion, Ebene neuer Decks | `scripts/send-cards.ts` sendet `tier`, `position` |
 | `scripts/delete-cards.ts` (`npm run cards:delete`) | Karten OHNE Lektion in der Cloud loeschen (deleted_at), Lektionskarten bleiben | Anmeldung in `scripts/cloud-client.ts` (mit cards:send geteilt); Erklaerung `docs/lernen/26-karten-loeschen.md` |
 | Lokale Migration 6 + `20261208090000_library.sql` | Bibliothek: `decks.tier/on_desk/is_open`, `deck_configs.new_card_order/level_filter/require_reading` | Server-Migration VOR dem App-Update in die Cloud; neue Deck-/Optionszeilen muessen die Pflichtfelder setzen (`upsertLocalRow` schreibt fehlende Spalten als null): `createDeck`, `createConfig`, Kopie in `pensum.ts`, `DECK_COLUMNS` |
+| `study/library-scope.ts` | Bibliotheksregeln: aktive Decks (Schreibtisch, aufgeschlagen), Limit je Buch, Reihenfolge, Niveau-Filter, abwechselnd | Erklaerung Abschnitt 4a "Lernlogik"; `loadDeckTree` in queue.ts; `getTodayProgress` braucht das Startdeck |
 | `data/lessons.ts` + `screens/lessons-screen.tsx`, `lesson-screen.tsx` | Lektionsliste (Spur, Stufe, Fortschritt), Lesen, "gelesen" | Routen `/lessons`, `/lessons/[id]`, `/study?lesson=<id>` |
 
 ## 7b. Web-App auf dem iPhone (03.12.2026)
@@ -422,3 +446,4 @@ Fehlerseite (`shared/ui/states.tsx`) zeigt unter der Meldung die technische Ursa
 - 08.12.2026 - Bibliothek Baustein 1 Datenmodell: lokale Migration 6 + Server-Migration 20261208090000 (Ebene, Schreibtisch, aufgeschlagen, Buch-Einstellungen), Abgleich (table-specs), database.types.ts von Hand, Deck-Typ/DECK_COLUMNS, createDeck/createConfig/pensum setzen die neuen Felder. Entscheidung: Lektion haengt am Abschnitt-Deck. Jest 192 gruen (+1 Schema-Test), tsc/eslint ohne Befund. pgTAP nicht geschrieben/gelaufen, Cloud-Migration offen. Daten noch nicht umgezogen (Baustein 2).
 - 08.12.2026 - Bibliothek Baustein 2 Umzug: Server-Migration 20261208100000 (Abteilungen, Zuordnung, Abschnitt je Lektion, eindeutiger Index, subject weg), lokale Migration 7 (neu holen), Lernmodus je Regal statt Fachgebiet, Menue Fachgebiet entfernt, createDeck mit Ebene, cards:send mit Abschnitten, dailyLessonAreas je Buch. Jest 193 gruen, tsc/eslint ohne Befund. pgTAP 119 gruen (11_lessons: Export zaehlt 2 Lektionen; 12_lesson_images: neueres Supabase verbietet direktes Loeschen in storage.objects -> throws_ok). Lokale DB ohne echte Daten: Zuordnung selbst erst in der Cloud geprueft. Cloud-Migration und Geraetetest offen. Lokal laeuft Docker ueber Rancher Desktop (dockerd), kein Docker Desktop.
 - 08.12.2026 - Cloud-Migration library + library_move eingespielt, Baum geprueft (Abteilungen, Prozess 34/34, Technik 32 Abschnitte/31 Lektionen: BOPF wurde als Kind eines Kapitels zum Abschnitt). Danach Abgleich-Fehler Unterdeck vor Elterndeck behoben (Abschnitt 8). Jest 194 gruen, tsc ohne Befund. Am PC versehentlich Bereich(e) "Englisch" ueber die Einrichtungsseite angelegt: nach dem Update loeschen. Nach erneutem Upload (erster Upload war noch der alte Build) PC/Inkognito: Regal-Knoepfe Alle/Deutsch/SAP da, Abgleich laeuft durch. Beim allerersten Start kurz "Bitte einmal mit dem Internet verbinden" (noOrganization), nach Neuladen weg. iPhone geprueft. Baustein 2 von Alireza abgenommen (08.12.2026). Regel bestaetigt (Alireza 08.12.2026): Karten einer Lektion erst nach dem Lesen frei, Karten ohne Lektion (z. B. Deutsch-Wortschatz) sofort frei - entspricht dem heutigen Verhalten, kein Schalter je Buch vorgemerkt.
+- 08.12.2026 - Bibliothek Baustein 3 Lernlogik: `study/library-scope.ts` (Limit je Buch, Schreibtisch, zugeklappt, Reihenfolge der Reihe nach/gemischt, Niveau-Filter, Schreibtisch abwechselnd), eingebaut in Lernstapel, Tageszahlen, Ring und Pensum; `require_reading` ungenutzt. Keine Migration, keine Oberflaeche. Jest 202 gruen (+8 in data/library.test.ts), tsc/eslint ohne Befund. Am Geraet nicht geprueft. Von Alireza abgenommen (08.12.2026). Naechster Schritt: Baustein 4 Oberflaeche.

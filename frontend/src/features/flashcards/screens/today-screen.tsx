@@ -52,7 +52,7 @@ export function TodayScreen() {
       const withCounts = [];
       for (const deck of decks) {
         const counts = await getDeckCounts(db, deck.id, now);
-        const progress = await getTodayProgress(db, now, counts, await getDeckTreeIds(db, deck.id));
+        const progress = await getTodayProgress(db, now, counts, await getDeckTreeIds(db, deck.id), deck.id);
         if (progress.status === 'done') await markDayDone(db, now, deck.id);
         withCounts.push({ deck, counts, progress });
       }
