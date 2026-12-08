@@ -11,6 +11,8 @@
 //   npm run cards:send -- datei.md ...       nur diese Dateien (werden nicht verschoben)
 //   Optionen: --env .env.local (Ziel, Standard .env.cloud)  --dry-run (nur zeigen)  --yes (nicht fragen)
 //             --logout (gespeicherte Anmeldung loeschen)
+//             --inbox wortschatz (Eingang ../wortschatz statt ../lektionen; npm run words:send)
+// Vokabeldateien (art: vokabel) werden Vokabel-Notizen mit Niveau und Sprache, nur Karte Wort vorne.
 //
 // Anmeldung: normales Konto (E-Mail + Passwort einmal im Terminal). Gespeichert wird nur die Sitzung
 // (Token) unter ~/.karteikarten/, nie das Passwort. Es gelten dieselben Datenbankregeln wie in der App.
@@ -25,6 +27,8 @@ import {
   dedupeKeyOf,
   parseLessonFile,
   planSend,
+  subtreeIds,
+  vocabularyKey,
   type ExistingDeck,
   type ExistingLesson,
   type LessonFile,
@@ -36,20 +40,35 @@ import { ask, connect, readEnv, sessionStorage } from './cloud-client';
 import { INBOX_DIR, lessonFiles } from './lesson-files';
 import { checkLocalImages, type LocalImage } from './lesson-images-node';
 
-const SENT_DIR = path.join(INBOX_DIR, 'gesendet');
 const BATCH = 100;
 
 // ---------------------------------------------------------------------------
 // Eingaben
 // ---------------------------------------------------------------------------
 
-type Options = { files: string[]; envFile: string; dryRun: boolean; yes: boolean; logout: boolean };
+type Options = {
+  files: string[];
+  envFile: string;
+  /** Inbox folder next to lektionen/ (e.g. wortschatz), null = lektionen */
+  inbox: string | null;
+  dryRun: boolean;
+  yes: boolean;
+  logout: boolean;
+};
 
 function parseArgs(argv: string[]): Options {
-  const options: Options = { files: [], envFile: '.env.cloud', dryRun: false, yes: false, logout: false };
+  const options: Options = {
+    files: [],
+    envFile: '.env.cloud',
+    inbox: null,
+    dryRun: false,
+    yes: false,
+    logout: false,
+  };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--env') options.envFile = argv[++i] ?? options.envFile;
+    else if (arg === '--inbox') options.inbox = argv[++i] ?? null;
     else if (arg === '--dry-run') options.dryRun = true;
     else if (arg === '--yes') options.yes = true;
     else if (arg === '--logout') options.logout = true;
@@ -113,6 +132,40 @@ async function loadExistingKeys(client: SupabaseClient, organizationId: string, 
       .in('dedupe_key', keys.slice(i, i + 20));
     if (error) throw new Error(`Vorhandene Karten lesen: ${error.message}`);
     for (const row of data as { dedupe_key: string }[]) found.add(row.dedupe_key);
+  }
+  return found;
+}
+
+// Book of the old Anki deck: its words are rewritten as new vocabulary cards, so it does not count as duplicate
+const OLD_ANKI_BOOK = 'anki-altbestand';
+
+/**
+ * Which vocabulary keys exist already (notes with this language, not deleted, outside "Anki-Altbestand")?
+ * Result as vocabularyKey ("de|bank").
+ */
+async function loadVocabularyKeys(
+  client: SupabaseClient,
+  organizationId: string,
+  keysByLang: Map<string, string[]>,
+  decks: ExistingDeck[],
+): Promise<Set<string>> {
+  const oldBook = decks.filter((deck) => deck.name.trim().toLowerCase() === OLD_ANKI_BOOK).map((deck) => deck.id);
+  const excluded = subtreeIds(decks, oldBook);
+  const found = new Set<string>();
+  for (const [lang, keys] of keysByLang) {
+    for (let i = 0; i < keys.length; i += 20) {
+      const { data, error } = await client
+        .from('notes')
+        .select('dedupe_key, deck_id')
+        .eq('organization_id', organizationId)
+        .eq('lang', lang)
+        .is('deleted_at', null)
+        .in('dedupe_key', keys.slice(i, i + 20));
+      if (error) throw new Error(`Vorhandene Vokabeln lesen: ${error.message}`);
+      for (const row of data as { dedupe_key: string; deck_id: string }[]) {
+        if (!excluded.has(row.deck_id)) found.add(vocabularyKey(lang, row.dedupe_key));
+      }
+    }
   }
   return found;
 }
@@ -206,17 +259,28 @@ async function send(client: SupabaseClient, organizationId: string, plan: SendPl
     plan.notes.map((note) => ({
       id: note.noteId,
       organization_id: organizationId,
-      note_type_id: SYSTEM_NOTE_TYPE_IDS.knowledge,
       deck_id: note.deckId,
-      fields: {
-        question: note.card.question,
-        answer: note.card.answer,
-        explanation: note.card.explanation,
-        source: note.card.source,
-      },
-      tags: [note.tag],
-      source: note.card.source ? note.card.source.slice(0, 200) : null,
-      lang: null,
+      ...(note.kind === 'vocabulary'
+        ? {
+            // only template 0 (word in front) gets a card, see below
+            note_type_id: SYSTEM_NOTE_TYPE_IDS.vocabulary,
+            fields: { word: note.card.question, meaning: note.card.answer, example: note.card.explanation },
+            tags: note.card.tags,
+            level: note.card.level,
+            source: null,
+          }
+        : {
+            note_type_id: SYSTEM_NOTE_TYPE_IDS.knowledge,
+            fields: {
+              question: note.card.question,
+              answer: note.card.answer,
+              explanation: note.card.explanation,
+              source: note.card.source,
+            },
+            tags: [note.tag],
+            source: note.card.source ? note.card.source.slice(0, 200) : null,
+          }),
+      lang: note.lang,
       dedupe_key: note.dedupeKey,
       lesson_id: note.lessonId,
       ...stamp,
@@ -253,9 +317,11 @@ async function main() {
     return;
   }
 
-  const { files, fromInbox } = lessonFiles(options.files);
+  const inbox = options.inbox ? path.resolve(INBOX_DIR, '..', options.inbox) : INBOX_DIR;
+  const sentDir = path.join(inbox, 'gesendet');
+  const { files, fromInbox } = lessonFiles(options.files, inbox);
   if (files.length === 0) {
-    console.log(`Keine Lektionsdateien${fromInbox ? ` in ${INBOX_DIR}` : ''}.`);
+    console.log(`Keine Dateien${fromInbox ? ` in ${inbox}` : ''}.`);
     return;
   }
 
@@ -297,14 +363,27 @@ async function main() {
   });
 
   // 3. Plan
-  const keys = [...new Set(lessons.flatMap((entry) => entry.lesson.cards.map((card) => card.question)))];
-  const existingKeys = await loadExistingKeys(client, organizationId, [...new Set(keys.map(dedupeKeyOf))]);
+  const knowledgeQuestions = lessons
+    .filter((entry) => entry.lesson.lang === null)
+    .flatMap((entry) => entry.lesson.cards.map((card) => card.question));
+  const existingKeys = await loadExistingKeys(client, organizationId, [
+    ...new Set(knowledgeQuestions.map((question) => dedupeKeyOf(question))),
+  ]);
+  const keysByLang = new Map<string, string[]>();
+  for (const { lesson } of lessons) {
+    if (lesson.lang === null) continue;
+    const keys = keysByLang.get(lesson.lang) ?? [];
+    for (const card of lesson.cards) keys.push(dedupeKeyOf(card.question, lesson.lang));
+    keysByLang.set(lesson.lang, [...new Set(keys)]);
+  }
+  const decks = await loadDecks(client, organizationId);
   const plan = planSend(
     lessons.map((entry) => entry.lesson),
-    await loadDecks(client, organizationId),
+    decks,
     existingKeys,
     randomUUID,
     await loadLessons(client, organizationId),
+    await loadVocabularyKeys(client, organizationId, keysByLang, decks),
   );
 
   console.log(`\nZiel: ${env.url}`);
@@ -355,9 +434,9 @@ async function main() {
 
   // 4. Erledigte Dateien aus dem Eingang verschieben
   if (fromInbox) {
-    mkdirSync(SENT_DIR, { recursive: true });
-    for (const entry of lessons) renameSync(entry.file, path.join(SENT_DIR, path.basename(entry.file)));
-    console.log(`Dateien verschoben nach ${SENT_DIR}`);
+    mkdirSync(sentDir, { recursive: true });
+    for (const entry of lessons) renameSync(entry.file, path.join(sentDir, path.basename(entry.file)));
+    console.log(`Dateien verschoben nach ${sentDir}`);
   }
 }
 

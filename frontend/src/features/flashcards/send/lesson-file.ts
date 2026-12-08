@@ -16,6 +16,8 @@
 //   Frage: ...                  Inhalt in derselben Zeile und/oder den Zeilen darunter
 // Feldnamen und "## Karte" in Codebloecken zaehlen nicht (```...```).
 // Ohne Lektionstext: nur Karten, wie vor dem Baustein "Lektionen".
+// Vokabeldatei (Kopf "art: vokabel", optional "sprache: de"; "lektion" entfaellt): je Karte Wort, Niveau,
+// Bedeutung, optional Beispiel und Schlagwoerter (Komma); kein Lektionstext (docs/lernen/20-karten-senden.md).
 
 import { normalizeDedupeKey } from '../data/dedupe-key';
 import { localImageProblem } from '../study/lesson-images';
@@ -29,7 +31,14 @@ export type LessonCard = {
   answer: string;
   explanation: string;
   source: string;
+  /** Niveau A1-C2 (only vocabulary files), null = none */
+  level: string | null;
+  /** Schlagwoerter (only vocabulary files), without spaces */
+  tags: string[];
 };
+
+/** Card kind of a file: knowledge = Fachkarte (default), vocabulary = Vokabel (header "art: vokabel"). */
+export type FileKind = 'knowledge' | 'vocabulary';
 
 export type LessonTrack = 'process' | 'technical' | 'daily';
 
@@ -51,6 +60,9 @@ export type LessonInfo = {
 };
 
 export type LessonFile = {
+  kind: FileKind;
+  /** Language of vocabulary notes (header "sprache", default de); null for knowledge files */
+  lang: string | null;
   lesson: string;
   date: string | null;
   info: LessonInfo | null;
@@ -60,6 +72,10 @@ export type LessonFile = {
 
 const CARD_START = /^##\s*Karte\b/i;
 const FIELD = /^(Bereich|Frage|Antwort|Erkl(?:ä|ae)rung|Quelle)\s*:\s?(.*)$/i;
+// Vocabulary files (art: vokabel): Wort -> question, Bedeutung -> answer, Beispiel -> explanation
+const VOCABULARY_FIELD = /^(Bereich|Wort|Niveau|Bedeutung|Beispiel|Schlagw(?:ö|oe)rter)\s*:\s?(.*)$/i;
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 const FENCE = /^\s*```/;
 const LESSON_CODE = /^([PT])(\d{1,4})$/i;
 // Tageslektion: D + Datum JJJJMMTT
@@ -75,11 +91,16 @@ function isRealDate(year: number, month: number, day: number): boolean {
 // Zusammenfassung der Sitzung nach den Karten ("**Nicht aufgenommen:** ...") gehoert nicht zur letzten Karte
 const END_OF_CARDS = /^\*\*(Nicht aufgenommen|Anzahl)/i;
 
-type FieldName = 'area' | 'question' | 'answer' | 'explanation' | 'source';
+type FieldName = 'area' | 'question' | 'answer' | 'explanation' | 'source' | 'level' | 'tags';
 
 function fieldName(label: string): FieldName {
   const lower = label.toLowerCase();
   if (lower === 'bereich') return 'area';
+  if (lower === 'wort') return 'question';
+  if (lower === 'bedeutung') return 'answer';
+  if (lower === 'beispiel') return 'explanation';
+  if (lower === 'niveau') return 'level';
+  if (lower.startsWith('schlagw')) return 'tags';
   if (lower === 'frage') return 'question';
   if (lower === 'antwort') return 'answer';
   if (lower === 'quelle') return 'source';
@@ -132,8 +153,19 @@ export function parseLessonFile(text: string): LessonFile {
     }
   }
   const headerArea = parseAreaPath(header.bereich ?? '');
-  const lesson = header.lektion ?? '';
-  if (!lesson) problems.push('Kopf: "lektion" fehlt');
+  const art = (header.art ?? '').toLowerCase();
+  const kind: FileKind = art === 'vokabel' ? 'vocabulary' : 'knowledge';
+  if (art && art !== 'vokabel' && art !== 'fachkarte')
+    problems.push(`Kopf: art "${header.art}" ungueltig (vokabel oder fachkarte)`);
+  const vocabulary = kind === 'vocabulary';
+  const lang = vocabulary ? (header.sprache || 'de').toLowerCase() : null;
+  if (lang !== null && !LANG.test(lang)) problems.push(`Kopf: sprache "${header.sprache}" ungueltig (z. B. de)`);
+  // vocabulary files need no "lektion": the label is the last part of the area path (the section)
+  const lesson = header.lektion ?? (vocabulary ? (headerArea[headerArea.length - 1] ?? '') : '');
+  if (!lesson) problems.push(vocabulary ? 'Kopf: "bereich" fehlt' : 'Kopf: "lektion" fehlt');
+  const fieldPattern = vocabulary ? VOCABULARY_FIELD : FIELD;
+  const questionLabel = vocabulary ? 'Wort' : 'Frage';
+  const answerLabel = vocabulary ? 'Bedeutung' : 'Antwort';
 
   // Lektionstext: vom Kopf bis zur ersten "## Karte" ausserhalb eines Codeblocks
   let bodyEnd = index;
@@ -143,7 +175,8 @@ export function parseLessonFile(text: string): LessonFile {
   }
   const body = trimBlock(lines.slice(index, bodyEnd));
   index = bodyEnd;
-  const info = body ? readLessonInfo(header, lesson, headerArea, body, problems) : null;
+  if (vocabulary && body) problems.push('Vokabeldatei: kein Lektionstext erlaubt (nur "## Karte")');
+  const info = body && !vocabulary ? readLessonInfo(header, lesson, headerArea, body, problems) : null;
 
   const cards: LessonCard[] = [];
   let current: { line: number; fields: Partial<Record<FieldName, string[]>> } | null = null;
@@ -161,9 +194,17 @@ export function parseLessonFile(text: string): LessonFile {
       answer: get('answer'),
       explanation: get('explanation'),
       source: get('source'),
+      level: get('level').toUpperCase() || null,
+      tags: get('tags')
+        .split(',')
+        .map((tag) => tag.trim().replace(/\s+/g, '_'))
+        .filter((tag) => tag !== ''),
     };
-    if (!card.question) problems.push(`Karte Zeile ${card.line}: Frage fehlt`);
-    if (!card.answer) problems.push(`Karte Zeile ${card.line}: Antwort fehlt`);
+    if (!card.question) problems.push(`Karte Zeile ${card.line}: ${questionLabel} fehlt`);
+    if (!card.answer) problems.push(`Karte Zeile ${card.line}: ${answerLabel} fehlt`);
+    if (vocabulary && !card.level) problems.push(`Karte Zeile ${card.line}: Niveau fehlt`);
+    if (card.level && !LEVELS.includes(card.level))
+      problems.push(`Karte Zeile ${card.line}: Niveau "${card.level}" ungueltig (A1 bis C2)`);
     if (card.areaPath.length === 0) problems.push(`Karte Zeile ${card.line}: Bereich fehlt (Kopf oder Karte)`);
     cards.push(card);
     current = null;
@@ -184,7 +225,7 @@ export function parseLessonFile(text: string): LessonFile {
       continue;
     }
     if (!current) continue;
-    const match = inCode ? null : FIELD.exec(line);
+    const match = inCode ? null : fieldPattern.exec(line);
     if (match) {
       field = fieldName(match[1]);
       current.fields[field] = [...(current.fields[field] ?? []), match[2]];
@@ -202,7 +243,7 @@ export function parseLessonFile(text: string): LessonFile {
   }
 
   if (cards.length === 0 && !body) problems.push('keine Karte gefunden ("## Karte")');
-  return { lesson, date: header.datum || null, info, cards, problems };
+  return { kind, lang, lesson, date: header.datum || null, info, cards, problems };
 }
 
 export type FileImageRef = { src: string; caption: string; where: string };
@@ -308,6 +349,9 @@ export type PlannedNote = {
   tag: string;
   lesson: string;
   card: LessonCard;
+  kind: FileKind;
+  /** Language of the note (vocabulary), null for knowledge cards */
+  lang: string | null;
 };
 
 export type SkippedCard = { card: LessonCard; lesson: string; reason: 'exists' | 'twice' };
@@ -324,16 +368,42 @@ export function lessonTag(lesson: string): string {
   return `lektion::${lesson.trim().replace(/\s+/g, '_')}`.slice(0, 100);
 }
 
-export function dedupeKeyOf(question: string): string {
-  return normalizeDedupeKey(question, null).slice(0, 500);
+export function dedupeKeyOf(question: string, lang: string | null = null): string {
+  return normalizeDedupeKey(question, lang).slice(0, 500);
+}
+
+/** Key of a vocabulary note in the set of existing keys: language and dedupe key ("de|bank"). */
+export function vocabularyKey(lang: string, dedupeKey: string): string {
+  return `${lang}|${dedupeKey}`;
+}
+
+/** Deck ids of the given decks and all decks below them (e.g. the book "Anki-Altbestand"). */
+export function subtreeIds(decks: Pick<ExistingDeck, 'id' | 'parent_id'>[], rootIds: string[]): Set<string> {
+  const ids = new Set(rootIds);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const deck of decks) {
+      if (deck.parent_id !== null && ids.has(deck.parent_id) && !ids.has(deck.id)) {
+        ids.add(deck.id);
+        grew = true;
+      }
+    }
+  }
+  return ids;
 }
 
 export function planSend(
-  files: (Pick<LessonFile, 'lesson' | 'cards'> & { info?: LessonInfo | null })[],
+  files: (Pick<LessonFile, 'lesson' | 'cards'> & {
+    info?: LessonInfo | null;
+    kind?: FileKind;
+    lang?: string | null;
+  })[],
   existingDecks: ExistingDeck[],
   existingKeys: ReadonlySet<string>,
   newId: () => string,
   existingLessons: ExistingLesson[] = [],
+  /** Existing vocabulary notes as vocabularyKey ("de|bank"); existingKeys covers notes without language */
+  existingVocabularyKeys: ReadonlySet<string> = new Set(),
 ): SendPlan {
   const decks: ExistingDeck[] = [...existingDecks];
   const newDecks: PlannedDeck[] = [];
@@ -399,17 +469,20 @@ export function planSend(
     const lesson = file.info ? lessonFor(file.info) : null;
     const lessonId = lesson?.id ?? null;
     const lessonArea = lesson ? parentOf(lesson.deckId) : null;
+    const kind = file.kind ?? 'knowledge';
+    const lang = kind === 'vocabulary' ? (file.lang ?? 'de') : null;
     for (const card of file.cards) {
-      const dedupeKey = dedupeKeyOf(card.question);
-      if (existingKeys.has(dedupeKey)) {
+      const dedupeKey = dedupeKeyOf(card.question, lang);
+      const scopedKey = vocabularyKey(lang ?? '', dedupeKey);
+      if (lang === null ? existingKeys.has(dedupeKey) : existingVocabularyKeys.has(scopedKey)) {
         skipped.push({ card, lesson: file.lesson, reason: 'exists' });
         continue;
       }
-      if (seen.has(dedupeKey)) {
+      if (seen.has(scopedKey)) {
         skipped.push({ card, lesson: file.lesson, reason: 'twice' });
         continue;
       }
-      seen.add(dedupeKey);
+      seen.add(scopedKey);
       notes.push({
         noteId: newId(),
         lessonId,
@@ -420,6 +493,8 @@ export function planSend(
         tag: lessonTag(file.lesson),
         lesson: file.lesson,
         card,
+        kind,
+        lang,
       });
     }
   }

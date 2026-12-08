@@ -51,5 +51,33 @@ Leser und Plan sind reine Logik ohne Datenbank - deshalb mit Jest getestet (`sen
 | `--yes` | ohne Rueckfrage |
 | `--logout` | gespeicherte Anmeldung loeschen |
 
+## Vokabeldateien (Wortschatz, ab 08.12.2026)
+
+Ordner `wortschatz/` neben `lektionen/`, senden mit `npm run words:send` (gleiches Skript, `--inbox wortschatz`).
+Eine Datei je Abschnitt:
+
+```
+---
+bereich: Deutsch > Wortschatz B2-C2 > Wirtschaft > Bankwesen
+art: vokabel
+sprache: de          (optional, Standard de)
+---
+## Karte
+Wort: die Bank
+Niveau: B2
+Schlagwörter: Sport  (optional, mit Komma getrennt)
+Bedeutung:
+- die Bank, die Banken: Geldinstitut, ... *Beispielsatz*
+Beispiel:            (optional, meist leer: Beispiele stehen je Bedeutung in "Bedeutung")
+```
+
+- Notiztyp Vokabel (Wort/Bedeutung/Beispielsatz), `notes.level`, `notes.lang`, Schlagwoerter als Tags.
+- Nur eine Karte je Notiz (Vorlage 0: Wort vorne), keine Rueckrichtung.
+- Duplikat: gleiches Wort (ohne Artikel) unter Notizen derselben Sprache; das Buch "Anki-Altbestand" zaehlt
+  nicht mit, weil seine Woerter neu geschrieben werden.
+- Kein Lektionstext; `lektion` im Kopf entfaellt (Name = Abschnitt).
+- `npm run words:export` schreibt die Notizen des Anki-Altbestands nach `wortschatz/quelle/altbestand.tsv`
+  (nur lesen, Ausgangsliste).
+
 Voraussetzung: Die Migration `20261203090000_knowledge_note_type.sql` ist auf dem Ziel-Server. Sonst
 bricht das Skript mit einem Hinweis ab.

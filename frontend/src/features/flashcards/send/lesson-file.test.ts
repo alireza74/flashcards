@@ -1,4 +1,4 @@
-import { dedupeKeyOf, lessonTag, parseLessonFile, planSend } from './lesson-file';
+import { dedupeKeyOf, lessonTag, parseLessonFile, planSend, subtreeIds } from './lesson-file';
 
 const FILE = [
   '````',
@@ -303,5 +303,84 @@ Text`;
     const plan = planSend([parseLessonFile(FILE)], [], new Set(), () => Math.random().toString());
     expect(plan.lessons).toEqual([]);
     expect(plan.notes.every((note) => note.lessonId === null)).toBe(true);
+  });
+});
+
+const VOCABULARY = `---
+bereich: Deutsch > Wortschatz B2-C2 > Wirtschaft > Bankwesen
+art: vokabel
+---
+## Karte
+Wort: die Bank
+Niveau: b2
+Schlagwörter: Sport, Freizeit und Hobbys
+Bedeutung:
+- die Bank, die Banken: Geldinstitut
+- Beispiel: steht in der Bedeutung
+
+## Karte
+Wort: Bank
+Niveau: C1
+Bedeutung: doppelt (ohne Artikel gleich)
+
+## Karte
+Wort: geben
+Niveau: C1
+Bedeutung: sich geben
+Beispiel: Er gab sich gelassen.
+`;
+
+describe('Vokabeldatei', () => {
+  it('liest Wort, Niveau, Bedeutung, Beispiel und Schlagwoerter', () => {
+    const file = parseLessonFile(VOCABULARY);
+    expect(file.problems).toEqual([]);
+    expect(file.kind).toBe('vocabulary');
+    expect(file.lang).toBe('de');
+    expect(file.lesson).toBe('Bankwesen');
+    expect(file.info).toBeNull();
+    expect(file.cards[0]).toMatchObject({
+      question: 'die Bank',
+      level: 'B2',
+      tags: ['Sport', 'Freizeit_und_Hobbys'],
+      answer: '- die Bank, die Banken: Geldinstitut\n- Beispiel: steht in der Bedeutung',
+      explanation: '',
+    });
+    expect(file.cards[2]).toMatchObject({ explanation: 'Er gab sich gelassen.' });
+  });
+
+  it('meldet fehlendes oder falsches Niveau und Lektionstext', () => {
+    const file = parseLessonFile('---\nbereich: Deutsch > W\nart: vokabel\n---\nText\n\n## Karte\nWort: x\nNiveau: D1\nBedeutung: y\n\n## Karte\nWort: z\nBedeutung: y');
+    expect(file.problems).toEqual([
+      'Vokabeldatei: kein Lektionstext erlaubt (nur "## Karte")',
+      'Karte Zeile 7: Niveau "D1" ungueltig (A1 bis C2)',
+      'Karte Zeile 12: Niveau fehlt',
+    ]);
+  });
+
+  it('Fachkarten-Datei kennt die Vokabelfelder nicht', () => {
+    const file = parseLessonFile('---\nbereich: SAP TM\nlektion: X\n---\n## Karte\nFrage: F\nAntwort: A\nBeispiel: bleibt Antwort');
+    expect(file.kind).toBe('knowledge');
+    expect(file.lang).toBeNull();
+    expect(file.cards[0].answer).toBe('A\nBeispiel: bleibt Antwort');
+  });
+
+  it('Plan: Duplikate nur unter Vokabeln derselben Sprache, ohne Artikel', () => {
+    const file = parseLessonFile(VOCABULARY);
+    let n = 0;
+    const plan = planSend([file], [], new Set(['geben']), () => `id${++n}`, [], new Set(['de|geben']));
+    expect(plan.notes.map((note) => note.card.question)).toEqual(['die Bank']);
+    expect(plan.notes[0]).toMatchObject({ kind: 'vocabulary', lang: 'de', dedupeKey: 'bank' });
+    expect(plan.skipped.map((entry) => entry.reason)).toEqual(['twice', 'exists']);
+    expect(plan.newDecks.map((deck) => deck.name)).toEqual(['Deutsch', 'Wortschatz B2-C2', 'Wirtschaft', 'Bankwesen']);
+  });
+
+  it('subtreeIds: Deck mit allen Unterdecks', () => {
+    const decks = [
+      { id: 'a', parent_id: null },
+      { id: 'b', parent_id: 'a' },
+      { id: 'c', parent_id: 'b' },
+      { id: 'd', parent_id: null },
+    ];
+    expect([...subtreeIds(decks, ['a'])].sort()).toEqual(['a', 'b', 'c']);
   });
 });

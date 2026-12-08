@@ -239,6 +239,45 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
     ("Ich freue mich über das Geschenk.", "Ich putze mir die Zähne.").
   - Unregelmaessige Verben: Praeteritum und Partizip II (gab, hat gegeben); bei regelmaessigen nichts.
   - Niveau B2/C1/C2 an der Karte. Persisch und Niveau-Einstufung ohne Garantie: Fehler beim Lernen melden.
+- Entscheidung Alireza 08.12.2026 (Baustein 5): Altbestand-Woerter werden als NEUE Karten gesendet, die alten
+  Anki-Karten danach geloescht (Lernstand beginnt neu). Kein Ueberschreiben bestehender Notizen.
+- Sende-Weg (Pruefung 08.12.2026): Pfad bis Kapitel/Abschnitt geht schon; es fehlen Notiztyp Vokabel, Niveau
+  (`notes.level`), `lang = de`, nur Karte Deutsch vorne (Vorlage 0), Schlagwoerter, eigener Ordner
+  `wortschatz/`. Duplikat-Pruefung darf den Anki-Altbestand nicht mitzaehlen (sonst werden neue Karten
+  uebersprungen). Dateiformat und Skript-Aenderung freigegeben und gebaut 08.12.2026: `npm run words:send`
+  (Ordner `wortschatz/`, Format in docs/lernen/20-karten-senden.md), `npm run words:export` (Altbestand ->
+  `wortschatz/quelle/altbestand.tsv`). Tests gruen; gegen die Cloud noch nicht gelaufen.
+  Export gelaufen 08.12.2026: 1808 Notizen (= 3616 Karten Cloud-Stand, Vokabel mit 2 Richtungen; die
+  Zahl 3213 im Konzept ist ueberholt). Zeilen: Notiz-ID <Tab> Felder mit " | ", Reihenfolge Deutsch/Persisch
+  gemischt, teils Synonyme statt Persisch.
+  Naechster Schritt: Liste blockweise sichten (leichte A1-B1 streichen, Kapitel zuordnen; Zuordnung als
+  Datei `wortschatz/quelle/zuordnung.tsv`: Notiz-ID <Tab> Kapitel-Nr <Tab> Abschnitt oder "weg"), dann je
+  Sitzung ca. 5 Kapitel schreiben (Dateien in `wortschatz/`, Alireza: `npm run words:send`). Alte Anki-Karten
+  erst loeschen, wenn alle uebernommen sind.
+  Zuordnung erledigt 08.12.2026: `wortschatz/quelle/zuordnung.tsv` (1808 Zeilen; 116 weg = A1-B1 oder
+  Alltagssatz). Je Kapitel: 1:32 2:45 3:123 4:52 5:20 6:67 7:30 8:11 9:32 10:20 11:44 12:17 13:48 14:17
+  15:39 16:16 17:28 18:31 19:8 20:173 21:9 22:32 23:15 24:15 25:15 26:26 27:15 28:5 29:24 30:34 31:53
+  32:121 33:79 34:181 35:118 36:97. Viele Zeilen sind Hin- und Rueckrichtung derselben Vokabel (z. B.
+  "auflassen" zweimal): beim Schreiben zusammenfassen. Umgangssprache/Redewendungen vorerst in 36
+  (Abschnitt Umgangssprache), spaeter ggf. ins Buch Redewendungen. Woerter erst beim Schreiben korrigieren
+  (Rechtschreibung, Artikel, Plural, Persisch). Naechster Schritt: Kapitel 1-5 schreiben (nach Freigabe).
+  Kapitel 1-5 geschrieben 08.12.2026 (Freigabe Alireza: mit neuen B2-C2-Woertern auffuellen): 23 Dateien
+  `wortschatz/01-1-...md` bis `05-4-...md`, 481 Karten (K1 103, K2 101, K3 109, K4 95, K5 73), Altbestand
+  dieser Kapitel enthalten und zusammengefasst, offensichtliche A1-B1-Woerter weggelassen. Parser-Pruefung
+  ohne Fehler, keine doppelten Woerter. Noch nicht gesendet (Alireza: im Ordner frontend erst
+  `npm run words:send -- --dry-run`, dann `npm run words:send`). Weitere Bedeutungen je Karte als eigene
+  "- "-Zeile. Naechster Block: Kapitel 6-10 (Altbestand laut zuordnung.tsv, auffuellen auf ca. 500).
+- Kapitel Wortschatz B2-C2 (freigegeben 08.12.2026, Abschnitte je 20-50 Karten): 1 Mensch und Koerper,
+  2 Gesundheit und Medizin, 3 Gefuehle und Charakter, 4 Beziehungen und Familie, 5 Wohnen, 6 Handwerk und Bau,
+  7 Essen und Trinken, 8 Kleidung und Mode, 9 Arbeit und Beruf, 10 Buero und Kommunikation, 11 Wirtschaft,
+  12 Geld und Finanzen, 13 Recht, 14 Politik, 15 Gesellschaft, 16 Bildung, 17 Wissenschaft und Forschung,
+  18 Technik und IT, 19 Medien, 20 Verkehr und Reisen, 21 Logistik und Transport, 22 Natur und Umwelt,
+  23 Landwirtschaft und Energie, 24 Sport, 25 Freizeit und Hobbys, 26 Kunst und Kultur, 27 Religion und
+  Philosophie, 28 Geschichte, 29 Militaer und Sicherheit, 30 Kriminalitaet, 31 Zeit und Ereignisse, 32 Denken
+  und Sprechen, 33 Abstrakte Begriffe, 34 Verben mit Praepositionen, 35 Adjektive und Adverbien (gehoben),
+  36 Verbindungswoerter und Stil. Abschnitte je Kapitel wie im Vorschlag (z. B. Medizin: Krankheiten,
+  Krankenhaus, Arztpraxis, Medikamente, Psyche); weitere Abschnitte duerfen beim Bau dazukommen.
+  Redewendungen: eigenes Buch, 200 Stueck, nach Bedeutung gegliedert (Aerger, Erfolg, Geld, Zeit ...).
 
 ## 5. Version 1 - Umfang
 
@@ -357,6 +396,7 @@ offizielle Schnittstelle bekannt - pruefen.
 | Start ohne Netz | eigener Service Worker `public/sw.js` (Seite network-first, `/_expo/` und `/assets/` cache-first); nur ausserhalb localhost registriert | - |
 | Backend | dieselbe Supabase-Cloud `flashcards-staging`; Gratisplan pausiert nach ca. 1 Woche ohne Aktivitaet | supabase.com Pricing / Project Pausing |
 | Build-Ziel | `npm run build:web:cloud` laedt `.env.cloud` per `node --env-file`; Expo ueberschreibt gesetzte Umgebungsvariablen nicht mit `.env.local` (@expo/env index.js) | - |
+| Ausrollen | im Ordner frontend: `npm run build:web:cloud`, dann `npx wrangler pages deploy dist --project-name karteikarten` (macht Alireza) | docs/lernen/25-lernmodus.md |
 
 Dateien: `frontend/public/index.html` (Expo-Vorlage + Manifest, Apple-Tags, SW-Registrierung),
 `manifest.webmanifest`, `_headers`, `sw.js`, `icons/icon-180|192|512.png` (aus `assets/images/icon.png` verkleinert).
@@ -473,3 +513,6 @@ Fehlerseite (`shared/ui/states.tsx`) zeigt unter der Meldung die technische Ursa
 - 08.12.2026 - Cloud-Migration library + library_move eingespielt, Baum geprueft (Abteilungen, Prozess 34/34, Technik 32 Abschnitte/31 Lektionen: BOPF wurde als Kind eines Kapitels zum Abschnitt). Danach Abgleich-Fehler Unterdeck vor Elterndeck behoben (Abschnitt 8). Jest 194 gruen, tsc ohne Befund. Am PC versehentlich Bereich(e) "Englisch" ueber die Einrichtungsseite angelegt: nach dem Update loeschen. Nach erneutem Upload (erster Upload war noch der alte Build) PC/Inkognito: Regal-Knoepfe Alle/Deutsch/SAP da, Abgleich laeuft durch. Beim allerersten Start kurz "Bitte einmal mit dem Internet verbinden" (noOrganization), nach Neuladen weg. iPhone geprueft. Baustein 2 von Alireza abgenommen (08.12.2026). Regel bestaetigt (Alireza 08.12.2026): Karten einer Lektion erst nach dem Lesen frei, Karten ohne Lektion (z. B. Deutsch-Wortschatz) sofort frei - entspricht dem heutigen Verhalten, kein Schalter je Buch vorgemerkt.
 - 08.12.2026 - Bibliothek Baustein 3 Lernlogik: `study/library-scope.ts` (Limit je Buch, Schreibtisch, zugeklappt, Reihenfolge der Reihe nach/gemischt, Niveau-Filter, Schreibtisch abwechselnd), eingebaut in Lernstapel, Tageszahlen, Ring und Pensum; `require_reading` ungenutzt. Keine Migration, keine Oberflaeche. Jest 202 gruen (+8 in data/library.test.ts), tsc/eslint ohne Befund. Am Geraet nicht geprueft. Von Alireza abgenommen (08.12.2026). Naechster Schritt: Baustein 4 Oberflaeche.
 - 08.12.2026 - Bibliothek Baustein 4 Oberflaeche: Startseite als Schreibtisch (Regale, Buecher, Lesezeichen, Alles/Regal/Buch lernen, nacheinander/abwechselnd je Geraet), Bibliothek `/library` (Abteilungen, Regale, Buecher, + Regal/+ Buch), Buch-/Kapitel-/Abschnittsseite mit Inhaltsverzeichnis, Schreibtisch- und Zuklapp-Schalter, Buch-Einstellungen, Zeile Lektion lesen. Lernmodus je Regal entfernt. Keine Migration. Jest 204 gruen, tsc/eslint ohne Befund. Persische Texte ungeprueft. Von Alireza abgenommen (08.12.2026).
+- 08.12.2026 - Baustein 3 und 4 gepusht (main = origin/main, aa4d490). Ausrollen zuerst nur als Web-App (Cloudflare Pages, Befehle in 7b); Android-Update (`npx eas-cli update --channel preview --environment preview`) fuer Baustein 3 und 4 noch offen. Keine Server-Migration noetig.
+- 08.12.2026 - Lernen: Icons Bearbeiten (Stift) und Rueckgaengig (neues Icon undo, IconButton jetzt mit disabled) in der Kopfzeile; Bearbeiten oeffnet die Notiz der aktuellen Karte (/cards/<noteId>?from=study, Editor dann ohne Loeschen); Lernstand bleibt. tsc und eslint ok, am Geraet noch nicht geprueft.
+- 08.12.2026 - Wortschatz B2-C2: `words:send`/`words:export` gebaut, Altbestand exportiert (1808 Notizen) und zugeordnet (`wortschatz/quelle/zuordnung.tsv`), Kapitel 1-5 geschrieben (23 Dateien, 481 Karten). Noch nicht gesendet. Committet zusammen mit den Lern-Icons; nicht gepusht, nicht ausgerollt.

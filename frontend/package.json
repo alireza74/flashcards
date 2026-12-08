@@ -77,6 +77,8 @@
     "prepare": "cd .. && husky frontend/.husky",
     "test:integration": "jest -c jest.integration.config.js",
     "cards:send": "tsx scripts/send-cards.ts",
+    "words:send": "tsx scripts/send-cards.ts --inbox wortschatz",
+    "words:export": "tsx scripts/export-words.ts",
     "cards:check": "tsx scripts/check-cards.ts",
     "cards:delete": "tsx scripts/delete-cards.ts"
   },
