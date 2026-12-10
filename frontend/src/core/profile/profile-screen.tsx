@@ -126,6 +126,10 @@ export function ProfileScreen() {
         />
       </Card>
 
+      <Card title={t('profile.sectionCards')}>
+        <Button variant="secondary" title={t('profile.cardSettings')} onPress={() => router.push('/card-settings')} />
+      </Card>
+
       <Card title={t('profile.sectionSecurity')}>
         <Button
           variant="secondary"

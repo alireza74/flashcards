@@ -54,7 +54,7 @@ Leser und Plan sind reine Logik ohne Datenbank - deshalb mit Jest getestet (`sen
 ## Vokabeldateien (Wortschatz, ab 08.12.2026)
 
 Ordner `wortschatz/` neben `lektionen/`, senden mit `npm run words:send` (gleiches Skript, `--inbox wortschatz`).
-Eine Datei je Abschnitt:
+Eine Datei je Abschnitt. Neues Format (ab 10.12.2026, eine Zeile je Feld des Notiztyps Vokabel):
 
 ```
 ---
@@ -63,21 +63,45 @@ art: vokabel
 sprache: de          (optional, Standard de)
 ---
 ## Karte
-Wort: die Bank
+Artikel: die         (der, die, das; mehrere mit / : der/das; nur Nomen)
+Wort: Filiale        (ohne Artikel und ohne "sich")
+Wortart: Nomen       (Nomen, Verb, Adjektiv, Adverb, Präposition, Konjunktion, Wendung; darf leer sein)
+Plural: Filialen     (ohne Artikel, oder "kein Plural" / "nur Plural")
+Formen:              (Verb: blies, hat geblasen; Nomen: des Kollegen; Adjektiv: besser, am besten)
+Rektion:             (sich, + Akk, sich über + Akk)
+Stil:                (z. B. umgangssprachlich, gehoben)
+Synonyme:
+Merkhilfe:
 Niveau: B2
 Schlagwörter: Sport  (optional, mit Komma getrennt)
-Bedeutung:
-- die Bank, die Banken: Geldinstitut, ... *Beispielsatz*
-Beispiel:            (optional, meist leer: Beispiele stehen je Bedeutung in "Bedeutung")
+Bedeutung:           (1 bis 3 Zeilen)
+- شعبه (بانک) *Die Bank hat ihre Filiale im Dorf geschlossen.*
+- [auf dem Schlauch stehen] چیزی را نفهمیدن *Ich stehe gerade auf dem Schlauch.*
+Beispiel:            (optional, meist leer)
 ```
 
-- Notiztyp Vokabel (Wort/Bedeutung/Beispielsatz), `notes.level`, `notes.lang`, Schlagwoerter als Tags.
+- Bedeutungszeile: `- [Zusatz] Uebersetzung *Beispiel*`; Zusatz (Wendung, Zusammenhang, eigener Plural) und
+  Beispiel sind optional.
+- Leere Felder duerfen fehlen. Eine Karte gilt als neues Format, sobald sie eine der Zeilen Artikel, Wortart,
+  Plural, Formen, Rektion, Stil, Synonyme, Merkhilfe hat (der Umwandler schreibt immer "Wortart:").
+- Altes Format (wird weiter gelesen, landet im Feld "Bedeutung (alt)"):
+  `Wort: die Bank` und je Bedeutung `- die Bank, die Banken: Geldinstitut *Beispielsatz*`.
+- Umwandeln alt -> neu: `npm run words:convert-files` (Probelauf: Zahlen, Liste
+  `wortschatz/quelle/umwandlung-liste.md`), dann `npm run words:convert-files -- --write`. Liest `wortschatz/`
+  und `wortschatz/gesendet/` (nicht `loeschen/`); nicht ablesbare Wortart bleibt leer, unklare Karten werden
+  verlustfrei umgewandelt (nicht zuordenbarer Text im Zusatz) und stehen in der Liste. Regeln:
+  `frontend/src/features/flashcards/study/vocabulary-convert.ts`. Rueckgaengig: `git checkout -- wortschatz`.
+
+- Notiztyp Vokabel (Felder siehe oben; altes Format: Wort/Bedeutung (alt)/Beispielsatz), `notes.level`,
+  `notes.lang`, Schlagwoerter als Tags.
 - Nur eine Karte je Notiz (Vorlage 0: Wort vorne), keine Rueckrichtung.
-- Duplikat: gleiches Wort (ohne Artikel) unter Notizen derselben Sprache; das Buch "Anki-Altbestand" zaehlt
-  nicht mit, weil seine Woerter neu geschrieben werden.
+- Duplikat: gleiches Wort (ohne Artikel, mit "sich" wie im alten Format) unter Notizen derselben Sprache; das
+  Buch "Anki-Altbestand" zaehlt nicht mit, weil seine Woerter neu geschrieben werden.
 - Kein Lektionstext; `lektion` im Kopf entfaellt (Name = Abschnitt).
 - `npm run words:export` schreibt die Notizen des Anki-Altbestands nach `wortschatz/quelle/altbestand.tsv`
   (nur lesen, Ausgangsliste).
 
 Voraussetzung: Die Migration `20261203090000_knowledge_note_type.sql` ist auf dem Ziel-Server. Sonst
 bricht das Skript mit einem Hinweis ab.
+Karten im neuen Vokabelformat brauchen zusaetzlich `20261210100000_vocabulary_fields.sql` und
+`20261210110000_vocabulary_extra_fields.sql` auf dem Server und zur Anzeige eine App ab Baustein 2 (Vokabel aus Feldern).

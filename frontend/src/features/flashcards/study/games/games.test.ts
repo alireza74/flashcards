@@ -9,7 +9,7 @@ import { listChildDecks } from '../../data/decks';
 import { createNote } from '../../data/notes';
 import { SYSTEM_NOTE_TYPE_IDS } from '../../db/system-note-types';
 import { createMigratedTestDb, type TestDb } from '../../test-helpers/node-local-db';
-import { ambiguousNouns, articleGame, isPluralOnly, splitArticle } from './article-game';
+import { ambiguousNouns, articleGame, nounOf } from './article-game';
 import { pickGameQuestions, recordGameAnswer, type GameHistory } from './game';
 import { recordTestAnswer } from '../test-mode';
 
@@ -45,34 +45,40 @@ async function word(ctx: DataContext, deckId: string, text: string, meaning = 'm
 }
 
 describe('Artikel-Regel', () => {
-  it('erkennt Artikel + ein Nomen, sonst nichts', () => {
-    expect(splitArticle('die Pest')).toEqual({ article: 'die', noun: 'Pest' });
-    expect(splitArticle(' das  <b>Kraftwerk</b> ')).toEqual({
-      article: 'das',
-      noun: 'Kraftwerk',
-    });
-    expect(splitArticle('die E-Mail')).toEqual({
-      article: 'die',
-      noun: 'E-Mail',
-    });
-    expect(splitArticle('der Ärger')).toEqual({
-      article: 'der',
-      noun: 'Ärger',
-    });
-    expect(splitArticle('die Frist einhalten')).toBeNull();
-    expect(splitArticle('das soziale Umfeld')).toBeNull();
-    expect(splitArticle('abbuchen')).toBeNull();
-    expect(splitArticle('die laufen')).toBeNull();
+  it('alte Notizen: Artikel + ein Nomen, sonst nichts', () => {
+    expect(nounOf({ word: 'die Pest' })).toEqual({ article: 'die', noun: 'Pest', pluralOnly: false });
+    expect(nounOf({ word: ' das  <b>Kraftwerk</b> ' })).toMatchObject({ article: 'das', noun: 'Kraftwerk' });
+    expect(nounOf({ word: 'die E-Mail' })).toMatchObject({ article: 'die', noun: 'E-Mail' });
+    expect(nounOf({ word: 'der Ärger' })).toMatchObject({ article: 'der', noun: 'Ärger' });
+    expect(nounOf({ word: 'die Frist einhalten' })).toBeNull();
+    expect(nounOf({ word: 'das soziale Umfeld' })).toBeNull();
+    expect(nounOf({ word: 'abbuchen' })).toBeNull();
+    expect(nounOf({ word: 'die laufen' })).toBeNull();
+    expect(nounOf({ word: 'der/die Angestellte' })).toBeNull();
   });
 
-  it('Nur-Plural nur bei "(Plural)", nicht bei "(ohne Plural)"', () => {
-    expect(isPluralOnly('- die Beschwerden (Plural): درد *Seit wann?*')).toBe(true);
-    expect(isPluralOnly('- (ohne Plural): زنگ‌زدگی *Rost.*')).toBe(false);
-    expect(isPluralOnly('- die Abbuchung, die Abbuchungen: برداشت')).toBe(false);
+  it('alte Notizen: Nur-Plural bei "(Plural)" und "(nur Plural)", nicht bei "(ohne Plural)"', () => {
+    expect(nounOf({ word: 'die Beschwerden', meaning: '- die Beschwerden (Plural): درد *Seit wann?*' })?.pluralOnly).toBe(true);
+    expect(nounOf({ word: 'die Klamotten', meaning: '- (nur Plural, umgangssprachlich): لباس' })?.pluralOnly).toBe(true);
+    expect(nounOf({ word: 'der Rost', meaning: '- (ohne Plural): زنگ‌زدگی *Rost.*' })?.pluralOnly).toBe(false);
+    expect(nounOf({ word: 'die Abbuchung', meaning: '- die Abbuchung, die Abbuchungen: برداشت' })?.pluralOnly).toBe(false);
+  });
+
+  it('neue Felder: Artikel, Wortart, Plural', () => {
+    expect(nounOf({ article: 'die', word: 'Filiale', word_class: 'noun', sense1_translation: 'x' })).toEqual({
+      article: 'die',
+      noun: 'Filiale',
+      pluralOnly: false,
+    });
+    expect(nounOf({ article: 'die', word: 'Wechseljahre', plural: 'nur Plural' })?.pluralOnly).toBe(true);
+    expect(nounOf({ article: 'der/das', word: 'Teil', word_class: 'noun' })).toBeNull();
+    expect(nounOf({ word: 'Zeit lassen', word_class: 'phrase' })).toBeNull();
+    // neue Felder gelten, auch wenn word noch alt aussieht
+    expect(nounOf({ word: 'blasen', word_class: 'verb', meaning: '' })).toBeNull();
   });
 
   it('Woerter mit mehreren Artikeln sind mehrdeutig', () => {
-    const all = [{ word: 'der See' }, { word: 'die See' }, { word: 'die Pest' }, { word: 'die Pest' }];
+    const all: Record<string, string>[] = [{ word: 'der See' }, { article: 'die', word: 'See' }, { word: 'die Pest' }, { word: 'die Pest' }];
     expect([...ambiguousNouns(all)]).toEqual(['See']);
     const questions = articleGame.questions(
       [

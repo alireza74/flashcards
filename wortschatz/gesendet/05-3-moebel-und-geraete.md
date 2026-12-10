@@ -4,91 +4,136 @@ art: vokabel
 ---
 
 ## Karte
-Wort: der Heizungsregler
+Artikel: der
+Wort: Heizungsregler
+Wortart: Nomen
+Plural: Heizungsregler
 Niveau: C1
 Bedeutung:
-- der Heizungsregler, die Heizungsregler: تنظیم‌کننده شوفاژ *Dreh den Heizungsregler bitte etwas herunter.*
+- تنظیم‌کننده شوفاژ *Dreh den Heizungsregler bitte etwas herunter.*
 
 ## Karte
-Wort: der Türöffner
+Artikel: der
+Wort: Türöffner
+Wortart: Nomen
+Plural: Türöffner
 Niveau: C1
 Bedeutung:
-- der Türöffner, die Türöffner: دکمه درباز‌کن *Drück bitte auf den Türöffner, der Paketbote ist da.*
+- دکمه درباز‌کن *Drück bitte auf den Türöffner, der Paketbote ist da.*
 
 ## Karte
-Wort: die Gegensprechanlage
+Artikel: die
+Wort: Gegensprechanlage
+Wortart: Nomen
+Plural: Gegensprechanlagen
 Niveau: C1
 Bedeutung:
-- die Gegensprechanlage, die Gegensprechanlagen: آیفون *Die Gegensprechanlage funktioniert nicht.*
+- آیفون *Die Gegensprechanlage funktioniert nicht.*
 
 ## Karte
-Wort: der Lichtschalter
+Artikel: der
+Wort: Lichtschalter
+Wortart: Nomen
+Plural: Lichtschalter
 Niveau: B2
 Bedeutung:
-- der Lichtschalter, die Lichtschalter: کلید برق *Der Lichtschalter ist neben der Tür.*
+- کلید برق *Der Lichtschalter ist neben der Tür.*
 
 ## Karte
-Wort: der Wasserhahn
+Artikel: der
+Wort: Wasserhahn
+Wortart: Nomen
+Plural: Wasserhähne
 Niveau: B2
 Bedeutung:
-- der Wasserhahn, die Wasserhähne: شیر آب *Der Wasserhahn tropft.*
+- شیر آب *Der Wasserhahn tropft.*
 
 ## Karte
-Wort: der Trockner
+Artikel: der
+Wort: Trockner
+Wortart: Nomen
+Plural: Trockner
 Niveau: B2
 Bedeutung:
-- der Trockner, die Trockner: خشک‌کن لباس *Die Wolle darf nicht in den Trockner.*
+- خشک‌کن لباس *Die Wolle darf nicht in den Trockner.*
 
 ## Karte
-Wort: die Dunstabzugshaube
+Artikel: die
+Wort: Dunstabzugshaube
+Wortart: Nomen
+Plural: Dunstabzugshauben
 Niveau: C1
 Bedeutung:
-- die Dunstabzugshaube, die Dunstabzugshauben: هود آشپزخانه *Schalte beim Braten die Dunstabzugshaube ein.*
+- هود آشپزخانه *Schalte beim Braten die Dunstabzugshaube ein.*
 
 ## Karte
-Wort: die Kommode
+Artikel: die
+Wort: Kommode
+Wortart: Nomen
+Plural: Kommoden
 Niveau: C1
 Bedeutung:
-- die Kommode, die Kommoden: دراور *Die Socken liegen in der Kommode.*
+- دراور *Die Socken liegen in der Kommode.*
 
 ## Karte
-Wort: die Matratze
+Artikel: die
+Wort: Matratze
+Wortart: Nomen
+Plural: Matratzen
 Niveau: B2
 Bedeutung:
-- die Matratze, die Matratzen: تشک *Die neue Matratze ist sehr bequem.*
+- تشک *Die neue Matratze ist sehr bequem.*
 
 ## Karte
-Wort: der Vorhang
+Artikel: der
+Wort: Vorhang
+Wortart: Nomen
+Plural: Vorhänge
 Niveau: B2
 Bedeutung:
-- der Vorhang, die Vorhänge: پرده *Zieh bitte die Vorhänge zu.*
+- پرده *Zieh bitte die Vorhänge zu.*
 
 ## Karte
-Wort: die Jalousie
+Artikel: die
+Wort: Jalousie
+Wortart: Nomen
+Plural: Jalousien
 Niveau: C1
 Bedeutung:
-- die Jalousie, die Jalousien: کرکره *Bei Sonne lassen wir die Jalousien herunter.*
+- کرکره *Bei Sonne lassen wir die Jalousien herunter.*
 
 ## Karte
-Wort: der Rollladen
+Artikel: der
+Wort: Rollladen
+Wortart: Nomen
+Plural: Rollläden
 Niveau: C1
 Bedeutung:
-- der Rollladen, die Rollläden: کرکره بیرونی پنجره *Abends mache ich die Rollläden runter.*
+- کرکره بیرونی پنجره *Abends mache ich die Rollläden runter.*
 
 ## Karte
-Wort: die Glühbirne
+Artikel: die
+Wort: Glühbirne
+Wortart: Nomen
+Plural: Glühbirnen
 Niveau: B2
 Bedeutung:
-- die Glühbirne, die Glühbirnen: لامپ *Im Flur ist die Glühbirne durchgebrannt.*
+- لامپ *Im Flur ist die Glühbirne durchgebrannt.*
 
 ## Karte
-Wort: der Rauchmelder
+Artikel: der
+Wort: Rauchmelder
+Wortart: Nomen
+Plural: Rauchmelder
 Niveau: C1
 Bedeutung:
-- der Rauchmelder, die Rauchmelder: دتکتور دود *In jeder Wohnung muss ein Rauchmelder hängen.*
+- دتکتور دود *In jeder Wohnung muss ein Rauchmelder hängen.*
 
 ## Karte
-Wort: der Heizkörper
+Artikel: der
+Wort: Heizkörper
+Wortart: Nomen
+Plural: Heizkörper
 Niveau: B2
 Bedeutung:
-- der Heizkörper, die Heizkörper: شوفاژ، رادیاتور *Der Heizkörper wird nicht warm.*
+- شوفاژ، رادیاتور *Der Heizkörper wird nicht warm.*

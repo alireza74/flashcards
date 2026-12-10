@@ -330,6 +330,10 @@ CREATE INDEX review_logs_source_idx ON review_logs (source, card_id) WHERE sourc
 // 20261210100000_vocabulary_fields.sql.
 const MIGRATION_9 = systemNoteTypeSql(9);
 
+// Migration 10 (10.12.2026): vocabulary fields style (Stil), synonyms, mnemonic (Merkhilfe). Templates stay;
+// the vocabulary card shows them. Server migration 20261210110000_vocabulary_extra_fields.sql.
+const MIGRATION_10 = systemNoteTypeSql(10);
+
 /** Migrationen in Reihenfolge; Index + 1 = Versionsnummer in PRAGMA user_version. */
 export const LOCAL_DB_MIGRATIONS: readonly string[] = [
   MIGRATION_1,
@@ -341,6 +345,7 @@ export const LOCAL_DB_MIGRATIONS: readonly string[] = [
   MIGRATION_7,
   MIGRATION_8,
   MIGRATION_9,
+  MIGRATION_10,
 ];
 
 /** Versionsnummern der Migrationen, die mit ausgeschalteten Fremdschluesseln laufen (Tabelle neu anlegen). */

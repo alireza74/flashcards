@@ -1,9 +1,9 @@
 // Vocabulary card (note type "vocabulary", template 0: word in front), built from its parts
 // (study/card-parts.ts, study/vocabulary-fields.ts) instead of the text template:
-// - front: article + word large; below small the government ("sich über + Akk"), word class and level
+// - front: article + word large; below small the government ("sich über + Akk"), word class, style and level
 // - back: plural / forms small and grey; one block per sense, separated by a thin line: note (context or
 //   phrase) small and grey, translation large (right-aligned and right-to-left for Persian/Arabic/Hebrew),
-//   example in italics; then the separate field "example" if filled
+//   example in italics; then the separate field "example", synonyms and the memory aid (small, grey)
 // Notes without the new fields show the old field "meaning" (one block per line, study/vocabulary.ts).
 // Hidden parts are left out.
 
@@ -26,6 +26,7 @@ export function VocabularyFront({ view, level, hidden }: FrontProps) {
   const show = (part: string) => isPartVisible(hidden, TYPE_KEY, part);
   const details = [
     view.wordClass && show('wordClass') ? t(`flashcards.vocabulary.wordClass.${view.wordClass}`) : '',
+    view.style && show('style') ? view.style : '',
     level && show('level') ? level : '',
   ].filter(Boolean);
   return (
@@ -85,6 +86,16 @@ export function VocabularyBack({ view, example, hidden }: BackProps) {
         );
       })}
       {extraExample ? <Text style={[styles.example, { color: palette.text }]}>{extraExample}</Text> : null}
+      {view.synonyms && show('synonyms') ? (
+        <Text style={[styles.forms, { color: palette.textSecondary }]}>
+          {t('flashcards.vocabulary.fields.synonyms')}: {view.synonyms}
+        </Text>
+      ) : null}
+      {view.mnemonic && show('mnemonic') ? (
+        <Text style={[styles.forms, { color: palette.textSecondary }]}>
+          {t('flashcards.vocabulary.fields.mnemonic')}: {view.mnemonic}
+        </Text>
+      ) : null}
     </View>
   );
 }

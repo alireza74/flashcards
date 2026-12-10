@@ -243,4 +243,30 @@ describe('lokales Datenbankschema', () => {
       expect(literal(back)).toBe(template.back);
     }
   });
+  it('Migration 10 legt Stil, Synonyme, Merkhilfe an, gleich wie die Server-Migration 20261210110000', () => {
+    const db = new DatabaseSync(':memory:');
+    LOCAL_DB_MIGRATIONS.forEach((sql) => db.exec(sql));
+    const rows = db
+      .prepare('SELECT id, ord, field_key, name FROM note_type_fields WHERE note_type_id = ? AND ord >= 17 ORDER BY ord')
+      .all(SYSTEM_NOTE_TYPE_IDS.vocabulary);
+    expect(rows).toEqual([
+      { id: '00000000-0000-4000-8000-000000000226', ord: 17, field_key: 'style', name: 'Stil' },
+      { id: '00000000-0000-4000-8000-000000000227', ord: 18, field_key: 'synonyms', name: 'Synonyme' },
+      { id: '00000000-0000-4000-8000-000000000228', ord: 19, field_key: 'mnemonic', name: 'Merkhilfe' },
+    ]);
+    expect(() => db.exec(LOCAL_DB_MIGRATIONS[9])).not.toThrow();
+
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require('node:fs') as { readFileSync(path: string, encoding: string): string };
+    const sql = fs.readFileSync(
+      `${__dirname}/../../../../../backend/supabase/migrations/20261210110000_vocabulary_extra_fields.sql`,
+      'utf8',
+    );
+    const vocabulary = SYSTEM_NOTE_TYPES.find((type) => type.key === 'vocabulary')!;
+    for (const field of vocabulary.fields.filter((f) => f.migration === 10)) {
+      expect(sql).toMatch(
+        new RegExp(`\\('${field.id}', null, '${vocabulary.id}', ${field.ord}, '${field.fieldKey}',\\s*'${field.name}'\\)`),
+      );
+    }
+  });
 });

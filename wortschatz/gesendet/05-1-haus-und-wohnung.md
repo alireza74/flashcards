@@ -4,80 +4,119 @@ art: vokabel
 ---
 
 ## Karte
-Wort: die Einrichtung
+Artikel: die
+Wort: Einrichtung
+Wortart: Nomen
+Plural: Einrichtungen
 Niveau: B2
 Bedeutung:
-- die Einrichtung, die Einrichtungen: اثاثیه، دکوراسیون *Die Einrichtung der Wohnung ist sehr modern.*
+- اثاثیه، دکوراسیون *Die Einrichtung der Wohnung ist sehr modern.*
 - مؤسسه، تأسیسات *Das Krankenhaus ist eine öffentliche Einrichtung.*
 
 ## Karte
-Wort: der Zaun
+Artikel: der
+Wort: Zaun
+Wortart: Nomen
+Plural: Zäune
 Niveau: B2
 Bedeutung:
-- der Zaun, die Zäune: نرده، حصار *Der Hund springt über den Zaun.*
+- نرده، حصار *Der Hund springt über den Zaun.*
 
 ## Karte
-Wort: das Grundstück
+Artikel: das
+Wort: Grundstück
+Wortart: Nomen
+Plural: Grundstücke
 Niveau: B2
 Bedeutung:
-- das Grundstück, die Grundstücke: زمین، قطعه ملک *Sie haben ein Grundstück am Stadtrand gekauft.*
+- زمین، قطعه ملک *Sie haben ein Grundstück am Stadtrand gekauft.*
 
 ## Karte
-Wort: das Viertel
+Artikel: das
+Wort: Viertel
+Wortart: Nomen
+Plural: Viertel
 Niveau: B2
 Bedeutung:
-- das Viertel, die Viertel: محله *Wir wohnen in einem ruhigen Viertel.*
+- محله *Wir wohnen in einem ruhigen Viertel.*
 
 ## Karte
-Wort: das Wohnviertel
+Artikel: das
+Wort: Wohnviertel
+Wortart: Nomen
+Plural: Wohnviertel
 Niveau: B2
 Bedeutung:
-- das Wohnviertel, die Wohnviertel: منطقه مسکونی *Im Wohnviertel gibt es kaum Geschäfte.*
+- منطقه مسکونی *Im Wohnviertel gibt es kaum Geschäfte.*
 
 ## Karte
-Wort: das Reihenhaus
+Artikel: das
+Wort: Reihenhaus
+Wortart: Nomen
+Plural: Reihenhäuser
 Niveau: B2
 Bedeutung:
-- das Reihenhaus, die Reihenhäuser: خانه ردیفی *Sie haben ein Reihenhaus mit kleinem Garten.*
+- خانه ردیفی *Sie haben ein Reihenhaus mit kleinem Garten.*
 
 ## Karte
-Wort: der Dachboden
+Artikel: der
+Wort: Dachboden
+Wortart: Nomen
+Plural: Dachböden
 Niveau: B2
 Bedeutung:
-- der Dachboden, die Dachböden: زیر شیروانی *Die alten Sachen liegen auf dem Dachboden.*
+- زیر شیروانی *Die alten Sachen liegen auf dem Dachboden.*
 
 ## Karte
-Wort: das Treppenhaus
+Artikel: das
+Wort: Treppenhaus
+Wortart: Nomen
+Plural: Treppenhäuser
 Niveau: B2
 Bedeutung:
-- das Treppenhaus, die Treppenhäuser: راه‌پله ساختمان *Im Treppenhaus ist das Licht kaputt.*
+- راه‌پله ساختمان *Im Treppenhaus ist das Licht kaputt.*
 
 ## Karte
-Wort: die Wohnfläche
+Artikel: die
+Wort: Wohnfläche
+Wortart: Nomen
+Plural: Wohnflächen
 Niveau: C1
 Bedeutung:
-- die Wohnfläche, die Wohnflächen: متراژ مفید *Die Wohnung hat 80 Quadratmeter Wohnfläche.*
+- متراژ مفید *Die Wohnung hat 80 Quadratmeter Wohnfläche.*
 
 ## Karte
-Wort: der Grundriss
+Artikel: der
+Wort: Grundriss
+Wortart: Nomen
+Plural: Grundrisse
 Niveau: C1
 Bedeutung:
-- der Grundriss, die Grundrisse: نقشه طبقه *Der Grundriss der Wohnung ist sehr praktisch.*
+- نقشه طبقه *Der Grundriss der Wohnung ist sehr praktisch.*
 
 ## Karte
-Wort: die Eigentumswohnung
+Artikel: die
+Wort: Eigentumswohnung
+Wortart: Nomen
+Plural: Eigentumswohnungen
 Niveau: B2
 Bedeutung:
-- die Eigentumswohnung, die Eigentumswohnungen: آپارتمان ملکی *Sie haben eine Eigentumswohnung gekauft.*
+- آپارتمان ملکی *Sie haben eine Eigentumswohnung gekauft.*
 
 ## Karte
-Wort: das Eigenheim
+Artikel: das
+Wort: Eigenheim
+Wortart: Nomen
+Plural: Eigenheime
 Niveau: C1
 Bedeutung:
-- das Eigenheim, die Eigenheime: خانه شخصی *Der Traum vom Eigenheim wird immer teurer.*
+- خانه شخصی *Der Traum vom Eigenheim wird immer teurer.*
 
 ## Karte
-Wort: die Siedlung
+Artikel: die
+Wort: Siedlung
+Wortart: Nomen
+Plural: Siedlungen
 Niveau: C1
 Bedeutung:
-- die Siedlung, die Siedlungen: شهرک *Am Stadtrand entsteht eine neue Siedlung.*
+- شهرک *Am Stadtrand entsteht eine neue Siedlung.*

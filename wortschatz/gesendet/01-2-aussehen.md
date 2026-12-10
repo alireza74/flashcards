@@ -4,127 +4,172 @@ art: vokabel
 ---
 
 ## Karte
-Wort: der Schnurrbart
+Artikel: der
+Wort: Schnurrbart
+Wortart: Nomen
+Plural: Schnurrbärte
 Niveau: B2
 Bedeutung:
-- der Schnurrbart, die Schnurrbärte: سبیل *Mein Großvater trug einen dicken Schnurrbart.*
+- سبیل *Mein Großvater trug einen dicken Schnurrbart.*
 
 ## Karte
 Wort: nackt
+Wortart:
 Niveau: B2
 Bedeutung:
 - برهنه، لخت *Die Kinder liefen nackt am Strand herum.*
 
 ## Karte
-Wort: die Glatze
+Artikel: die
+Wort: Glatze
+Wortart: Nomen
+Plural: Glatzen
 Niveau: B2
 Bedeutung:
-- die Glatze, die Glatzen: سر طاس *Er hat schon mit 30 eine Glatze bekommen.*
+- سر طاس *Er hat schon mit 30 eine Glatze bekommen.*
 
 ## Karte
-Wort: die Sommersprosse
+Artikel: die
+Wort: Sommersprosse
+Wortart: Nomen
+Plural: Sommersprossen
 Niveau: C1
 Bedeutung:
-- die Sommersprosse, die Sommersprossen: کک‌مک *Im Sommer bekommt sie viele Sommersprossen.*
+- کک‌مک *Im Sommer bekommt sie viele Sommersprossen.*
 
 ## Karte
-Wort: die Falte
+Artikel: die
+Wort: Falte
+Wortart: Nomen
+Plural: Falten
 Niveau: B2
 Bedeutung:
-- die Falte, die Falten: چین و چروک *Mit dem Alter bekommt man Falten.*
+- چین و چروک *Mit dem Alter bekommt man Falten.*
 
 ## Karte
-Wort: die Narbe
+Artikel: die
+Wort: Narbe
+Wortart: Nomen
+Plural: Narben
 Niveau: B2
 Bedeutung:
-- die Narbe, die Narben: جای زخم *Er hat eine Narbe am Kinn.*
+- جای زخم *Er hat eine Narbe am Kinn.*
 
 ## Karte
-Wort: das Muttermal
+Artikel: das
+Wort: Muttermal
+Wortart: Nomen
+Plural: Muttermale
 Niveau: C1
 Bedeutung:
-- das Muttermal, die Muttermale: خال (روی پوست) *Lass das Muttermal vom Hautarzt untersuchen.*
+- خال (روی پوست) *Lass das Muttermal vom Hautarzt untersuchen.*
 
 ## Karte
 Wort: hager
+Wortart:
 Niveau: C1
 Bedeutung:
 - لاغر و استخوانی *Der alte Mann war groß und hager.*
 
 ## Karte
 Wort: stämmig
+Wortart:
 Niveau: C1
 Bedeutung:
 - تنومند، چهارشانه *Ein stämmiger Mann öffnete die Tür.*
 
 ## Karte
 Wort: mollig
+Wortart:
 Niveau: B2
 Bedeutung:
 - تپل *Als Kind war sie etwas mollig.*
 
 ## Karte
 Wort: gepflegt
+Wortart:
 Niveau: B2
 Bedeutung:
 - آراسته، مرتب *Er macht immer einen gepflegten Eindruck.*
 
 ## Karte
 Wort: ungepflegt
+Wortart:
 Niveau: B2
 Bedeutung:
 - ژولیده، نامرتب *Er erschien ungepflegt zum Vorstellungsgespräch.*
 
 ## Karte
-Wort: die Erscheinung
+Artikel: die
+Wort: Erscheinung
+Wortart: Nomen
+Plural: Erscheinungen
 Niveau: C1
 Bedeutung:
-- die Erscheinung, die Erscheinungen: ظاهر، سیما *Sie ist eine elegante Erscheinung.*
+- ظاهر، سیما *Sie ist eine elegante Erscheinung.*
 
 ## Karte
-Wort: die Gestalt
+Artikel: die
+Wort: Gestalt
+Wortart: Nomen
+Plural: Gestalten
 Niveau: B2
 Bedeutung:
-- die Gestalt, die Gestalten: هیکل، شبح *Im Dunkeln sah ich eine fremde Gestalt.*
+- هیکل، شبح *Im Dunkeln sah ich eine fremde Gestalt.*
 
 ## Karte
-Wort: die Statur
+Artikel: die
+Wort: Statur
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- die Statur (nur Singular): قد و قامت *Er ist von kräftiger Statur.*
+- قد و قامت *Er ist von kräftiger Statur.*
 
 ## Karte
-Wort: der Teint
+Artikel: der
+Wort: Teint
+Wortart: Nomen
+Plural: Teints
 Niveau: C1
 Bedeutung:
-- der Teint, die Teints: رنگ پوست صورت *Sie hat einen sehr hellen Teint.*
+- رنگ پوست صورت *Sie hat einen sehr hellen Teint.*
 
 ## Karte
 Wort: lockig
+Wortart:
 Niveau: B2
 Bedeutung:
 - فرفری، مجعد *Sie hat lange, lockige Haare.*
 
 ## Karte
-Wort: der Pony
+Artikel: der
+Wort: Pony
+Wortart: Nomen
+Plural: Ponys
 Niveau: B2
 Bedeutung:
-- der Pony, die Ponys: چتری مو *Sie hat sich einen Pony schneiden lassen.*
+- چتری مو *Sie hat sich einen Pony schneiden lassen.*
 
 ## Karte
-Wort: die Gesichtszüge
+Artikel: die
+Wort: Gesichtszüge
+Wortart: Nomen
+Plural: nur Plural
 Niveau: C1
 Bedeutung:
-- die Gesichtszüge (Plural): خطوط چهره *Er hat markante Gesichtszüge.*
+- خطوط چهره *Er hat markante Gesichtszüge.*
 
 ## Karte
 Wort: blass
+Wortart:
 Niveau: B2
 Bedeutung:
 - رنگ‌پریده *Du bist ganz blass, geht es dir nicht gut?*
 
 ## Karte
 Wort: unscheinbar
+Wortart:
 Niveau: C1
 Bedeutung:
 - معمولی، نه چندان به چشم آمدنی *Er war ein unscheinbarer, stiller Mann.*

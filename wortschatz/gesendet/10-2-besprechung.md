@@ -4,131 +4,179 @@ art: vokabel
 ---
 
 ## Karte
-Wort: die Agenda
+Artikel: die
+Wort: Agenda
+Wortart: Nomen
+Plural: Agenden
 Niveau: C1
 Bedeutung:
-- die Agenda, die Agenden: دستور جلسه *Was steht heute auf der Agenda?*
+- دستور جلسه *Was steht heute auf der Agenda?*
 
 ## Karte
-Wort: die Tagesordnung
+Artikel: die
+Wort: Tagesordnung
+Wortart: Nomen
+Plural: Tagesordnungen
 Niveau: C1
 Bedeutung:
-- die Tagesordnung, die Tagesordnungen: دستور جلسه *Punkt drei der Tagesordnung ist das Budget.*
-- an der Tagesordnung sein: امری عادی و روزمره بودن *Staus sind hier an der Tagesordnung.*
+- دستور جلسه *Punkt drei der Tagesordnung ist das Budget.*
+- [an der Tagesordnung sein] امری عادی و روزمره بودن *Staus sind hier an der Tagesordnung.*
 
 ## Karte
 Wort: wahrnehmen
+Wortart:
 Niveau: C1
 Bedeutung:
-- nahm wahr, hat wahrgenommen: einen Termin wahrnehmen: در قرار ملاقات حاضر شدن *Leider kann ich den Termin nicht wahrnehmen.*
+- [nahm wahr, hat wahrgenommen: einen Termin wahrnehmen] در قرار ملاقات حاضر شدن *Leider kann ich den Termin nicht wahrnehmen.*
 - درک کردن، متوجه شدن *Ich habe das Geräusch gar nicht wahrgenommen.*
 
 ## Karte
-Wort: der Tagungsraum
+Artikel: der
+Wort: Tagungsraum
+Wortart: Nomen
+Plural: Tagungsräume
 Niveau: C1
 Bedeutung:
-- der Tagungsraum, die Tagungsräume: اتاق جلسه *Die Besprechung findet im Tagungsraum statt.*
+- اتاق جلسه *Die Besprechung findet im Tagungsraum statt.*
 
 ## Karte
-Wort: die Rücksprache
+Artikel: die
+Wort: Rücksprache
+Wortart: Nomen
+Plural: Rücksprachen
 Niveau: C1
 Bedeutung:
-- die Rücksprache, die Rücksprachen: رایزنی، مشورت *Nach Rücksprache mit meinem Chef kann ich zusagen.*
+- رایزنی، مشورت *Nach Rücksprache mit meinem Chef kann ich zusagen.*
 
 ## Karte
-Wort: das Protokoll
+Artikel: das
+Wort: Protokoll
+Wortart: Nomen
+Plural: Protokolle
 Niveau: B2
 Bedeutung:
-- das Protokoll, die Protokolle: صورت‌جلسه *Wer schreibt heute das Protokoll?*
+- صورت‌جلسه *Wer schreibt heute das Protokoll?*
 
 ## Karte
-Wort: der Tagesordnungspunkt
+Artikel: der
+Wort: Tagesordnungspunkt
+Wortart: Nomen
+Plural: Tagesordnungspunkte
 Niveau: C1
 Bedeutung:
-- der Tagesordnungspunkt, die Tagesordnungspunkte: بند دستور جلسه *Kommen wir zum nächsten Tagesordnungspunkt.*
+- بند دستور جلسه *Kommen wir zum nächsten Tagesordnungspunkt.*
 
 ## Karte
 Wort: einwenden
+Wortart: Verb
+Formen: wandte ein, hat eingewandt
 Niveau: C1
 Bedeutung:
-- wandte ein, hat eingewandt: اعتراض کردن، ایراد گرفتن *Er wandte ein, dass das zu teuer sei.*
+- اعتراض کردن، ایراد گرفتن *Er wandte ein, dass das zu teuer sei.*
 
 ## Karte
-Wort: der Einwand
+Artikel: der
+Wort: Einwand
+Wortart: Nomen
+Plural: Einwände
 Niveau: C1
 Bedeutung:
-- der Einwand, die Einwände: اعتراض، ایراد *Gibt es Einwände?*
+- اعتراض، ایراد *Gibt es Einwände?*
 
 ## Karte
-Wort: der Konsens
+Artikel: der
+Wort: Konsens
+Wortart: Nomen
+Plural: Konsense
 Niveau: C1
 Bedeutung:
-- der Konsens, die Konsense: اجماع، توافق جمعی *Wir haben einen Konsens gefunden.*
+- اجماع، توافق جمعی *Wir haben einen Konsens gefunden.*
 
 ## Karte
 Wort: abstimmen
+Wortart:
 Niveau: B2
 Bedeutung:
 - رأی‌گیری کردن *Wir stimmen über den Vorschlag ab.*
-- sich abstimmen: هماهنگ کردن *Wir sollten uns vorher abstimmen.*
+- [sich abstimmen] هماهنگ کردن *Wir sollten uns vorher abstimmen.*
 
 ## Karte
 Wort: vertagen
+Wortart:
 Niveau: C1
 Bedeutung:
 - به تعویق انداختن (جلسه) *Die Sitzung wurde auf nächste Woche vertagt.*
 
 ## Karte
-Wort: die Sitzung
+Artikel: die
+Wort: Sitzung
+Wortart: Nomen
+Plural: Sitzungen
 Niveau: B2
 Bedeutung:
-- die Sitzung, die Sitzungen: جلسه *Die Sitzung dauerte drei Stunden.*
+- جلسه *Die Sitzung dauerte drei Stunden.*
 
 ## Karte
 Wort: leiten
+Wortart:
 Niveau: B2
 Bedeutung:
 - اداره کردن (جلسه، بخش) *Wer leitet die Besprechung?*
 
 ## Karte
 Wort: das Wort ergreifen
+Wortart: Wendung
+Formen: ergriff, hat ergriffen
 Niveau: C1
 Bedeutung:
-- ergriff, hat ergriffen: رشته سخن را به دست گرفتن *Am Ende ergriff die Direktorin das Wort.*
+- رشته سخن را به دست گرفتن *Am Ende ergriff die Direktorin das Wort.*
 
 ## Karte
 Wort: auf den Punkt bringen
+Wortart: Wendung
+Formen: brachte, hat gebracht
 Niveau: C1
 Bedeutung:
-- brachte, hat gebracht: خلاصه و دقیق گفتن *Sie hat das Problem auf den Punkt gebracht.*
+- خلاصه و دقیق گفتن *Sie hat das Problem auf den Punkt gebracht.*
 
 ## Karte
 Wort: abschweifen
+Wortart: Verb
+Formen: ist abgeschweift
 Niveau: C1
 Bedeutung:
-- ist abgeschweift: از موضوع منحرف شدن *Bitte nicht vom Thema abschweifen.*
+- از موضوع منحرف شدن *Bitte nicht vom Thema abschweifen.*
 
 ## Karte
-Wort: das Fazit
+Artikel: das
+Wort: Fazit
+Wortart: Nomen
+Plural: Fazits
 Niveau: C1
 Bedeutung:
-- das Fazit, die Fazits: نتیجه‌گیری *Mein Fazit: Das Projekt war ein Erfolg.*
+- نتیجه‌گیری *Mein Fazit: Das Projekt war ein Erfolg.*
 
 ## Karte
 Wort: zusammenfassen
+Wortart:
 Niveau: B2
 Bedeutung:
 - خلاصه کردن *Ich fasse kurz zusammen.*
 
 ## Karte
 Wort: festhalten
+Wortart: Verb
+Formen: hielt fest, hat festgehalten
 Niveau: C1
 Bedeutung:
-- hielt fest, hat festgehalten: ثبت کردن (در صورت‌جلسه) *Halten wir fest: Die Frist ist der 15. Mai.*
+- ثبت کردن (در صورت‌جلسه) *Halten wir fest: Die Frist ist der 15. Mai.*
 - محکم گرفتن *Halt dich gut fest!*
 
 ## Karte
-Wort: der Ansprechpartner
+Artikel: der
+Wort: Ansprechpartner
+Wortart: Nomen
+Plural: Ansprechpartner
 Niveau: B2
 Bedeutung:
-- der Ansprechpartner, die Ansprechpartner: فرد مسئول برای تماس *Herr Braun ist Ihr Ansprechpartner für alle Fragen.*
+- فرد مسئول برای تماس *Herr Braun ist Ihr Ansprechpartner für alle Fragen.*

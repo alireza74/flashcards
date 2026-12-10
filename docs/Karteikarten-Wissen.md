@@ -427,11 +427,47 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   ins Dateiformat kommt. Tests gruen (193); nicht im Browser geprueft, nicht committet.
   Server 10.12.2026: `20261210090000_review_source.sql` und `20261210100000_vocabulary_fields.sql` auf
   flashcards-staging eingespielt (`npx supabase db push --remote` im Ordner backend; CLI nur lokal installiert).
+  Baustein 3 gebaut 10.12.2026: Felder Stil (style), Synonyme (synonyms), Merkhilfe (mnemonic) auf Wortebene
+  (Freigabe Alireza), IDs ...226-228, ord 17-19, lokal Migration 10, Server `20261210110000_vocabulary_extra_fields.sql`
+  (auf flashcards-staging eingespielt 10.12.2026); Vorlagen unveraendert. Editor/Karte/Kartenteile/i18n fuer die drei Felder fehlen
+  noch (Sitzung Baustein 2 arbeitet am Editor, abgestimmt per Nachricht). Neues Dateiformat je Karte
+  (`send/vocabulary-file.ts`): Artikel, Wort, Wortart (deutsch: Nomen ... Wendung), Plural, Formen, Rektion,
+  Stil, Synonyme, Merkhilfe, Niveau, Schlagwoerter, Bedeutung `- [Zusatz] Uebersetzung *Beispiel*` (max 3).
+  Neu = Karte hat eine dieser Zeilen (Umwandler schreibt immer "Wortart:"); sonst altes Format.
+  `words:send` schreibt bei neuen Karten die Felder statt word/meaning; Duplikat-Text wie altes Wort
+  (Artikel + "sich" + Wort, `vocabularyQuestion`), damit gesendete Karten wiedererkannt werden.
+  Zerleger `study/vocabulary-convert.ts` (auch fuer Baustein 4): Nomen nur bei Artikel + ein grosses Wort;
+  "sich" + ein Wort = Verb mit Rektion sich; mehrere Woerter = Wendung (Wort bleibt ganz, auch Artikel +
+  Verbformen); Verb nur bei Formen mit hat/ist; Plural nur wenn erster Teil = altes Wort; "(nur Singular|ohne
+  Plural|kein Plural)" -> kein Plural, "(Plural|nur Plural)" -> nur Plural, bekannter Stil nach Komma -> Stil;
+  Formen der Bedeutung 2/3 nur wenn anders -> Zusatz. Wortart sonst leer (Entscheidung Alireza: nicht
+  zuordnen). Unklar = verlustfrei (Text in Zusatz 1) + Liste. Umwandler `npm run words:convert-files`
+  (Probelauf; `--write`), liest wortschatz/ und gesendet/ (nicht loeschen/), prueft jede Karte durch
+  Zuruecklesen (Felder, Niveau, Tags, Bereich, Duplikat-Schluessel gleich), Liste
+  `wortschatz/quelle/umwandlung-liste.md`. Probelauf: 2168 Karten, Nomen 1204, Verb 192, Wendung 74, leer 698,
+  unklar 12, alt gelassen 0. Dateien in wortschatz/gesendet umgeschrieben 10.12.2026 (Freigabe Alireza;
+  zurueck: `git checkout -- wortschatz/gesendet`). Tests gruen (211). Nicht committet.
+  Baustein 5 gebaut 10.12.2026 (vor Baustein 4, Freigabe Alireza): Artikel-Spiel (`study/games/article-game.ts`)
+  liest article/word/word_class/plural; alte Notizen (ohne article, word_class, sense1_translation) werden beim
+  Lesen mit `convertLegacyVocabulary` zerlegt (gleiche Regel wie die Umwandlung). Frage nur bei genau einem
+  Artikel, einem grossgeschriebenen Wort, Wortart Nomen oder leer, nicht "nur Plural" (alt jetzt auch
+  "(nur Plural)"). Mehrere Artikel in einer Notiz: auslassen (Entscheidung Alireza). Gleiches Nomen mit
+  verschiedenen Artikeln ueber alle Vokabeln: weiter auslassen. Abgleich mit den Dateien: alte und neue
+  Fassung ergeben dieselben 1187 Fragen. `splitArticle`/`isPluralOnly` ersetzt durch `nounOf`. Tests gruen
+  (212); nicht im Browser geprueft, nicht committet.
 - 10.12.2026 - Lokales Testkonto fest: `backend/supabase/seed.sql` legt einen bestaetigten Nutzer an
   (Adresse und Passwort oben in der Datei), laeuft bei `npx supabase db reset` automatisch; ohne Reset:
   `Get-Content supabase\seed.sql | docker exec -i supabase_db_flashcards psql -U postgres -d postgres`.
   Nur lokal (db push nimmt seed.sql nicht mit). Lokale Mails: http://127.0.0.1:54324 (nur bei laufender
   lokaler Supabase, Docker Desktop noetig). `.env.local` der App zeigt auf die lokale Supabase.
+  Docker kommt auf diesem PC von Rancher Desktop (Container Engine dockerd/moby), nicht Docker Desktop.
+- 10.12.2026 - Vokabelkarten: sichtbare Felder je Geraet einstellbar (Profil > Karten > /card-settings).
+  Editor: optionale Felder (`study/vocabulary-editor.ts`, EDITOR_ITEMS) nur, wenn eingeschaltet oder beim
+  Oeffnen schon gefuellt; Standard aus: Formen, Rektion, Zusatz. Lernkarte: Kartenteile aus `card-parts.ts`
+  (Speicherung `data/card-part-settings.ts`). Beides AsyncStorage, kein Abgleich. Tests gruen (198); nicht
+  committet, im Browser noch nicht geprueft.
+  Dazu Felder style/synonyms/mnemonic (Migration 10 aus Baustein 3) in Editor, Karte (Stil vorne neben
+  Wortart, Synonyme/Merkhilfe hinten klein), Kartenteile und Editor-Einstellung (Standard aus). Tests 211 gruen.
 - Kapitel Wortschatz B2-C2 (freigegeben 08.12.2026, Abschnitte je 20-50 Karten): 1 Mensch und Koerper,
   2 Gesundheit und Medizin, 3 Gefuehle und Charakter, 4 Beziehungen und Familie, 5 Wohnen, 6 Handwerk und Bau,
   7 Essen und Trinken, 8 Kleidung und Mode, 9 Arbeit und Beruf, 10 Buero und Kommunikation, 11 Wirtschaft,

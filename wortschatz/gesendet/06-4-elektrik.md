@@ -4,51 +4,71 @@ art: vokabel
 ---
 
 ## Karte
-Wort: die Sicherung
+Artikel: die
+Wort: Sicherung
+Wortart: Nomen
+Plural: Sicherungen
 Niveau: B2
 Bedeutung:
-- die Sicherung, die Sicherungen: فیوز *Die Sicherung ist rausgeflogen.*
+- فیوز *Die Sicherung ist rausgeflogen.*
 - پشتیبان (فایل)، ایمن‌سازی *Mach vorher eine Sicherung deiner Daten.*
 
 ## Karte
-Wort: die Spule
+Artikel: die
+Wort: Spule
+Wortart: Nomen
+Plural: Spulen
 Niveau: C1
 Bedeutung:
-- die Spule, die Spulen: سیم‌پیچ، قرقره *Die Spule erzeugt ein Magnetfeld.*
+- سیم‌پیچ، قرقره *Die Spule erzeugt ein Magnetfeld.*
 
 ## Karte
-Wort: die Wicklung
+Artikel: die
+Wort: Wicklung
+Wortart: Nomen
+Plural: Wicklungen
 Niveau: C2
 Bedeutung:
-- die Wicklung, die Wicklungen: سیم‌پیچی *Die Wicklung im Motor ist durchgebrannt.*
+- سیم‌پیچی *Die Wicklung im Motor ist durchgebrannt.*
 
 ## Karte
-Wort: der Kondensator
+Artikel: der
+Wort: Kondensator
+Wortart: Nomen
+Plural: Kondensatoren
 Niveau: C1
 Bedeutung:
-- der Kondensator, die Kondensatoren: خازن *Der Kondensator speichert elektrische Ladung.*
+- خازن *Der Kondensator speichert elektrische Ladung.*
 
 ## Karte
-Wort: der Widerstand
+Artikel: der
+Wort: Widerstand
+Wortart: Nomen
+Plural: Widerstände
 Niveau: B2
 Bedeutung:
-- der Widerstand, die Widerstände: مقاومت (الکتریکی) *Der Widerstand begrenzt den Strom.*
+- مقاومت (الکتریکی) *Der Widerstand begrenzt den Strom.*
 - مقاومت، مخالفت *Gegen das Projekt gibt es viel Widerstand.*
 
 ## Karte
-Wort: die Leiterplatte
+Artikel: die
+Wort: Leiterplatte
+Wortart: Nomen
+Plural: Leiterplatten
 Niveau: C2
 Bedeutung:
-- die Leiterplatte, die Leiterplatten: برد مدار چاپی *Auf der Leiterplatte ist ein Bauteil verbrannt.*
+- برد مدار چاپی *Auf der Leiterplatte ist ein Bauteil verbrannt.*
 
 ## Karte
 Wort: verdrahten
+Wortart:
 Niveau: C1
 Bedeutung:
 - سیم‌کشی کردن *Der Schaltschrank wird heute verdrahtet.*
 
 ## Karte
 Wort: abschirmen
+Wortart:
 Niveau: C1
 Bedeutung:
 - محافظت کردن، شیلد کردن (کابل) *Das Kabel ist gegen Störungen abgeschirmt.*
@@ -56,77 +76,108 @@ Bedeutung:
 
 ## Karte
 Wort: dreiadrig
+Wortart:
 Niveau: C2
 Bedeutung:
 - سه‌رشته (کابل) *Für den Herd brauchst du ein dreiadriges Kabel.*
 
 ## Karte
-Wort: die Kabeltrommel
+Artikel: die
+Wort: Kabeltrommel
+Wortart: Nomen
+Plural: Kabeltrommeln
 Niveau: C1
 Bedeutung:
-- die Kabeltrommel, die Kabeltrommeln: قرقره کابل *Ohne Kabeltrommel reicht der Strom nicht bis in den Garten.*
+- قرقره کابل *Ohne Kabeltrommel reicht der Strom nicht bis in den Garten.*
 
 ## Karte
-Wort: die Haspel
+Artikel: die
+Wort: Haspel
+Wortart: Nomen
+Plural: Haspeln
 Niveau: C2
 Bedeutung:
-- die Haspel, die Haspeln: قرقره *Wickle den Schlauch auf die Haspel.*
+- قرقره *Wickle den Schlauch auf die Haspel.*
 
 ## Karte
-Wort: der Stecker
+Artikel: der
+Wort: Stecker
+Wortart: Nomen
+Plural: Stecker
 Niveau: B2
 Bedeutung:
-- der Stecker, die Stecker: دوشاخه *Zieh den Stecker, bevor du das Gerät öffnest.*
+- دوشاخه *Zieh den Stecker, bevor du das Gerät öffnest.*
 
 ## Karte
-Wort: der Schalter
+Artikel: der
+Wort: Schalter
+Wortart: Nomen
+Plural: Schalter
 Niveau: B2
 Bedeutung:
-- der Schalter, die Schalter: کلید (برق) *Der Schalter ist neben der Tür.*
+- کلید (برق) *Der Schalter ist neben der Tür.*
 - باجه *Die Fahrkarten gibt es am Schalter.*
 
 ## Karte
-Wort: die Spannung
+Artikel: die
+Wort: Spannung
+Wortart: Nomen
+Plural: Spannungen
 Niveau: B2
 Bedeutung:
-- die Spannung, die Spannungen: ولتاژ *Die Leitung steht unter Spannung.*
+- ولتاژ *Die Leitung steht unter Spannung.*
 - تنش، هیجان *Die Spannung im Saal war groß.*
 
 ## Karte
-Wort: der Kurzschluss
+Artikel: der
+Wort: Kurzschluss
+Wortart: Nomen
+Plural: Kurzschlüsse
 Niveau: C1
 Bedeutung:
-- der Kurzschluss, die Kurzschlüsse: اتصال کوتاه *Ein Kurzschluss hat den Brand verursacht.*
+- اتصال کوتاه *Ein Kurzschluss hat den Brand verursacht.*
 
 ## Karte
 Wort: erden
+Wortart:
 Niveau: C2
 Bedeutung:
 - ارت کردن، اتصال به زمین دادن *Die Waschmaschine muss geerdet sein.*
 
 ## Karte
-Wort: die Leitung
+Artikel: die
+Wort: Leitung
+Wortart: Nomen
+Plural: Leitungen
 Niveau: B2
 Bedeutung:
-- die Leitung, die Leitungen: سیم، لوله، خط (برق، آب، تلفن) *In der Wand verlaufen Leitungen.*
+- سیم، لوله، خط (برق، آب، تلفن) *In der Wand verlaufen Leitungen.*
 - مدیریت *Sie übernimmt die Leitung der Abteilung.*
-- eine lange Leitung haben: دیرفهم بودن *Sorry, ich habe heute eine lange Leitung.*
+- [eine lange Leitung haben] دیرفهم بودن *Sorry, ich habe heute eine lange Leitung.*
 
 ## Karte
-Wort: der Stromausfall
+Artikel: der
+Wort: Stromausfall
+Wortart: Nomen
+Plural: Stromausfälle
 Niveau: B2
 Bedeutung:
-- der Stromausfall, die Stromausfälle: قطعی برق *Wegen eines Stromausfalls war die ganze Straße dunkel.*
+- قطعی برق *Wegen eines Stromausfalls war die ganze Straße dunkel.*
 
 ## Karte
-Wort: der Sicherungskasten
+Artikel: der
+Wort: Sicherungskasten
+Wortart: Nomen
+Plural: Sicherungskästen
 Niveau: C1
 Bedeutung:
-- der Sicherungskasten, die Sicherungskästen: جعبه فیوز *Der Sicherungskasten ist im Keller.*
+- جعبه فیوز *Der Sicherungskasten ist im Keller.*
 
 ## Karte
 Wort: durchbrennen
+Wortart: Verb
+Formen: brannte durch, ist durchgebrannt
 Niveau: C1
 Bedeutung:
-- brannte durch, ist durchgebrannt: سوختن (لامپ، فیوز) *Die Sicherung ist durchgebrannt.*
+- سوختن (لامپ، فیوز) *Die Sicherung ist durchgebrannt.*
 - (عامیانه) فرار کردن *Sie ist mit ihrem Freund durchgebrannt.*

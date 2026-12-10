@@ -4,64 +4,88 @@ art: vokabel
 ---
 
 ## Karte
-Wort: das Stäbchen
+Artikel: das
+Wort: Stäbchen
+Wortart: Nomen
+Plural: Stäbchen
 Niveau: C1
 Bedeutung:
-- das Stäbchen, die Stäbchen: چوب غذاخوری *Kannst du mit Stäbchen essen?*
+- چوب غذاخوری *Kannst du mit Stäbchen essen?*
 
 ## Karte
-Wort: das Besteck
+Artikel: das
+Wort: Besteck
+Wortart: Nomen
+Plural: Bestecke
 Niveau: B2
 Bedeutung:
-- das Besteck, die Bestecke: قاشق و چنگال و کارد *Das Besteck liegt neben dem Teller.*
+- قاشق و چنگال و کارد *Das Besteck liegt neben dem Teller.*
 
 ## Karte
-Wort: der Verzehr
+Artikel: der
+Wort: Verzehr
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- (ohne Plural): مصرف (خوردن و نوشیدن) *Nicht zum Verzehr geeignet.*
-- Mindestverzehr: حداقل سفارش *Am Wochenende gibt es einen Mindestverzehr von 20 Euro.*
+- مصرف (خوردن و نوشیدن) *Nicht zum Verzehr geeignet.*
+- [Mindestverzehr] حداقل سفارش *Am Wochenende gibt es einen Mindestverzehr von 20 Euro.*
 
 ## Karte
 Wort: einschenken
+Wortart:
 Niveau: C1
 Bedeutung:
 - ریختن (نوشیدنی در لیوان کسی) *Darf ich Ihnen noch Wein einschenken?*
-- jemandem reinen Wein einschenken: حقیقت را رک گفتن *Ich muss dir reinen Wein einschenken.*
+- [jemandem reinen Wein einschenken] حقیقت را رک گفتن *Ich muss dir reinen Wein einschenken.*
 
 ## Karte
 Wort: anrichten
+Wortart:
 Niveau: C1
 Bedeutung:
 - (غذا) در ظرف چیدن و آماده سرو کردن *Der Koch richtet das Essen auf dem Teller an.*
 - به بار آوردن (خسارت) *Der Sturm hat großen Schaden angerichtet.*
 
 ## Karte
-Wort: die Nachspeise
+Artikel: die
+Wort: Nachspeise
+Wortart: Nomen
+Plural: Nachspeisen
 Niveau: B2
 Bedeutung:
-- die Nachspeise, die Nachspeisen: دسر *Zur Nachspeise gibt es Eis.*
+- دسر *Zur Nachspeise gibt es Eis.*
 
 ## Karte
-Wort: der Wirt
+Artikel: der
+Wort: Wirt
+Wortart: Nomen
+Plural: Wirte
 Niveau: C1
 Bedeutung:
-- der Wirt, die Wirte: صاحب کافه یا رستوران *Der Wirt kennt alle Stammgäste.*
+- صاحب کافه یا رستوران *Der Wirt kennt alle Stammgäste.*
 
 ## Karte
-Wort: der Stammgast
+Artikel: der
+Wort: Stammgast
+Wortart: Nomen
+Plural: Stammgäste
 Niveau: C1
 Bedeutung:
-- der Stammgast, die Stammgäste: مشتری دائمی *Er ist hier seit Jahren Stammgast.*
+- مشتری دائمی *Er ist hier seit Jahren Stammgast.*
 
 ## Karte
-Wort: die Bewirtung
+Artikel: die
+Wort: Bewirtung
+Wortart: Nomen
+Plural: Bewirtungen
 Niveau: C1
 Bedeutung:
-- die Bewirtung, die Bewirtungen: پذیرایی *Vielen Dank für die freundliche Bewirtung!*
+- پذیرایی *Vielen Dank für die freundliche Bewirtung!*
 
 ## Karte
 Wort: bewirten
+Wortart:
 Niveau: C1
 Bedeutung:
 - پذیرایی کردن *Sie hat die Gäste mit persischem Essen bewirtet.*

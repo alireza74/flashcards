@@ -5,126 +5,173 @@ art: vokabel
 
 ## Karte
 Wort: heranwachsen
+Wortart: Verb
+Formen: wuchs heran, ist herangewachsen
 Niveau: C1
 Bedeutung:
-- wuchs heran, ist herangewachsen: رشد کردن، بالغ شدن *Die Kinder sind zu selbstständigen Menschen herangewachsen.*
+- رشد کردن، بالغ شدن *Die Kinder sind zu selbstständigen Menschen herangewachsen.*
 
 ## Karte
-Wort: die Lebenserwartung
+Artikel: die
+Wort: Lebenserwartung
+Wortart: Nomen
+Plural: kein Plural
 Niveau: B2
 Bedeutung:
-- die Lebenserwartung (nur Singular): امید به زندگی *Die Lebenserwartung steigt stetig.*
+- امید به زندگی *Die Lebenserwartung steigt stetig.*
 
 ## Karte
-Wort: die Lebensspanne
+Artikel: die
+Wort: Lebensspanne
+Wortart: Nomen
+Plural: Lebensspannen
 Niveau: C1
 Bedeutung:
-- die Lebensspanne, die Lebensspannen: طول عمر *In seiner kurzen Lebensspanne hat er viel erreicht.*
+- طول عمر *In seiner kurzen Lebensspanne hat er viel erreicht.*
 
 ## Karte
 Wort: angeboren
+Wortart:
 Niveau: C1
 Bedeutung:
 - مادرزادی *Er hat einen angeborenen Herzfehler.*
 
 ## Karte
-Wort: die Pubertät
+Artikel: die
+Wort: Pubertät
+Wortart: Nomen
+Plural: kein Plural
 Niveau: B2
 Bedeutung:
-- die Pubertät (nur Singular): سن بلوغ *In der Pubertät streiten Kinder oft mit ihren Eltern.*
+- سن بلوغ *In der Pubertät streiten Kinder oft mit ihren Eltern.*
 
 ## Karte
 Wort: pubertierend
+Wortart:
 Niveau: C1
 Bedeutung:
 - در سن بلوغ *Pubertierende Jugendliche brauchen viel Schlaf.*
 
 ## Karte
 Wort: schwängern
+Wortart:
 Niveau: C1
 Bedeutung:
 - حامله کردن *Er hat seine Freundin geschwängert.*
 
 ## Karte
-Wort: die Schwangerschaft
+Artikel: die
+Wort: Schwangerschaft
+Wortart: Nomen
+Plural: Schwangerschaften
 Niveau: B2
 Bedeutung:
-- die Schwangerschaft, die Schwangerschaften: بارداری *Während der Schwangerschaft trinkt sie keinen Alkohol.*
+- بارداری *Während der Schwangerschaft trinkt sie keinen Alkohol.*
 
 ## Karte
-Wort: die Entbindung
+Artikel: die
+Wort: Entbindung
+Wortart: Nomen
+Plural: Entbindungen
 Niveau: C1
 Bedeutung:
-- die Entbindung, die Entbindungen: زایمان *Die Entbindung verlief ohne Komplikationen.*
+- زایمان *Die Entbindung verlief ohne Komplikationen.*
 
 ## Karte
-Wort: das Neugeborene
+Artikel: das
+Wort: Neugeborene
+Wortart: Nomen
+Plural: Neugeborenen
 Niveau: B2
 Bedeutung:
-- das Neugeborene, die Neugeborenen: نوزاد *Das Neugeborene wog drei Kilo.*
+- نوزاد *Das Neugeborene wog drei Kilo.*
 
 ## Karte
-Wort: der Säugling
+Artikel: der
+Wort: Säugling
+Wortart: Nomen
+Plural: Säuglinge
 Niveau: C1
 Bedeutung:
-- der Säugling, die Säuglinge: نوزاد شیرخوار *Säuglinge schlafen bis zu 18 Stunden am Tag.*
+- نوزاد شیرخوار *Säuglinge schlafen bis zu 18 Stunden am Tag.*
 
 ## Karte
-Wort: der Heranwachsende
+Artikel: der
+Wort: Heranwachsende
+Wortart: Nomen
 Niveau: C1
 Bedeutung:
-- der/die Heranwachsende, die Heranwachsenden: نوجوان *Für Heranwachsende gibt es eigene Beratungsstellen.*
+- [der/die Heranwachsende, die Heranwachsenden] نوجوان *Für Heranwachsende gibt es eigene Beratungsstellen.*
 
 ## Karte
 Wort: volljährig
+Wortart:
 Niveau: B2
 Bedeutung:
 - به سن قانونی رسیده *Mit 18 ist man in Deutschland volljährig.*
 
 ## Karte
 Wort: minderjährig
+Wortart:
 Niveau: B2
 Bedeutung:
 - زیر سن قانونی *Minderjährige dürfen keinen Alkohol kaufen.*
 
 ## Karte
-Wort: das Erwachsenenalter
+Artikel: das
+Wort: Erwachsenenalter
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- das Erwachsenenalter (nur Singular): بزرگسالی *Viele Gewohnheiten bleiben bis ins Erwachsenenalter.*
+- بزرگسالی *Viele Gewohnheiten bleiben bis ins Erwachsenenalter.*
 
 ## Karte
-Wort: die Wechseljahre
+Artikel: die
+Wort: Wechseljahre
+Wortart: Nomen
+Plural: nur Plural
 Niveau: C1
 Bedeutung:
-- die Wechseljahre (Plural): یائسگی *Sie ist gerade in den Wechseljahren.*
+- یائسگی *Sie ist gerade in den Wechseljahren.*
 
 ## Karte
 Wort: altern
+Wortart:
 Niveau: B2
 Bedeutung:
 - پیر شدن *Die Bevölkerung in Europa altert.*
 
 ## Karte
 Wort: betagt
+Wortart:
 Niveau: C1
 Bedeutung:
 - سالخورده *Die betagte Dame lebt noch allein.*
 
 ## Karte
-Wort: der Greis
+Artikel: der
+Wort: Greis
+Wortart: Nomen
+Plural: Greise
 Niveau: C1
 Bedeutung:
-- der Greis, die Greise: پیرمرد فرتوت *Ein Greis saß auf der Parkbank.*
+- پیرمرد فرتوت *Ein Greis saß auf der Parkbank.*
 
 ## Karte
-Wort: der Lebensabend
+Artikel: der
+Wort: Lebensabend
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- der Lebensabend (nur Singular): دوران پیری *Sie verbringen ihren Lebensabend in Spanien.*
+- دوران پیری *Sie verbringen ihren Lebensabend in Spanien.*
 
 ## Karte
-Wort: die Erbanlage
+Artikel: die
+Wort: Erbanlage
+Wortart: Nomen
+Plural: Erbanlagen
 Niveau: C1
 Bedeutung:
-- die Erbanlage, die Erbanlagen: عامل ارثی، ژن *Die Krankheit hängt auch von den Erbanlagen ab.*
+- عامل ارثی، ژن *Die Krankheit hängt auch von den Erbanlagen ab.*

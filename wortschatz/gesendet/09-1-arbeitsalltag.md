@@ -4,153 +4,213 @@ art: vokabel
 ---
 
 ## Karte
-Wort: die Einführung
+Artikel: die
+Wort: Einführung
+Wortart: Nomen
+Plural: Einführungen
 Niveau: B2
 Bedeutung:
-- die Einführung, die Einführungen: معارفه و آموزش اولیه (همکار جدید) *Am ersten Tag bekommen neue Mitarbeiter eine Einführung.*
+- معارفه و آموزش اولیه (همکار جدید) *Am ersten Tag bekommen neue Mitarbeiter eine Einführung.*
 - معرفی، به کار گرفتن (محصول، قانون) *Die Einführung des Euro war 2002.*
 
 ## Karte
 Wort: einweisen
+Wortart: Verb
+Formen: wies ein, hat eingewiesen
 Niveau: C1
 Bedeutung:
-- wies ein, hat eingewiesen: آموزش دادن، توجیه کردن (برای یک کار) *Der Kollege weist mich in die neue Software ein.*
+- آموزش دادن، توجیه کردن (برای یک کار) *Der Kollege weist mich in die neue Software ein.*
 - بستری کردن *Er wurde ins Krankenhaus eingewiesen.*
 
 ## Karte
-Wort: die Einweisung
+Artikel: die
+Wort: Einweisung
+Wortart: Nomen
+Plural: Einweisungen
 Niveau: C1
 Bedeutung:
-- die Einweisung, die Einweisungen: آموزش اولیه، توجیه *Vor der Arbeit an der Maschine gibt es eine Einweisung.*
+- آموزش اولیه، توجیه *Vor der Arbeit an der Maschine gibt es eine Einweisung.*
 
 ## Karte
 Wort: instruieren
+Wortart:
 Niveau: C1
 Bedeutung:
 - آگاه کردن، دستورالعمل دادن *Die Mitarbeiter wurden genau instruiert.*
 
 ## Karte
-Wort: die Anweisung
+Artikel: die
+Wort: Anweisung
+Wortart: Nomen
+Plural: Anweisungen
 Niveau: B2
 Bedeutung:
-- die Anweisung, die Anweisungen: دستور، رهنمود *Halten Sie sich bitte an die Anweisungen.*
+- دستور، رهنمود *Halten Sie sich bitte an die Anweisungen.*
 
 ## Karte
-Wort: die Vertretung
+Artikel: die
+Wort: Vertretung
+Wortart: Nomen
+Plural: Vertretungen
 Niveau: B2
 Bedeutung:
-- die Vertretung, die Vertretungen: جانشین (در غیاب کسی) *Während meines Urlaubs übernimmt Frau Klein die Vertretung.*
+- جانشین (در غیاب کسی) *Während meines Urlaubs übernimmt Frau Klein die Vertretung.*
 - نمایندگی *Die Firma hat eine Vertretung in Teheran.*
 
 ## Karte
 Wort: vertreten
+Wortart: Verb
+Formen: vertrat, hat vertreten
 Niveau: B2
 Bedeutung:
-- vertrat, hat vertreten: جانشین کسی شدن *Kannst du mich morgen vertreten?*
+- جانشین کسی شدن *Kannst du mich morgen vertreten?*
 - نمایندگی کردن؛ (نظری را) داشتن *Er vertritt die Meinung, dass ...*
 
 ## Karte
 Wort: beauftragen
+Wortart:
 Niveau: C1
 Bedeutung:
 - مأمور کردن، سفارش دادن *Er ist vom Chef beauftragt, den Bericht zu schreiben.*
 
 ## Karte
-Wort: der Auftrag
+Artikel: der
+Wort: Auftrag
+Wortart: Nomen
+Plural: Aufträge
 Niveau: B2
 Bedeutung:
-- der Auftrag, die Aufträge: سفارش، مأموریت *Wir haben einen großen Auftrag bekommen.*
-- im Auftrag von: از طرف *Ich rufe im Auftrag von Herrn Müller an.*
+- سفارش، مأموریت *Wir haben einen großen Auftrag bekommen.*
+- [im Auftrag von] از طرف *Ich rufe im Auftrag von Herrn Müller an.*
 
 ## Karte
-Wort: der Vorgesetzte
+Artikel: der
+Wort: Vorgesetzte
+Wortart: Nomen
+Plural: Vorgesetzten
 Niveau: B2
 Bedeutung:
-- der Vorgesetzte, die Vorgesetzten: مافوق، رئیس *Wer ist hier Ihr Vorgesetzter?*
+- مافوق، رئیس *Wer ist hier Ihr Vorgesetzter?*
 
 ## Karte
-Wort: die Aufsicht
+Artikel: die
+Wort: Aufsicht
+Wortart: Nomen
+Plural: Aufsichten
 Niveau: C1
 Bedeutung:
-- die Aufsicht, die Aufsichten: نظارت، سرپرستی *Die Kinder stehen unter Aufsicht.*
+- نظارت، سرپرستی *Die Kinder stehen unter Aufsicht.*
 - ناظر *Fragen Sie die Aufsicht.*
 
 ## Karte
-Wort: der Vorgänger
+Artikel: der
+Wort: Vorgänger
+Wortart: Nomen
+Plural: Vorgänger
 Niveau: B2
 Bedeutung:
-- der Vorgänger, die Vorgänger: سلف، نفر قبلی *Mein Vorgänger hat mir alles übergeben.*
+- سلف، نفر قبلی *Mein Vorgänger hat mir alles übergeben.*
 
 ## Karte
-Wort: der Nachfolger
+Artikel: der
+Wort: Nachfolger
+Wortart: Nomen
+Plural: Nachfolger
 Niveau: B2
 Bedeutung:
-- der Nachfolger, die Nachfolger: جانشین (نفر بعدی) *Wir suchen einen Nachfolger für Herrn Weber.*
+- جانشین (نفر بعدی) *Wir suchen einen Nachfolger für Herrn Weber.*
 
 ## Karte
 Wort: kooperativ
+Wortart:
 Niveau: C1
 Bedeutung:
 - همکار، اهل همکاری *Die Zusammenarbeit war sehr kooperativ.*
 
 ## Karte
-Wort: die Betriebsfeier
+Artikel: die
+Wort: Betriebsfeier
+Wortart: Nomen
+Plural: Betriebsfeiern
 Niveau: B2
 Bedeutung:
-- die Betriebsfeier, die Betriebsfeiern: جشن محل کار *Auf der Betriebsfeier hat der Chef getanzt.*
+- جشن محل کار *Auf der Betriebsfeier hat der Chef getanzt.*
 
 ## Karte
-Wort: sich aufreiben
+Wort: aufreiben
+Wortart: Verb
+Formen: rieb sich auf, hat sich aufgerieben
+Rektion: sich
 Niveau: C2
 Bedeutung:
-- rieb sich auf, hat sich aufgerieben: خود را از پا درآوردن (با کار زیاد) *Sie reibt sich im Job völlig auf.*
+- خود را از پا درآوردن (با کار زیاد) *Sie reibt sich im Job völlig auf.*
 
 ## Karte
-Wort: die Vereinbarkeit
+Artikel: die
+Wort: Vereinbarkeit
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- (ohne Plural): سازگاری، قابل جمع بودن *Die Vereinbarkeit von Familie und Beruf ist schwierig.*
+- سازگاری، قابل جمع بودن *Die Vereinbarkeit von Familie und Beruf ist schwierig.*
 
 ## Karte
-Wort: die Schicht
+Artikel: die
+Wort: Schicht
+Wortart: Nomen
+Plural: Schichten
 Niveau: B2
 Bedeutung:
-- die Schicht, die Schichten: شیفت *Er arbeitet in der Nachtschicht.*
+- شیفت *Er arbeitet in der Nachtschicht.*
 - لایه؛ قشر *Eine dünne Schicht Staub liegt auf dem Tisch.*
 
 ## Karte
-Wort: die Frist
+Artikel: die
+Wort: Frist
+Wortart: Nomen
+Plural: Fristen
 Niveau: B2
 Bedeutung:
-- die Frist, die Fristen: مهلت *Die Frist endet am Freitag.*
+- مهلت *Die Frist endet am Freitag.*
 
 ## Karte
-Wort: die Arbeitsbelastung
+Artikel: die
+Wort: Arbeitsbelastung
+Wortart: Nomen
+Plural: Arbeitsbelastungen
 Niveau: C1
 Bedeutung:
-- die Arbeitsbelastung, die Arbeitsbelastungen: حجم و فشار کار *Die Arbeitsbelastung ist in letzter Zeit gestiegen.*
+- حجم و فشار کار *Die Arbeitsbelastung ist in letzter Zeit gestiegen.*
 
 ## Karte
 Wort: delegieren
+Wortart:
 Niveau: C1
 Bedeutung:
 - (کار) سپردن به دیگران *Eine gute Führungskraft kann Aufgaben delegieren.*
 
 ## Karte
-Wort: der Dienstweg
+Artikel: der
+Wort: Dienstweg
+Wortart: Nomen
+Plural: Dienstwege
 Niveau: C2
 Bedeutung:
-- der Dienstweg, die Dienstwege: مسیر اداری (سلسله‌مراتب) *Der Antrag muss den Dienstweg gehen.*
+- مسیر اداری (سلسله‌مراتب) *Der Antrag muss den Dienstweg gehen.*
 
 ## Karte
 Wort: einarbeiten
+Wortart:
 Niveau: C1
 Bedeutung:
-- sich einarbeiten: با کار جدید آشنا شدن *Ich muss mich erst in das Thema einarbeiten.*
-- jemanden einarbeiten: کسی را با کار آشنا کردن *Frau Schulz arbeitet den neuen Kollegen ein.*
+- [sich einarbeiten] با کار جدید آشنا شدن *Ich muss mich erst in das Thema einarbeiten.*
+- [jemanden einarbeiten] کسی را با کار آشنا کردن *Frau Schulz arbeitet den neuen Kollegen ein.*
 
 ## Karte
-Wort: die Zuständigkeit
+Artikel: die
+Wort: Zuständigkeit
+Wortart: Nomen
+Plural: Zuständigkeiten
 Niveau: C1
 Bedeutung:
-- die Zuständigkeit, die Zuständigkeiten: صلاحیت، حوزه مسئولیت *Das fällt nicht in meine Zuständigkeit.*
+- صلاحیت، حوزه مسئولیت *Das fällt nicht in meine Zuständigkeit.*

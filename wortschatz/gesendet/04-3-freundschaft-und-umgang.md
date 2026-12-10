@@ -5,86 +5,116 @@ art: vokabel
 
 ## Karte
 Wort: vergeben
+Wortart: Verb
+Formen: vergab, hat vergeben
 Niveau: B2
 Bedeutung:
-- vergab, hat vergeben: بخشیدن (گناه) *Ich habe ihm längst vergeben.*
+- بخشیدن (گناه) *Ich habe ihm längst vergeben.*
 - واگذار کردن، اعطا کردن *Der Auftrag wurde an eine andere Firma vergeben.*
 
 ## Karte
 Wort: einvernehmlich
+Wortart:
 Niveau: C1
 Bedeutung:
 - با توافق دوطرفه *Sie haben sich einvernehmlich getrennt.*
 
 ## Karte
 Wort: schonen
+Wortart:
 Niveau: C1
 Bedeutung:
 - ملاحظه کردن، مراقب بودن *Du solltest deine Stimme schonen.*
 
 ## Karte
-Wort: die Plauderei
+Artikel: die
+Wort: Plauderei
+Wortart: Nomen
+Plural: Plaudereien
 Niveau: C1
 Bedeutung:
-- die Plauderei, die Plaudereien: گپ، خوش و بش *Nach einer kurzen Plauderei gingen wir an die Arbeit.*
+- گپ، خوش و بش *Nach einer kurzen Plauderei gingen wir an die Arbeit.*
 
 ## Karte
 Wort: Kontakte knüpfen
+Wortart: Wendung
 Niveau: C1
 Bedeutung:
 - ارتباط برقرار کردن *Auf Messen kann man gut Kontakte knüpfen.*
 
 ## Karte
 Wort: verdanken
+Wortart:
 Niveau: C1
 Bedeutung:
 - مدیون بودن *Ich verdanke ihm mein Leben.*
 
 ## Karte
-Wort: der Kamerad
+Artikel: der
+Wort: Kamerad
+Wortart: Nomen
+Plural: Kameraden
 Niveau: C1
 Bedeutung:
-- der Kamerad, die Kameraden: همقطار، رفیق *Er traf seine alten Kameraden aus der Armee.*
+- همقطار، رفیق *Er traf seine alten Kameraden aus der Armee.*
 
 ## Karte
 Wort: auskommen
+Wortart: Verb
+Formen: kam aus, ist ausgekommen
 Niveau: B2
 Bedeutung:
-- kam aus, ist ausgekommen: کنار آمدن *Ich komme gut mit meinen Kollegen aus.*
+- کنار آمدن *Ich komme gut mit meinen Kollegen aus.*
 - سر کردن (با پول) *Mit 1000 Euro im Monat kommt er kaum aus.*
 
 ## Karte
-Wort: sich vertragen
+Wort: vertragen
+Wortart: Verb
+Formen: vertrug sich, hat sich vertragen
+Rektion: sich
 Niveau: B2
 Bedeutung:
-- vertrug sich, hat sich vertragen: با هم کنار آمدن *Die beiden Brüder vertragen sich wieder.*
+- با هم کنار آمدن *Die beiden Brüder vertragen sich wieder.*
 
 ## Karte
-Wort: sich versöhnen
+Wort: versöhnen
+Wortart: Verb
+Rektion: sich
 Niveau: B2
 Bedeutung:
 - آشتی کردن *Nach dem Streit haben wir uns schnell versöhnt.*
 
 ## Karte
 Wort: die Freundschaft schließen
+Wortart: Wendung
+Formen: schloss, hat geschlossen
 Niveau: B2
 Bedeutung:
-- schloss, hat geschlossen: دوست شدن *Im Urlaub haben wir Freundschaft mit einer Familie aus Italien geschlossen.*
+- دوست شدن *Im Urlaub haben wir Freundschaft mit einer Familie aus Italien geschlossen.*
 
 ## Karte
-Wort: der Bekanntenkreis
+Artikel: der
+Wort: Bekanntenkreis
+Wortart: Nomen
+Plural: Bekanntenkreise
 Niveau: C1
 Bedeutung:
-- der Bekanntenkreis, die Bekanntenkreise: دایره آشنایان *In meinem Bekanntenkreis gibt es viele Lehrer.*
+- دایره آشنایان *In meinem Bekanntenkreis gibt es viele Lehrer.*
 
 ## Karte
-Wort: die Rücksicht
+Artikel: die
+Wort: Rücksicht
+Wortart: Nomen
+Plural: kein Plural
 Niveau: B2
 Bedeutung:
-- die Rücksicht (nur Singular): ملاحظه *Nimm bitte Rücksicht auf die Nachbarn.*
+- ملاحظه *Nimm bitte Rücksicht auf die Nachbarn.*
 
 ## Karte
-Wort: die Hilfsbereitschaft
+Artikel: die
+Wort: Hilfsbereitschaft
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- die Hilfsbereitschaft (nur Singular): آمادگی برای کمک *Wir danken allen für ihre Hilfsbereitschaft.*
+- آمادگی برای کمک *Wir danken allen für ihre Hilfsbereitschaft.*

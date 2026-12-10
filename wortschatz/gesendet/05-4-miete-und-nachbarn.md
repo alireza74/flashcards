@@ -4,79 +4,116 @@ art: vokabel
 ---
 
 ## Karte
-Wort: der Anlieger
+Artikel: der
+Wort: Anlieger
+Wortart: Nomen
+Plural: Anlieger
 Niveau: C1
 Bedeutung:
-- der Anlieger, die Anlieger: ساکن محل (کنار خیابان) *Die Straße ist nur für Anlieger frei.*
+- ساکن محل (کنار خیابان) *Die Straße ist nur für Anlieger frei.*
 
 ## Karte
-Wort: der Bewohner
+Artikel: der
+Wort: Bewohner
+Wortart: Nomen
+Plural: Bewohner
 Niveau: B2
 Bedeutung:
-- der Bewohner, die Bewohner: ساکن *Alle Bewohner des Hauses mussten das Gebäude verlassen.*
+- ساکن *Alle Bewohner des Hauses mussten das Gebäude verlassen.*
 
 ## Karte
 Wort: zur Miete wohnen
+Wortart: Wendung
 Niveau: B2
 Bedeutung:
 - اجاره‌نشین بودن *Wohnen Sie zur Miete oder im Eigentum?*
 
 ## Karte
-Wort: die Kaltmiete
+Artikel: die
+Wort: Kaltmiete
+Wortart: Nomen
+Plural: Kaltmieten
 Niveau: C1
 Bedeutung:
-- die Kaltmiete, die Kaltmieten: اجاره بدون هزینه‌های جانبی *Die Kaltmiete beträgt 700 Euro.*
+- اجاره بدون هزینه‌های جانبی *Die Kaltmiete beträgt 700 Euro.*
 
 ## Karte
-Wort: die Warmmiete
+Artikel: die
+Wort: Warmmiete
+Wortart: Nomen
+Plural: Warmmieten
 Niveau: C1
 Bedeutung:
-- die Warmmiete, die Warmmieten: اجاره با هزینه‌های جانبی *Mit Heizung liegt die Warmmiete bei 900 Euro.*
+- اجاره با هزینه‌های جانبی *Mit Heizung liegt die Warmmiete bei 900 Euro.*
 
 ## Karte
-Wort: die Kündigungsfrist
+Artikel: die
+Wort: Kündigungsfrist
+Wortart: Nomen
+Plural: Kündigungsfristen
 Niveau: C1
 Bedeutung:
-- die Kündigungsfrist, die Kündigungsfristen: مهلت فسخ قرارداد *Die Kündigungsfrist beträgt drei Monate.*
+- مهلت فسخ قرارداد *Die Kündigungsfrist beträgt drei Monate.*
 
 ## Karte
-Wort: die Hausordnung
+Artikel: die
+Wort: Hausordnung
+Wortart: Nomen
+Plural: Hausordnungen
 Niveau: C1
 Bedeutung:
-- die Hausordnung, die Hausordnungen: مقررات ساختمان *Laut Hausordnung ist ab 22 Uhr Ruhe.*
+- مقررات ساختمان *Laut Hausordnung ist ab 22 Uhr Ruhe.*
 
 ## Karte
-Wort: die Ruhestörung
+Artikel: die
+Wort: Ruhestörung
+Wortart: Nomen
+Plural: Ruhestörungen
 Niveau: C1
 Bedeutung:
-- die Ruhestörung, die Ruhestörungen: برهم زدن آرامش *Die Nachbarn haben wegen Ruhestörung die Polizei gerufen.*
+- برهم زدن آرامش *Die Nachbarn haben wegen Ruhestörung die Polizei gerufen.*
 
 ## Karte
-Wort: der Makler
+Artikel: der
+Wort: Makler
+Wortart: Nomen
+Plural: Makler
 Niveau: B2
 Bedeutung:
-- der Makler, die Makler: بنگاهی، دلال *Wir haben die Wohnung über einen Makler gefunden.*
+- بنگاهی، دلال *Wir haben die Wohnung über einen Makler gefunden.*
 
 ## Karte
-Wort: die Provision
+Artikel: die
+Wort: Provision
+Wortart: Nomen
+Plural: Provisionen
 Niveau: C1
 Bedeutung:
-- die Provision, die Provisionen: کمیسیون *Der Makler verlangt zwei Monatsmieten Provision.*
+- کمیسیون *Der Makler verlangt zwei Monatsmieten Provision.*
 
 ## Karte
-Wort: die Besichtigung
+Artikel: die
+Wort: Besichtigung
+Wortart: Nomen
+Plural: Besichtigungen
 Niveau: B2
 Bedeutung:
-- die Besichtigung, die Besichtigungen: بازدید (خانه) *Zur Besichtigung kamen über 50 Leute.*
+- بازدید (خانه) *Zur Besichtigung kamen über 50 Leute.*
 
 ## Karte
-Wort: die Untermiete
+Artikel: die
+Wort: Untermiete
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- die Untermiete (nur Singular): اجاره دست دوم *Sie wohnt zur Untermiete bei einer älteren Dame.*
+- اجاره دست دوم *Sie wohnt zur Untermiete bei einer älteren Dame.*
 
 ## Karte
-Wort: die Mieterhöhung
+Artikel: die
+Wort: Mieterhöhung
+Wortart: Nomen
+Plural: Mieterhöhungen
 Niveau: C1
 Bedeutung:
-- die Mieterhöhung, die Mieterhöhungen: افزایش اجاره *Gegen die Mieterhöhung hat er Widerspruch eingelegt.*
+- افزایش اجاره *Gegen die Mieterhöhung hat er Widerspruch eingelegt.*

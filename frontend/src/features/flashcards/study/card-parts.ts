@@ -21,6 +21,7 @@ export const CARD_PARTS: Record<string, CardPart[]> = {
     { key: 'level' },
     { key: 'wordClass', fieldKeys: ['word_class'] },
     { key: 'government', fieldKeys: ['government'] },
+    { key: 'style', fieldKeys: ['style'] },
     { key: 'plural', fieldKeys: ['plural'] },
     // verb/noun/adjective forms (field "forms") and the forms in front of an old meaning line
     { key: 'forms', fieldKeys: ['forms'] },
@@ -28,6 +29,8 @@ export const CARD_PARTS: Record<string, CardPart[]> = {
     { key: 'translation', fieldKeys: senseFields('translation') },
     // example of each sense and the separate field "example"
     { key: 'example', fieldKeys: [...senseFields('example'), 'example'] },
+    { key: 'synonyms', fieldKeys: ['synonyms'] },
+    { key: 'mnemonic', fieldKeys: ['mnemonic'] },
   ],
   knowledge: [
     { key: 'explanation', fieldKeys: ['explanation'] },

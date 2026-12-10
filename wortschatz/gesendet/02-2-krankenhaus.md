@@ -4,81 +4,118 @@ art: vokabel
 ---
 
 ## Karte
-Wort: die Abtreibung
+Artikel: die
+Wort: Abtreibung
+Wortart: Nomen
+Plural: Abtreibungen
 Niveau: C1
 Bedeutung:
-- die Abtreibung, die Abtreibungen: سقط جنین *Über Abtreibung wird politisch heftig gestritten.*
+- سقط جنین *Über Abtreibung wird politisch heftig gestritten.*
 
 ## Karte
-Wort: die Aufnahme
+Artikel: die
+Wort: Aufnahme
+Wortart: Nomen
+Plural: Aufnahmen
 Niveau: B2
 Bedeutung:
-- die Aufnahme, die Aufnahmen: پذیرش (بیمارستان) *Melden Sie sich bitte zuerst an der Aufnahme.*
+- پذیرش (بیمارستان) *Melden Sie sich bitte zuerst an der Aufnahme.*
 - ضبط، عکس *Die Aufnahme ist leider unscharf.*
 
 ## Karte
-Wort: die Intensivstation
+Artikel: die
+Wort: Intensivstation
+Wortart: Nomen
+Plural: Intensivstationen
 Niveau: B2
 Bedeutung:
-- die Intensivstation, die Intensivstationen: بخش مراقبت‌های ویژه *Er liegt nach der Operation auf der Intensivstation.*
+- بخش مراقبت‌های ویژه *Er liegt nach der Operation auf der Intensivstation.*
 
 ## Karte
-Wort: der Eingriff
+Artikel: der
+Wort: Eingriff
+Wortart: Nomen
+Plural: Eingriffe
 Niveau: C1
 Bedeutung:
-- der Eingriff, die Eingriffe: عمل جراحی *Der Eingriff dauerte nur eine Stunde.*
+- عمل جراحی *Der Eingriff dauerte nur eine Stunde.*
 - دخالت *Das ist ein Eingriff in meine Privatsphäre.*
 
 ## Karte
-Wort: die Narkose
+Artikel: die
+Wort: Narkose
+Wortart: Nomen
+Plural: Narkosen
 Niveau: C1
 Bedeutung:
-- die Narkose, die Narkosen: بیهوشی *Die Operation findet unter Narkose statt.*
+- بیهوشی *Die Operation findet unter Narkose statt.*
 
 ## Karte
-Wort: der Chirurg
+Artikel: der
+Wort: Chirurg
+Wortart: Nomen
+Plural: Chirurgen
 Niveau: B2
 Bedeutung:
-- der Chirurg, die Chirurgen: جراح *Der Chirurg hat die Kugel entfernt.*
+- جراح *Der Chirurg hat die Kugel entfernt.*
 
 ## Karte
-Wort: die Visite
+Artikel: die
+Wort: Visite
+Wortart: Nomen
+Plural: Visiten
 Niveau: C1
 Bedeutung:
-- die Visite, die Visiten: ویزیت روزانه پزشک در بیمارستان *Bei der Visite kann ich den Arzt fragen.*
+- ویزیت روزانه پزشک در بیمارستان *Bei der Visite kann ich den Arzt fragen.*
 
 ## Karte
-Wort: die Station
+Artikel: die
+Wort: Station
+Wortart: Nomen
+Plural: Stationen
 Niveau: B2
 Bedeutung:
-- die Station, die Stationen: بخش (بیمارستان) *Sie arbeitet als Pflegerin auf der Kinderstation.*
+- بخش (بیمارستان) *Sie arbeitet als Pflegerin auf der Kinderstation.*
 
 ## Karte
-Wort: die Pflegekraft
+Artikel: die
+Wort: Pflegekraft
+Wortart: Nomen
+Plural: Pflegekräfte
 Niveau: B2
 Bedeutung:
-- die Pflegekraft, die Pflegekräfte: پرستار، مراقب *In vielen Kliniken fehlen Pflegekräfte.*
+- پرستار، مراقب *In vielen Kliniken fehlen Pflegekräfte.*
 
 ## Karte
-Wort: die Organspende
+Artikel: die
+Wort: Organspende
+Wortart: Nomen
+Plural: Organspenden
 Niveau: C1
 Bedeutung:
-- die Organspende, die Organspenden: اهدای عضو *Er hat einen Ausweis für Organspende.*
+- اهدای عضو *Er hat einen Ausweis für Organspende.*
 
 ## Karte
-Wort: der Rettungswagen
+Artikel: der
+Wort: Rettungswagen
+Wortart: Nomen
+Plural: Rettungswagen
 Niveau: B2
 Bedeutung:
-- der Rettungswagen, die Rettungswagen: آمبولانس *Der Rettungswagen war nach acht Minuten da.*
+- آمبولانس *Der Rettungswagen war nach acht Minuten da.*
 
 ## Karte
 Wort: beatmen
+Wortart:
 Niveau: C1
 Bedeutung:
 - تنفس مصنوعی دادن *Der Patient musste künstlich beatmet werden.*
 
 ## Karte
-Wort: die Bluttransfusion
+Artikel: die
+Wort: Bluttransfusion
+Wortart: Nomen
+Plural: Bluttransfusionen
 Niveau: C1
 Bedeutung:
-- die Bluttransfusion, die Bluttransfusionen: انتقال خون *Nach dem Unfall brauchte er eine Bluttransfusion.*
+- انتقال خون *Nach dem Unfall brauchte er eine Bluttransfusion.*

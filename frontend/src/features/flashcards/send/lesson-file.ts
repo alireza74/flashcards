@@ -18,10 +18,13 @@
 // Ohne Lektionstext: nur Karten, wie vor dem Baustein "Lektionen".
 // Vokabeldatei (Kopf "art: vokabel", optional "sprache: de"; "lektion" entfaellt): je Karte Wort, Niveau,
 // Bedeutung, optional Beispiel und Schlagwoerter (Komma); kein Lektionstext (docs/lernen/20-karten-senden.md).
+// Vokabelkarten im neuen Format (Artikel, Wortart, Plural, ... je eigene Zeile): send/vocabulary-file.ts.
 
 import { normalizeDedupeKey } from '../data/dedupe-key';
 import { localImageProblem } from '../study/lesson-images';
 import { findImageRefs, findQuizProblems } from '../study/rich-text';
+import { MAX_SENSES, senseKey } from '../study/vocabulary-fields';
+import { NEW_FORMAT_LABELS, readVocabularyFields, vocabularyQuestion } from './vocabulary-file';
 
 export type LessonCard = {
   /** Zeile von "## Karte" (fuer Meldungen) */
@@ -35,6 +38,13 @@ export type LessonCard = {
   level: string | null;
   /** Schlagwoerter (only vocabulary files), without spaces */
   tags: string[];
+  /**
+   * Vocabulary card in the new format: note fields (article, word, word_class, sense1_translation, ...);
+   * question is then the duplicate text ("die Filiale"), answer is empty. null = old format / knowledge card.
+   */
+  vocabularyFields?: Record<string, string> | null;
+  /** Card's own "Bereich" text as written (null = header area); the file converter writes it back */
+  areaText?: string | null;
 };
 
 /** Card kind of a file: knowledge = Fachkarte (default), vocabulary = Vokabel (header "art: vokabel"). */
@@ -73,7 +83,8 @@ export type LessonFile = {
 const CARD_START = /^##\s*Karte\b/i;
 const FIELD = /^(Bereich|Frage|Antwort|Erkl(?:ä|ae)rung|Quelle)\s*:\s?(.*)$/i;
 // Vocabulary files (art: vokabel): Wort -> question, Bedeutung -> answer, Beispiel -> explanation
-const VOCABULARY_FIELD = /^(Bereich|Wort|Niveau|Bedeutung|Beispiel|Schlagw(?:ö|oe)rter)\s*:\s?(.*)$/i;
+const VOCABULARY_FIELD =
+  /^(Bereich|Artikel|Wort|Wortart|Plural|Formen|Rektion|Stil|Synonyme|Merkhilfe|Niveau|Bedeutung|Beispiel|Schlagw(?:ö|oe)rter)\s*:\s?(.*)$/i;
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 const FENCE = /^\s*```/;
@@ -91,10 +102,12 @@ function isRealDate(year: number, month: number, day: number): boolean {
 // Zusammenfassung der Sitzung nach den Karten ("**Nicht aufgenommen:** ...") gehoert nicht zur letzten Karte
 const END_OF_CARDS = /^\*\*(Nicht aufgenommen|Anzahl)/i;
 
-type FieldName = 'area' | 'question' | 'answer' | 'explanation' | 'source' | 'level' | 'tags';
+// new vocabulary labels keep their lowercase label as name ('artikel', 'wortart', ...)
+type FieldName = 'area' | 'question' | 'answer' | 'explanation' | 'source' | 'level' | 'tags' | string;
 
 function fieldName(label: string): FieldName {
   const lower = label.toLowerCase();
+  if (NEW_FORMAT_LABELS.includes(lower)) return lower;
   if (lower === 'bereich') return 'area';
   if (lower === 'wort') return 'question';
   if (lower === 'bedeutung') return 'answer';
@@ -187,11 +200,20 @@ export function parseLessonFile(text: string): LessonFile {
     if (!current) return;
     const get = (name: FieldName) => trimBlock(current!.fields[name] ?? []);
     const areaText = get('area');
+    const newFormat = vocabulary && NEW_FORMAT_LABELS.some((label) => current!.fields[label] !== undefined);
+    let vocabularyFields: Record<string, string> | null = null;
+    if (newFormat) {
+      const raw: Record<string, string> = { wort: get('question'), bedeutung: get('answer') };
+      for (const label of NEW_FORMAT_LABELS) raw[label] = get(label);
+      const fieldProblems: string[] = [];
+      vocabularyFields = readVocabularyFields(raw, fieldProblems);
+      for (const problem of fieldProblems) problems.push(`Karte Zeile ${current!.line}: ${problem}`);
+    }
     const card: LessonCard = {
       line: current.line,
       areaPath: areaText ? parseAreaPath(areaText) : headerArea,
-      question: get('question'),
-      answer: get('answer'),
+      question: vocabularyFields ? vocabularyQuestion(vocabularyFields) : get('question'),
+      answer: vocabularyFields ? '' : get('answer'),
       explanation: get('explanation'),
       source: get('source'),
       level: get('level').toUpperCase() || null,
@@ -199,9 +221,14 @@ export function parseLessonFile(text: string): LessonFile {
         .split(',')
         .map((tag) => tag.trim().replace(/\s+/g, '_'))
         .filter((tag) => tag !== ''),
+      vocabularyFields,
+      areaText: areaText || null,
     };
     if (!card.question) problems.push(`Karte Zeile ${card.line}: ${questionLabel} fehlt`);
-    if (!card.answer) problems.push(`Karte Zeile ${card.line}: ${answerLabel} fehlt`);
+    if (vocabularyFields) {
+      const hasTranslation = Array.from({ length: MAX_SENSES }, (_, i) => vocabularyFields![senseKey(i + 1, 'translation')]);
+      if (!hasTranslation.some(Boolean)) problems.push(`Karte Zeile ${card.line}: ${answerLabel} fehlt`);
+    } else if (!card.answer) problems.push(`Karte Zeile ${card.line}: ${answerLabel} fehlt`);
     if (vocabulary && !card.level) problems.push(`Karte Zeile ${card.line}: Niveau fehlt`);
     if (card.level && !LEVELS.includes(card.level))
       problems.push(`Karte Zeile ${card.line}: Niveau "${card.level}" ungueltig (A1 bis C2)`);

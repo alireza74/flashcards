@@ -5,31 +5,40 @@ art: vokabel
 
 ## Karte
 Wort: stechen
+Wortart: Verb
+Formen: stach, hat gestochen
 Niveau: B2
 Bedeutung:
-- stach, hat gestochen: نیش زدن، سوراخ کردن *Ich bin von einer Wespe gestochen worden.*
+- نیش زدن، سوراخ کردن *Ich bin von einer Wespe gestochen worden.*
 
 ## Karte
 Wort: bewusstlos
+Wortart:
 Niveau: B2
 Bedeutung:
 - بیهوش *Nach dem Sturz war er kurz bewusstlos.*
 
 ## Karte
-Wort: die Blase
+Artikel: die
+Wort: Blase
+Wortart: Nomen
+Plural: Blasen
 Niveau: B2
 Bedeutung:
-- die Blase, die Blasen: تاول *Von den neuen Schuhen habe ich Blasen an den Füßen.*
+- تاول *Von den neuen Schuhen habe ich Blasen an den Füßen.*
 - مثانه *Er hat eine schwache Blase.*
 
 ## Karte
 Wort: anschwellen
+Wortart: Verb
+Formen: schwoll an, ist angeschwollen
 Niveau: C1
 Bedeutung:
-- schwoll an, ist angeschwollen: ورم کردن *Nach dem Stich ist mein Arm stark angeschwollen.*
+- ورم کردن *Nach dem Stich ist mein Arm stark angeschwollen.*
 
 ## Karte
 Wort: verdrehen
+Wortart:
 Niveau: C1
 Bedeutung:
 - پیچ دادن (عضو بدن) *Ich habe mir beim Joggen das Knie verdreht.*
@@ -37,49 +46,71 @@ Bedeutung:
 
 ## Karte
 Wort: verstauchen
+Wortart:
 Niveau: C1
 Bedeutung:
 - رگ‌به‌رگ شدن *Sie hat sich beim Volleyball den Fuß verstaucht.*
 
 ## Karte
-Wort: die Prellung
+Artikel: die
+Wort: Prellung
+Wortart: Nomen
+Plural: Prellungen
 Niveau: C1
 Bedeutung:
-- die Prellung, die Prellungen: کوفتگی *Er hat sich bei dem Sturz eine Prellung zugezogen.*
+- کوفتگی *Er hat sich bei dem Sturz eine Prellung zugezogen.*
 
 ## Karte
-Wort: der Knochenbruch
+Artikel: der
+Wort: Knochenbruch
+Wortart: Nomen
+Plural: Knochenbrüche
 Niveau: B2
 Bedeutung:
-- der Knochenbruch, die Knochenbrüche: شکستگی استخوان *Ein Knochenbruch heilt in etwa sechs Wochen.*
+- شکستگی استخوان *Ein Knochenbruch heilt in etwa sechs Wochen.*
 
 ## Karte
-Wort: die Platzwunde
+Artikel: die
+Wort: Platzwunde
+Wortart: Nomen
+Plural: Platzwunden
 Niveau: C1
 Bedeutung:
-- die Platzwunde, die Platzwunden: زخم پارگی *Er hat sich eine Platzwunde an der Stirn geholt.*
+- زخم پارگی *Er hat sich eine Platzwunde an der Stirn geholt.*
 
 ## Karte
-Wort: der Verband
+Artikel: der
+Wort: Verband
+Wortart: Nomen
+Plural: Verbände
 Niveau: B2
 Bedeutung:
-- der Verband, die Verbände: باند، پانسمان *Der Verband muss jeden Tag gewechselt werden.*
+- باند، پانسمان *Der Verband muss jeden Tag gewechselt werden.*
 - انجمن، اتحادیه *Er ist Mitglied im Sportverband.*
 
 ## Karte
-Wort: die Gehirnerschütterung
+Artikel: die
+Wort: Gehirnerschütterung
+Wortart: Nomen
+Plural: Gehirnerschütterungen
 Niveau: C1
 Bedeutung:
-- die Gehirnerschütterung, die Gehirnerschütterungen: ضربه مغزی *Nach dem Unfall hatte sie eine leichte Gehirnerschütterung.*
+- ضربه مغزی *Nach dem Unfall hatte sie eine leichte Gehirnerschütterung.*
 
 ## Karte
-Wort: der Bluterguss
+Artikel: der
+Wort: Bluterguss
+Wortart: Nomen
+Plural: Blutergüsse
 Niveau: C1
 Bedeutung:
-- der Bluterguss, die Blutergüsse: کبودی *Am Bein hat sich ein großer Bluterguss gebildet.*
+- کبودی *Am Bein hat sich ein großer Bluterguss gebildet.*
 
 ## Karte
-Wort: die Schürfwunde
+Artikel: die
+Wort: Schürfwunde
+Wortart: Nomen
+Plural: Schürfwunden
 Niveau: C1
 Bedeutung:
-- die Schürfwunde, die Schürfwunden: خراشیدگی پوست *Das Kind fiel vom Rad und hatte Schürfwunden an den Knien.*
+- خراشیدگی پوست *Das Kind fiel vom Rad und hatte Schürfwunden an den Knien.*

@@ -1,6 +1,7 @@
 // Eingebaute Notiztypen. Dieselben IDs und Inhalte legt die Supabase-Migration
 // backend/supabase/migrations/20261127161130_flashcards.sql an - bei Aenderungen beide Stellen anpassen.
-// Spaetere Aenderungen: je eine Server-Migration (z. B. 20261210100000_vocabulary_fields.sql).
+// Spaetere Aenderungen: je eine Server-Migration (z. B. 20261210100000_vocabulary_fields.sql,
+// 20261210110000_vocabulary_extra_fields.sql).
 
 export const SYSTEM_NOTE_TYPE_IDS = {
   basic: '00000000-0000-4000-8000-000000000101',
@@ -174,6 +175,10 @@ export const SYSTEM_NOTE_TYPES: SystemNoteType[] = [
       { id: '00000000-0000-4000-8000-000000000215', ord: 6, fieldKey: 'forms', name: 'Formen', migration: 9 },
       { id: '00000000-0000-4000-8000-000000000216', ord: 7, fieldKey: 'government', name: 'Rektion', migration: 9 },
       ...VOCAB_SENSE_FIELDS,
+      // migration 10: word level extras (not in the text templates; the vocabulary card shows them)
+      { id: '00000000-0000-4000-8000-000000000226', ord: 17, fieldKey: 'style', name: 'Stil', migration: 10 },
+      { id: '00000000-0000-4000-8000-000000000227', ord: 18, fieldKey: 'synonyms', name: 'Synonyme', migration: 10 },
+      { id: '00000000-0000-4000-8000-000000000228', ord: 19, fieldKey: 'mnemonic', name: 'Merkhilfe', migration: 10 },
     ],
     templates: [
       {

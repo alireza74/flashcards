@@ -4,14 +4,18 @@ art: vokabel
 ---
 
 ## Karte
-Wort: die Baustelle
+Artikel: die
+Wort: Baustelle
+Wortart: Nomen
+Plural: Baustellen
 Niveau: B2
 Bedeutung:
-- die Baustelle, die Baustellen: محل ساخت‌وساز *Auf der Baustelle muss man einen Helm tragen.*
+- محل ساخت‌وساز *Auf der Baustelle muss man einen Helm tragen.*
 - محل تعمیرات جاده *Wegen einer Baustelle gibt es Stau.*
 
 ## Karte
 Wort: errichten
+Wortart:
 Niveau: C1
 Bedeutung:
 - احداث کردن، برپا کردن *Hier soll ein neues Einkaufszentrum errichtet werden.*
@@ -19,6 +23,7 @@ Bedeutung:
 
 ## Karte
 Wort: verankern
+Wortart:
 Niveau: C1
 Bedeutung:
 - محکم کردن، مهار کردن *Das Regal muss in der Wand verankert werden.*
@@ -26,19 +31,23 @@ Bedeutung:
 
 ## Karte
 Wort: befestigen
+Wortart:
 Niveau: B2
 Bedeutung:
 - محکم کردن، وصل کردن *Wir haben das Schild an der Tür befestigt.*
 
 ## Karte
 Wort: anbringen
+Wortart: Verb
+Formen: brachte an, hat angebracht
 Niveau: B2
 Bedeutung:
-- brachte an, hat angebracht: نصب کردن، وصل کردن *Der Elektriker hat die Lampe an der Decke angebracht.*
+- نصب کردن، وصل کردن *Der Elektriker hat die Lampe an der Decke angebracht.*
 - مطرح کردن (انتقاد، پیشنهاد) *Darf ich noch eine Bemerkung anbringen?*
 
 ## Karte
 Wort: rekonstruieren
+Wortart:
 Niveau: C1
 Bedeutung:
 - بازسازی کردن (به شکل اصلی) *Das zerstörte Schloss wurde originalgetreu rekonstruiert.*
@@ -46,127 +55,176 @@ Bedeutung:
 
 ## Karte
 Wort: isolieren
+Wortart:
 Niveau: B2
 Bedeutung:
 - عایق‌بندی کردن *Das Dach muss besser isoliert werden.*
 - جدا کردن، منزوی کردن *Er fühlt sich in der neuen Stadt isoliert.*
 
 ## Karte
-Wort: die Dämmung
+Artikel: die
+Wort: Dämmung
+Wortart: Nomen
+Plural: Dämmungen
 Niveau: C1
 Bedeutung:
-- die Dämmung, die Dämmungen: عایق‌کاری (حرارتی، صوتی) *Eine gute Dämmung spart Heizkosten.*
+- عایق‌کاری (حرارتی، صوتی) *Eine gute Dämmung spart Heizkosten.*
 
 ## Karte
 Wort: fliesen
+Wortart:
 Niveau: C1
 Bedeutung:
 - کاشی‌کاری کردن *Das Bad wird nächste Woche gefliest.*
 
 ## Karte
-Wort: die Fliese
+Artikel: die
+Wort: Fliese
+Wortart: Nomen
+Plural: Fliesen
 Niveau: B2
 Bedeutung:
-- die Fliese, die Fliesen: کاشی *Im Bad sind weiße Fliesen.*
+- کاشی *Im Bad sind weiße Fliesen.*
 
 ## Karte
-Wort: der Kran
+Artikel: der
+Wort: Kran
+Wortart: Nomen
+Plural: Kräne
 Niveau: B2
 Bedeutung:
-- der Kran, die Kräne: جرثقیل *Ein Kran hebt die Betonteile auf das Dach.*
+- جرثقیل *Ein Kran hebt die Betonteile auf das Dach.*
 
 ## Karte
-Wort: der Brückenkran
+Artikel: der
+Wort: Brückenkran
+Wortart: Nomen
+Plural: Brückenkräne
 Niveau: C2
 Bedeutung:
-- der Brückenkran, die Brückenkräne: جرثقیل سقفی *In der Halle bewegt ein Brückenkran die schweren Teile.*
+- جرثقیل سقفی *In der Halle bewegt ein Brückenkran die schweren Teile.*
 
 ## Karte
-Wort: das Gerüst
+Artikel: das
+Wort: Gerüst
+Wortart: Nomen
+Plural: Gerüste
 Niveau: C1
 Bedeutung:
-- das Gerüst, die Gerüste: داربست *Die Maler stehen auf einem Gerüst.*
+- داربست *Die Maler stehen auf einem Gerüst.*
 - چارچوب، اسکلت (متن، طرح) *Das Gerüst für den Vortrag steht schon.*
 
 ## Karte
-Wort: das Fundament
+Artikel: das
+Wort: Fundament
+Wortart: Nomen
+Plural: Fundamente
 Niveau: C1
 Bedeutung:
-- das Fundament, die Fundamente: پی، فونداسیون *Zuerst wird das Fundament gegossen.*
+- پی، فونداسیون *Zuerst wird das Fundament gegossen.*
 - پایه، اساس *Vertrauen ist das Fundament jeder Beziehung.*
 
 ## Karte
-Wort: der Rohbau
+Artikel: der
+Wort: Rohbau
+Wortart: Nomen
+Plural: Rohbauten
 Niveau: C1
 Bedeutung:
-- der Rohbau, die Rohbauten: سفت‌کاری، اسکلت ساختمان *Der Rohbau ist fertig, jetzt kommt der Innenausbau.*
+- سفت‌کاری، اسکلت ساختمان *Der Rohbau ist fertig, jetzt kommt der Innenausbau.*
 
 ## Karte
-Wort: der Bauherr
+Artikel: der
+Wort: Bauherr
+Wortart: Nomen
+Plural: Bauherren
 Niveau: C1
 Bedeutung:
-- der Bauherr, die Bauherren: کارفرمای ساختمان، صاحب‌کار *Der Bauherr will das Haus bis Sommer fertig haben.*
+- کارفرمای ساختمان، صاحب‌کار *Der Bauherr will das Haus bis Sommer fertig haben.*
 
 ## Karte
-Wort: die Baugenehmigung
+Artikel: die
+Wort: Baugenehmigung
+Wortart: Nomen
+Plural: Baugenehmigungen
 Niveau: C1
 Bedeutung:
-- die Baugenehmigung, die Baugenehmigungen: پروانه ساخت *Ohne Baugenehmigung darf man nicht bauen.*
+- پروانه ساخت *Ohne Baugenehmigung darf man nicht bauen.*
 
 ## Karte
-Wort: der Bauplan
+Artikel: der
+Wort: Bauplan
+Wortart: Nomen
+Plural: Baupläne
 Niveau: B2
 Bedeutung:
-- der Bauplan, die Baupläne: نقشه ساختمان *Der Architekt zeigt uns den Bauplan.*
+- نقشه ساختمان *Der Architekt zeigt uns den Bauplan.*
 
 ## Karte
-Wort: der Maurer
+Artikel: der
+Wort: Maurer
+Wortart: Nomen
+Plural: Maurer
 Niveau: B2
 Bedeutung:
-- der Maurer, die Maurer: بنّا *Der Maurer zieht die Wände hoch.*
+- بنّا *Der Maurer zieht die Wände hoch.*
 
 ## Karte
 Wort: mauern
+Wortart:
 Niveau: C1
 Bedeutung:
 - دیوار چیدن، بنایی کردن *Im Keller wird eine neue Wand gemauert.*
 - (در فوتبال) فقط دفاع کردن *Die Mannschaft hat das ganze Spiel nur gemauert.*
 
 ## Karte
-Wort: die Abrissbirne
+Artikel: die
+Wort: Abrissbirne
+Wortart: Nomen
+Plural: Abrissbirnen
 Niveau: C2
 Bedeutung:
-- die Abrissbirne, die Abrissbirnen: گلوله تخریب *Die Abrissbirne schlägt gegen die alte Fabrik.*
+- گلوله تخریب *Die Abrissbirne schlägt gegen die alte Fabrik.*
 
 ## Karte
 Wort: abreißen
+Wortart: Verb
+Formen: riss ab, hat abgerissen
 Niveau: B2
 Bedeutung:
-- riss ab, hat abgerissen: تخریب کردن (ساختمان) *Das alte Kino wird abgerissen.*
+- تخریب کردن (ساختمان) *Das alte Kino wird abgerissen.*
 - کندن *Er hat das Etikett abgerissen.*
-- ist abgerissen: قطع شدن *Der Kontakt ist nie abgerissen.*
+- [ist abgerissen] قطع شدن *Der Kontakt ist nie abgerissen.*
 
 ## Karte
-Wort: die Statik
+Artikel: die
+Wort: Statik
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C2
 Bedeutung:
-- (ohne Plural): ایستایی، محاسبات سازه *Bevor die Wand raus darf, muss die Statik geprüft werden.*
+- ایستایی، محاسبات سازه *Bevor die Wand raus darf, muss die Statik geprüft werden.*
 
 ## Karte
 Wort: tragend
+Wortart:
 Niveau: C1
 Bedeutung:
 - باربر (دیوار، ستون) *Das ist eine tragende Wand, die darfst du nicht entfernen.*
 - اصلی، محوری *Sie spielt eine tragende Rolle im Film.*
 
 ## Karte
-Wort: der Estrich
+Artikel: der
+Wort: Estrich
+Wortart: Nomen
+Plural: Estriche
 Niveau: C2
 Bedeutung:
-- der Estrich, die Estriche: کف‌سازی (ملات کف) *Der Estrich muss drei Wochen trocknen.*
+- کف‌سازی (ملات کف) *Der Estrich muss drei Wochen trocknen.*
 
 ## Karte
 Wort: verputzen
+Wortart:
 Niveau: C1
 Bedeutung:
 - گچ‌کاری یا سیمان‌کاری کردن (دیوار) *Die Fassade wird im Frühjahr neu verputzt.*

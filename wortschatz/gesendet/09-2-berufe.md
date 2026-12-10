@@ -4,116 +4,173 @@ art: vokabel
 ---
 
 ## Karte
-Wort: der Schreiner
+Artikel: der
+Wort: Schreiner
+Wortart: Nomen
+Plural: Schreiner
 Niveau: B2
 Bedeutung:
-- der Schreiner, die Schreiner: نجار (مبل و کابینت؛ در شمال: Tischler) *Der Schreiner baut uns eine neue Küche.*
+- نجار (مبل و کابینت؛ در شمال: Tischler) *Der Schreiner baut uns eine neue Küche.*
 
 ## Karte
-Wort: der Zimmermann
+Artikel: der
+Wort: Zimmermann
+Wortart: Nomen
+Plural: Zimmerleute
 Niveau: C1
 Bedeutung:
-- der Zimmermann, die Zimmerleute: نجار ساختمانی (سقف و اسکلت چوبی) *Die Zimmerleute bauen den Dachstuhl.*
+- نجار ساختمانی (سقف و اسکلت چوبی) *Die Zimmerleute bauen den Dachstuhl.*
 
 ## Karte
-Wort: der Schmied
+Artikel: der
+Wort: Schmied
+Wortart: Nomen
+Plural: Schmiede
 Niveau: C1
 Bedeutung:
-- der Schmied, die Schmiede: آهنگر *Der Schmied bearbeitet das heiße Eisen.*
-- Jeder ist seines Glückes Schmied.: هر کس خودش سازنده خوشبختی خودش است. *Du musst selbst handeln, jeder ist seines Glückes Schmied.*
+- آهنگر *Der Schmied bearbeitet das heiße Eisen.*
+- [Jeder ist seines Glückes Schmied.] هر کس خودش سازنده خوشبختی خودش است. *Du musst selbst handeln, jeder ist seines Glückes Schmied.*
 
 ## Karte
-Wort: der Pförtner
+Artikel: der
+Wort: Pförtner
+Wortart: Nomen
+Plural: Pförtner
 Niveau: C1
 Bedeutung:
-- der Pförtner, die Pförtner: دربان، نگهبان ورودی *Melden Sie sich bitte beim Pförtner.*
+- دربان، نگهبان ورودی *Melden Sie sich bitte beim Pförtner.*
 
 ## Karte
-Wort: der Klempner
+Artikel: der
+Wort: Klempner
+Wortart: Nomen
+Plural: Klempner
 Niveau: C1
 Bedeutung:
-- der Klempner, die Klempner: لوله‌کش *Wir brauchen einen Klempner, das Rohr ist undicht.*
+- لوله‌کش *Wir brauchen einen Klempner, das Rohr ist undicht.*
 
 ## Karte
-Wort: der Installateur
+Artikel: der
+Wort: Installateur
+Wortart: Nomen
+Plural: Installateure
 Niveau: C1
 Bedeutung:
-- der Installateur, die Installateure: تأسیسات‌کار (آب، گاز، گرمایش) *Der Installateur repariert die Heizung.*
+- تأسیسات‌کار (آب، گاز، گرمایش) *Der Installateur repariert die Heizung.*
 
 ## Karte
-Wort: der Dachdecker
+Artikel: der
+Wort: Dachdecker
+Wortart: Nomen
+Plural: Dachdecker
 Niveau: C1
 Bedeutung:
-- der Dachdecker, die Dachdecker: بام‌ساز *Nach dem Sturm kam der Dachdecker.*
+- بام‌ساز *Nach dem Sturm kam der Dachdecker.*
 
 ## Karte
-Wort: der Fliesenleger
+Artikel: der
+Wort: Fliesenleger
+Wortart: Nomen
+Plural: Fliesenleger
 Niveau: C1
 Bedeutung:
-- der Fliesenleger, die Fliesenleger: کاشی‌کار *Der Fliesenleger ist mit dem Bad fertig.*
+- کاشی‌کار *Der Fliesenleger ist mit dem Bad fertig.*
 
 ## Karte
-Wort: der Maler
+Artikel: der
+Wort: Maler
+Wortart: Nomen
+Plural: Maler
 Niveau: B2
 Bedeutung:
-- der Maler, die Maler: نقاش ساختمان؛ نقاش *Die Maler streichen das Treppenhaus.*
+- نقاش ساختمان؛ نقاش *Die Maler streichen das Treppenhaus.*
 
 ## Karte
-Wort: der Steuerberater
+Artikel: der
+Wort: Steuerberater
+Wortart: Nomen
+Plural: Steuerberater
 Niveau: C1
 Bedeutung:
-- der Steuerberater, die Steuerberater: مشاور مالیاتی *Mein Steuerberater macht die Steuererklärung.*
+- مشاور مالیاتی *Mein Steuerberater macht die Steuererklärung.*
 
 ## Karte
-Wort: der Gutachter
+Artikel: der
+Wort: Gutachter
+Wortart: Nomen
+Plural: Gutachter
 Niveau: C1
 Bedeutung:
-- der Gutachter, die Gutachter: کارشناس (رسمی) *Ein Gutachter hat den Schaden geschätzt.*
+- کارشناس (رسمی) *Ein Gutachter hat den Schaden geschätzt.*
 
 ## Karte
-Wort: der Sachbearbeiter
+Artikel: der
+Wort: Sachbearbeiter
+Wortart: Nomen
+Plural: Sachbearbeiter
 Niveau: B2
 Bedeutung:
-- der Sachbearbeiter, die Sachbearbeiter: کارشناس پرونده، کارمند مسئول *Ihr Sachbearbeiter meldet sich bei Ihnen.*
+- کارشناس پرونده، کارمند مسئول *Ihr Sachbearbeiter meldet sich bei Ihnen.*
 
 ## Karte
-Wort: die Führungskraft
+Artikel: die
+Wort: Führungskraft
+Wortart: Nomen
+Plural: Führungskräfte
 Niveau: C1
 Bedeutung:
-- die Führungskraft, die Führungskräfte: مدیر، نیروی مدیریتی *Das Seminar ist für Führungskräfte.*
+- مدیر، نیروی مدیریتی *Das Seminar ist für Führungskräfte.*
 
 ## Karte
-Wort: der Geschäftsführer
+Artikel: der
+Wort: Geschäftsführer
+Wortart: Nomen
+Plural: Geschäftsführer
 Niveau: B2
 Bedeutung:
-- der Geschäftsführer, die Geschäftsführer: مدیرعامل *Der Geschäftsführer hat die Zahlen vorgestellt.*
+- مدیرعامل *Der Geschäftsführer hat die Zahlen vorgestellt.*
 
 ## Karte
-Wort: der Selbstständige
+Artikel: der
+Wort: Selbstständige
+Wortart: Nomen
+Plural: Selbstständigen
 Niveau: B2
 Bedeutung:
-- der Selbstständige, die Selbstständigen: خویش‌فرما *Selbstständige müssen sich selbst versichern.*
+- خویش‌فرما *Selbstständige müssen sich selbst versichern.*
 
 ## Karte
-Wort: der Freiberufler
+Artikel: der
+Wort: Freiberufler
+Wortart: Nomen
+Plural: Freiberufler
 Niveau: C1
 Bedeutung:
-- der Freiberufler, die Freiberufler: شاغل آزاد (فریلنسر) *Als Freiberufler arbeitet sie für mehrere Firmen.*
+- شاغل آزاد (فریلنسر) *Als Freiberufler arbeitet sie für mehrere Firmen.*
 
 ## Karte
-Wort: der Beamte
+Artikel: der
+Wort: Beamte
+Wortart: Nomen
+Plural: Beamten
 Niveau: B2
 Bedeutung:
-- der Beamte, die Beamten: کارمند رسمی دولت *Lehrer sind in Bayern oft Beamte.*
+- کارمند رسمی دولت *Lehrer sind in Bayern oft Beamte.*
 
 ## Karte
-Wort: der Quereinsteiger
+Artikel: der
+Wort: Quereinsteiger
+Wortart: Nomen
+Plural: Quereinsteiger
 Niveau: C1
 Bedeutung:
-- der Quereinsteiger, die Quereinsteiger: کسی که از رشته دیگر وارد یک شغل می‌شود *Als Quereinsteiger ist er jetzt Lehrer.*
+- کسی که از رشته دیگر وارد یک شغل می‌شود *Als Quereinsteiger ist er jetzt Lehrer.*
 
 ## Karte
-Wort: der Fachkräftemangel
+Artikel: der
+Wort: Fachkräftemangel
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- (ohne Plural): کمبود نیروی متخصص *In der Pflege herrscht Fachkräftemangel.*
+- کمبود نیروی متخصص *In der Pflege herrscht Fachkräftemangel.*

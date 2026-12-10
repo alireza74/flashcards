@@ -5,108 +5,154 @@ art: vokabel
 
 ## Karte
 Wort: verwöhnen
+Wortart:
 Niveau: B2
 Bedeutung:
 - لوس کردن، ناز کسی را کشیدن *Als Kind wurde ich bei Krankheit immer verwöhnt.*
 
 ## Karte
 Wort: eine Familie gründen
+Wortart: Wendung
 Niveau: B2
 Bedeutung:
 - تشکیل خانواده دادن *Mit 30 möchte er eine Familie gründen.*
 
 ## Karte
-Wort: der Unterhalt
+Artikel: der
+Wort: Unterhalt
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- der Unterhalt (nur Singular): نفقه، خرجی *Nach der Scheidung zahlt er Unterhalt für die Kinder.*
+- نفقه، خرجی *Nach der Scheidung zahlt er Unterhalt für die Kinder.*
 
 ## Karte
-Wort: der Schwager
+Artikel: der
+Wort: Schwager
+Wortart: Nomen
+Plural: Schwager
 Niveau: B2
 Bedeutung:
-- der Schwager, die Schwager: برادرزن، برادرشوهر، شوهرخواهر *Mein Schwager hilft uns beim Umzug.*
+- برادرزن، برادرشوهر، شوهرخواهر *Mein Schwager hilft uns beim Umzug.*
 
 ## Karte
-Wort: die Schwägerin
+Artikel: die
+Wort: Schwägerin
+Wortart: Nomen
+Plural: Schwägerinnen
 Niveau: B2
 Bedeutung:
-- die Schwägerin, die Schwägerinnen: خواهرزن، خواهرشوهر، زن‌برادر *Meine Schwägerin wohnt in Hamburg.*
+- خواهرزن، خواهرشوهر، زن‌برادر *Meine Schwägerin wohnt in Hamburg.*
 
 ## Karte
-Wort: die Genealogie
+Artikel: die
+Wort: Genealogie
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C2
 Bedeutung:
-- die Genealogie (nur Singular): تبارشناسی *Er beschäftigt sich in seiner Freizeit mit Genealogie.*
+- تبارشناسی *Er beschäftigt sich in seiner Freizeit mit Genealogie.*
 
 ## Karte
-Wort: der Stammbaum
+Artikel: der
+Wort: Stammbaum
+Wortart: Nomen
+Plural: Stammbäume
 Niveau: C1
 Bedeutung:
-- der Stammbaum, die Stammbäume: شجره‌نامه *Wir haben unseren Stammbaum bis ins 18. Jahrhundert zurückverfolgt.*
+- شجره‌نامه *Wir haben unseren Stammbaum bis ins 18. Jahrhundert zurückverfolgt.*
 
 ## Karte
-Wort: die Waise
+Artikel: die
+Wort: Waise
+Wortart: Nomen
+Plural: Waisen
 Niveau: C1
 Bedeutung:
-- die Waise, die Waisen: یتیم *Nach dem Unfall war das Mädchen Waise.*
+- یتیم *Nach dem Unfall war das Mädchen Waise.*
 
 ## Karte
-Wort: der Vormund
+Artikel: der
+Wort: Vormund
+Wortart: Nomen
+Plural: Vormunde
 Niveau: C2
 Bedeutung:
-- der Vormund, die Vormunde: قیم، ولی *Das Gericht bestimmte einen Vormund für das Kind.*
+- قیم، ولی *Das Gericht bestimmte einen Vormund für das Kind.*
 
 ## Karte
 Wort: alleinerziehend
+Wortart:
 Niveau: B2
 Bedeutung:
 - سرپرست تنها (والد) *Sie ist alleinerziehend mit zwei Kindern.*
 
 ## Karte
-Wort: das Sorgerecht
+Artikel: das
+Wort: Sorgerecht
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- das Sorgerecht (nur Singular): حق حضانت *Nach der Trennung bekam die Mutter das Sorgerecht.*
+- حق حضانت *Nach der Trennung bekam die Mutter das Sorgerecht.*
 
 ## Karte
-Wort: die Adoption
+Artikel: die
+Wort: Adoption
+Wortart: Nomen
+Plural: Adoptionen
 Niveau: C1
 Bedeutung:
-- die Adoption, die Adoptionen: فرزندخواندگی *Die Adoption dauerte zwei Jahre.*
+- فرزندخواندگی *Die Adoption dauerte zwei Jahre.*
 
 ## Karte
-Wort: das Pflegekind
+Artikel: das
+Wort: Pflegekind
+Wortart: Nomen
+Plural: Pflegekinder
 Niveau: C1
 Bedeutung:
-- das Pflegekind, die Pflegekinder: فرزند تحت سرپرستی *Die Familie hat zwei Pflegekinder aufgenommen.*
+- فرزند تحت سرپرستی *Die Familie hat zwei Pflegekinder aufgenommen.*
 
 ## Karte
-Wort: der Nachwuchs
+Artikel: der
+Wort: Nachwuchs
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- der Nachwuchs (nur Singular): فرزند، نسل بعد *Bei unseren Nachbarn hat sich Nachwuchs angekündigt.*
+- فرزند، نسل بعد *Bei unseren Nachbarn hat sich Nachwuchs angekündigt.*
 
 ## Karte
-Wort: die Verwandtschaft
+Artikel: die
+Wort: Verwandtschaft
+Wortart: Nomen
+Plural: kein Plural
 Niveau: B2
 Bedeutung:
-- die Verwandtschaft (nur Singular): خویشاوندان *Zu Weihnachten kommt die ganze Verwandtschaft.*
+- خویشاوندان *Zu Weihnachten kommt die ganze Verwandtschaft.*
 
 ## Karte
-Wort: der Urenkel
+Artikel: der
+Wort: Urenkel
+Wortart: Nomen
+Plural: Urenkel
 Niveau: C1
 Bedeutung:
-- der Urenkel, die Urenkel: نتیجه (نوهٔ نوه) *Meine Oma hat schon drei Urenkel.*
+- نتیجه (نوهٔ نوه) *Meine Oma hat schon drei Urenkel.*
 
 ## Karte
-Wort: das Erbe
+Artikel: das
+Wort: Erbe
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- das Erbe (nur Singular): ارث، میراث *Sie hat ein großes Erbe angetreten.*
+- ارث، میراث *Sie hat ein großes Erbe angetreten.*
 
 ## Karte
 Wort: erben
+Wortart:
 Niveau: B2
 Bedeutung:
 - به ارث بردن *Er hat das Haus von seinem Großvater geerbt.*

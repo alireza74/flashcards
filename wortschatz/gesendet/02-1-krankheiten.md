@@ -5,140 +5,198 @@ art: vokabel
 
 ## Karte
 Wort: erbrechen
+Wortart: Verb
+Formen: erbrach, hat erbrochen
 Niveau: B2
 Bedeutung:
-- erbrach, hat erbrochen: استفراغ کردن *Er erbrach alles, was er gegessen hatte.*
+- استفراغ کردن *Er erbrach alles, was er gegessen hatte.*
 
 ## Karte
-Wort: sich übergeben
+Wort: übergeben
+Wortart: Verb
+Formen: übergab sich, hat sich übergeben
+Rektion: sich
 Niveau: B2
 Bedeutung:
-- übergab sich, hat sich übergeben: بالا آوردن *Mir war so schlecht, dass ich mich übergeben musste.*
+- بالا آوردن *Mir war so schlecht, dass ich mich übergeben musste.*
 
 ## Karte
-Wort: die Pest
+Artikel: die
+Wort: Pest
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- die Pest (nur Singular): طاعون *Im Mittelalter starben Millionen Menschen an der Pest.*
+- طاعون *Im Mittelalter starben Millionen Menschen an der Pest.*
 
 ## Karte
 Wort: schlapp
+Wortart:
 Niveau: B2
 Bedeutung:
 - بی‌حال، بی‌رمق *Nach der Grippe fühle ich mich noch ganz schlapp.*
 
 ## Karte
-Wort: das Rheuma
+Artikel: das
+Wort: Rheuma
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- das Rheuma (nur Singular): روماتیسم *Meine Oma leidet an Rheuma.*
+- روماتیسم *Meine Oma leidet an Rheuma.*
 
 ## Karte
 Wort: infizieren
+Wortart:
 Niveau: B2
 Bedeutung:
 - آلوده کردن، مبتلا کردن *Er hat sich im Urlaub mit einem Virus infiziert.*
 
 ## Karte
 Wort: anstecken
+Wortart:
 Niveau: B2
 Bedeutung:
 - مبتلا کردن (بیماری) *Ich habe mich bei meinem Sohn angesteckt.*
 - روشن کردن، آتش زدن *Sie steckte eine Kerze an.*
 
 ## Karte
-Wort: der Schwindel
+Artikel: der
+Wort: Schwindel
+Wortart: Nomen
+Plural: kein Plural
 Niveau: B2
 Bedeutung:
-- der Schwindel (nur Singular): سرگیجه *Seit gestern leide ich unter Schwindel.*
+- سرگیجه *Seit gestern leide ich unter Schwindel.*
 - کلاهبرداری، دروغ *Das ganze Angebot war ein Schwindel.*
 
 ## Karte
-Wort: das Symptom
+Artikel: das
+Wort: Symptom
+Wortart: Nomen
+Plural: Symptome
 Niveau: B2
 Bedeutung:
-- das Symptom, die Symptome: نشانه بیماری *Fieber ist ein typisches Symptom einer Grippe.*
+- نشانه بیماری *Fieber ist ein typisches Symptom einer Grippe.*
 
 ## Karte
-Wort: die Demenz
+Artikel: die
+Wort: Demenz
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- die Demenz (nur Singular): زوال عقل *Mit dem Alter steigt das Risiko für Demenz.*
+- زوال عقل *Mit dem Alter steigt das Risiko für Demenz.*
 
 ## Karte
 Wort: gelähmt
+Wortart:
 Niveau: C1
 Bedeutung:
 - فلج *Nach dem Unfall war er von der Hüfte abwärts gelähmt.*
 
 ## Karte
-Wort: die Querschnittslähmung
+Artikel: die
+Wort: Querschnittslähmung
+Wortart: Nomen
+Plural: Querschnittslähmungen
 Niveau: C2
 Bedeutung:
-- die Querschnittslähmung, die Querschnittslähmungen: فلج ناشی از آسیب نخاع *Nach dem Sturz hat er eine Querschnittslähmung.*
+- فلج ناشی از آسیب نخاع *Nach dem Sturz hat er eine Querschnittslähmung.*
 
 ## Karte
-Wort: der Erreger
+Artikel: der
+Wort: Erreger
+Wortart: Nomen
+Plural: Erreger
 Niveau: C1
 Bedeutung:
-- der Erreger, die Erreger: عامل بیماری *Der Erreger wird über die Luft übertragen.*
+- عامل بیماری *Der Erreger wird über die Luft übertragen.*
 
 ## Karte
-Wort: die Entzündung
+Artikel: die
+Wort: Entzündung
+Wortart: Nomen
+Plural: Entzündungen
 Niveau: B2
 Bedeutung:
-- die Entzündung, die Entzündungen: التهاب، عفونت *Ich habe eine Entzündung im Hals.*
+- التهاب، عفونت *Ich habe eine Entzündung im Hals.*
 
 ## Karte
 Wort: chronisch
+Wortart:
 Niveau: C1
 Bedeutung:
 - مزمن *Sie leidet an chronischen Rückenschmerzen.*
 
 ## Karte
-Wort: die Seuche
+Artikel: die
+Wort: Seuche
+Wortart: Nomen
+Plural: Seuchen
 Niveau: C1
 Bedeutung:
-- die Seuche, die Seuchen: بیماری همه‌گیر *Die Seuche breitete sich schnell aus.*
+- بیماری همه‌گیر *Die Seuche breitete sich schnell aus.*
 
 ## Karte
-Wort: der Ausschlag
+Artikel: der
+Wort: Ausschlag
+Wortart: Nomen
+Plural: Ausschläge
 Niveau: B2
 Bedeutung:
-- der Ausschlag, die Ausschläge: جوش و لک پوستی *Nach dem Medikament bekam er einen Ausschlag.*
+- جوش و لک پوستی *Nach dem Medikament bekam er einen Ausschlag.*
 
 ## Karte
-Wort: der Durchfall
+Artikel: der
+Wort: Durchfall
+Wortart: Nomen
+Plural: kein Plural
 Niveau: B2
 Bedeutung:
-- der Durchfall (nur Singular): اسهال *Das Kind hat seit zwei Tagen Durchfall.*
+- اسهال *Das Kind hat seit zwei Tagen Durchfall.*
 
 ## Karte
-Wort: die Verstopfung
+Artikel: die
+Wort: Verstopfung
+Wortart: Nomen
+Plural: Verstopfungen
 Niveau: B2
 Bedeutung:
-- die Verstopfung, die Verstopfungen: یبوست *Ballaststoffe helfen gegen Verstopfung.*
+- یبوست *Ballaststoffe helfen gegen Verstopfung.*
 
 ## Karte
-Wort: der Schlaganfall
+Artikel: der
+Wort: Schlaganfall
+Wortart: Nomen
+Plural: Schlaganfälle
 Niveau: B2
 Bedeutung:
-- der Schlaganfall, die Schlaganfälle: سکته مغزی *Nach dem Schlaganfall konnte er nicht mehr sprechen.*
+- سکته مغزی *Nach dem Schlaganfall konnte er nicht mehr sprechen.*
 
 ## Karte
-Wort: der Herzinfarkt
+Artikel: der
+Wort: Herzinfarkt
+Wortart: Nomen
+Plural: Herzinfarkte
 Niveau: B2
 Bedeutung:
-- der Herzinfarkt, die Herzinfarkte: سکته قلبی *Stress erhöht das Risiko für einen Herzinfarkt.*
+- سکته قلبی *Stress erhöht das Risiko für einen Herzinfarkt.*
 
 ## Karte
-Wort: die Lungenentzündung
+Artikel: die
+Wort: Lungenentzündung
+Wortart: Nomen
+Plural: Lungenentzündungen
 Niveau: B2
 Bedeutung:
-- die Lungenentzündung, die Lungenentzündungen: ذات‌الریه *Er liegt mit einer Lungenentzündung im Krankenhaus.*
+- ذات‌الریه *Er liegt mit einer Lungenentzündung im Krankenhaus.*
 
 ## Karte
-Wort: die Zuckerkrankheit
+Artikel: die
+Wort: Zuckerkrankheit
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- die Zuckerkrankheit (nur Singular): دیابت *Die Zuckerkrankheit ist weit verbreitet.*
+- دیابت *Die Zuckerkrankheit ist weit verbreitet.*

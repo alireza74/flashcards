@@ -5,79 +5,110 @@ art: vokabel
 
 ## Karte
 Wort: verdrängen
+Wortart:
 Niveau: C1
 Bedeutung:
 - سرکوب کردن (در ذهن)، از یاد بردن *Er hat die schlimmen Erlebnisse jahrelang verdrängt.*
 - کنار زدن، جای کسی را گرفتن *Das Smartphone hat die Digitalkamera verdrängt.*
 
 ## Karte
-Wort: die Erschöpfung
+Artikel: die
+Wort: Erschöpfung
+Wortart: Nomen
+Plural: kein Plural
 Niveau: B2
 Bedeutung:
-- die Erschöpfung (nur Singular): خستگی شدید، فرسودگی *Nach dem Marathon brach er vor Erschöpfung zusammen.*
+- خستگی شدید، فرسودگی *Nach dem Marathon brach er vor Erschöpfung zusammen.*
 
 ## Karte
-Wort: die Ermüdung
+Artikel: die
+Wort: Ermüdung
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- die Ermüdung (nur Singular): خستگی *Lange Autofahrten führen zu Ermüdung.*
+- خستگی *Lange Autofahrten führen zu Ermüdung.*
 
 ## Karte
-Wort: die Melancholie
+Artikel: die
+Wort: Melancholie
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- die Melancholie (nur Singular): اندوه، مالیخولیا *Im Herbst überkommt ihn oft eine leichte Melancholie.*
+- اندوه، مالیخولیا *Im Herbst überkommt ihn oft eine leichte Melancholie.*
 
 ## Karte
-Wort: das Burnout
+Artikel: das
+Wort: Burnout
+Wortart: Nomen
+Plural: Burnouts
 Niveau: B2
 Bedeutung:
-- das Burnout, die Burnouts: فرسودگی شغلی *Wegen eines Burnouts war er drei Monate krankgeschrieben.*
+- فرسودگی شغلی *Wegen eines Burnouts war er drei Monate krankgeschrieben.*
 
 ## Karte
-Wort: die Angststörung
+Artikel: die
+Wort: Angststörung
+Wortart: Nomen
+Plural: Angststörungen
 Niveau: C1
 Bedeutung:
-- die Angststörung, die Angststörungen: اختلال اضطراب *Mit einer Angststörung kann man oft nicht mehr allein einkaufen.*
+- اختلال اضطراب *Mit einer Angststörung kann man oft nicht mehr allein einkaufen.*
 
 ## Karte
-Wort: der Psychiater
+Artikel: der
+Wort: Psychiater
+Wortart: Nomen
+Plural: Psychiater
 Niveau: B2
 Bedeutung:
-- der Psychiater, die Psychiater: روان‌پزشک *Der Psychiater hat ihr Medikamente verschrieben.*
+- روان‌پزشک *Der Psychiater hat ihr Medikamente verschrieben.*
 
 ## Karte
-Wort: das Trauma
+Artikel: das
+Wort: Trauma
+Wortart: Nomen
+Plural: Traumata
 Niveau: C1
 Bedeutung:
-- das Trauma, die Traumata: آسیب روانی *Der Krieg hinterließ bei vielen ein Trauma.*
+- آسیب روانی *Der Krieg hinterließ bei vielen ein Trauma.*
 
 ## Karte
 Wort: traumatisiert
+Wortart:
 Niveau: C1
 Bedeutung:
 - دچار آسیب روانی *Die Kinder waren nach dem Unglück schwer traumatisiert.*
 
 ## Karte
 Wort: überfordert
+Wortart:
 Niveau: B2
 Bedeutung:
 - تحت فشار بیش از حد، از عهده برنیامده *Mit drei Kindern und Job ist sie völlig überfordert.*
 
 ## Karte
-Wort: der Nervenzusammenbruch
+Artikel: der
+Wort: Nervenzusammenbruch
+Wortart: Nomen
+Plural: Nervenzusammenbrüche
 Niveau: C1
 Bedeutung:
-- der Nervenzusammenbruch, die Nervenzusammenbrüche: فروپاشی عصبی *Nach dem Tod ihres Mannes erlitt sie einen Nervenzusammenbruch.*
+- فروپاشی عصبی *Nach dem Tod ihres Mannes erlitt sie einen Nervenzusammenbruch.*
 
 ## Karte
 Wort: seelisch
+Wortart:
 Niveau: C1
 Bedeutung:
 - روحی *Die Trennung war für ihn eine große seelische Belastung.*
 
 ## Karte
-Wort: die Essstörung
+Artikel: die
+Wort: Essstörung
+Wortart: Nomen
+Plural: Essstörungen
 Niveau: C1
 Bedeutung:
-- die Essstörung, die Essstörungen: اختلال خوردن *Viele junge Mädchen leiden an einer Essstörung.*
+- اختلال خوردن *Viele junge Mädchen leiden an einer Essstörung.*

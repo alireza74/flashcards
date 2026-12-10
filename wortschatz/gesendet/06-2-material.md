@@ -4,155 +4,221 @@ art: vokabel
 ---
 
 ## Karte
-Wort: die Ritze
+Artikel: die
+Wort: Ritze
+Wortart: Nomen
+Plural: Ritzen
 Niveau: C1
 Bedeutung:
-- die Ritze, die Ritzen: درز، شکاف باریک *Der Wind pfeift durch die Ritzen im Fenster.*
+- درز، شکاف باریک *Der Wind pfeift durch die Ritzen im Fenster.*
 
 ## Karte
-Wort: die Lücke
+Artikel: die
+Wort: Lücke
+Wortart: Nomen
+Plural: Lücken
 Niveau: B2
 Bedeutung:
-- die Lücke, die Lücken: شکاف، فاصله خالی *Zwischen den Brettern ist eine Lücke.*
+- شکاف، فاصله خالی *Zwischen den Brettern ist eine Lücke.*
 - کمبود، کاستی *Ich habe Lücken in Mathe.*
 
 ## Karte
-Wort: die Stange
+Artikel: die
+Wort: Stange
+Wortart: Nomen
+Plural: Stangen
 Niveau: B2
 Bedeutung:
-- die Stange, die Stangen: میله *Die Vorhänge hängen an einer Stange.*
-- jemandem die Stange halten: پشت کسی را گرفتن *Mein Freund hat mir immer die Stange gehalten.*
+- میله *Die Vorhänge hängen an einer Stange.*
+- [jemandem die Stange halten] پشت کسی را گرفتن *Mein Freund hat mir immer die Stange gehalten.*
 
 ## Karte
-Wort: das Blech
+Artikel: das
+Wort: Blech
+Wortart: Nomen
+Plural: Bleche
 Niveau: C1
 Bedeutung:
-- das Blech, die Bleche: ورق فلزی، حلبی *Das Dach ist mit Blech gedeckt.*
+- ورق فلزی، حلبی *Das Dach ist mit Blech gedeckt.*
 - سینی فر *Leg die Kekse auf das Blech.*
 
 ## Karte
-Wort: der Rost
+Artikel: der
+Wort: Rost
+Wortart: Nomen
+Plural: kein Plural
 Niveau: B2
 Bedeutung:
-- (ohne Plural): زنگ‌زدگی *Am Auto bildet sich schon Rost.*
-- der Rost, die Roste: توری کباب، شبکه *Die Würstchen liegen auf dem Rost.*
+- زنگ‌زدگی *Am Auto bildet sich schon Rost.*
+- [der Rost, die Roste] توری کباب، شبکه *Die Würstchen liegen auf dem Rost.*
 
 ## Karte
 Wort: rosten
+Wortart:
 Niveau: B2
 Bedeutung:
 - زنگ زدن *Das alte Fahrrad rostet im Garten.*
 
 ## Karte
-Wort: der Schlauch
+Artikel: der
+Wort: Schlauch
+Wortart: Nomen
+Plural: Schläuche
 Niveau: B2
 Bedeutung:
-- der Schlauch, die Schläuche: شیلنگ *Er gießt den Garten mit dem Schlauch.*
-- auf dem Schlauch stehen: چیزی را نفهمیدن (عامیانه) *Ich stehe gerade auf dem Schlauch, erklär es noch mal.*
+- شیلنگ *Er gießt den Garten mit dem Schlauch.*
+- [auf dem Schlauch stehen] چیزی را نفهمیدن (عامیانه) *Ich stehe gerade auf dem Schlauch, erklär es noch mal.*
 
 ## Karte
-Wort: die Scheibe
+Artikel: die
+Wort: Scheibe
+Wortart: Nomen
+Plural: Scheiben
 Niveau: B2
 Bedeutung:
-- die Scheibe, die Scheiben: شیشه (پنجره، ماشین) *Die Scheibe ist beschlagen.*
+- شیشه (پنجره، ماشین) *Die Scheibe ist beschlagen.*
 - ورقه، برش *Möchtest du eine Scheibe Käse?*
 - دیسک، صفحه گرد *Die Scheibe der Bremse ist abgenutzt.*
 
 ## Karte
-Wort: der Stock
+Artikel: der
+Wort: Stock
+Wortart: Nomen
+Plural: Stöcke
 Niveau: B2
 Bedeutung:
-- der Stock, die Stöcke: چوب‌دستی، عصا *Der alte Mann geht am Stock.*
-- der Stock (= das Stockwerk, die Stockwerke): طبقه *Wir wohnen im dritten Stock.*
+- چوب‌دستی، عصا *Der alte Mann geht am Stock.*
+- [der Stock (= das Stockwerk, die Stockwerke)] طبقه *Wir wohnen im dritten Stock.*
 
 ## Karte
-Wort: das Brett
+Artikel: das
+Wort: Brett
+Wortart: Nomen
+Plural: Bretter
 Niveau: B2
 Bedeutung:
-- das Brett, die Bretter: تخته *Er nagelt die Bretter zusammen.*
+- تخته *Er nagelt die Bretter zusammen.*
 
 ## Karte
-Wort: der Ziegel
+Artikel: der
+Wort: Ziegel
+Wortart: Nomen
+Plural: Ziegel
 Niveau: C1
 Bedeutung:
-- der Ziegel, die Ziegel: آجر؛ سفال سقف *Das Haus ist aus roten Ziegeln gebaut.*
+- آجر؛ سفال سقف *Das Haus ist aus roten Ziegeln gebaut.*
 
 ## Karte
-Wort: der Beton
+Artikel: der
+Wort: Beton
+Wortart: Nomen
+Plural: Betone
 Niveau: B2
 Bedeutung:
-- der Beton, die Betone: بتن *Die Wände sind aus Beton.*
+- بتن *Die Wände sind aus Beton.*
 
 ## Karte
-Wort: der Zement
+Artikel: der
+Wort: Zement
+Wortart: Nomen
+Plural: Zemente
 Niveau: C1
 Bedeutung:
-- der Zement, die Zemente: سیمان *Zement wird mit Sand und Wasser gemischt.*
+- سیمان *Zement wird mit Sand und Wasser gemischt.*
 
 ## Karte
-Wort: der Mörtel
+Artikel: der
+Wort: Mörtel
+Wortart: Nomen
+Plural: Mörtel
 Niveau: C1
 Bedeutung:
-- der Mörtel, die Mörtel: ملات *Die Steine werden mit Mörtel verbunden.*
+- ملات *Die Steine werden mit Mörtel verbunden.*
 
 ## Karte
-Wort: der Gips
+Artikel: der
+Wort: Gips
+Wortart: Nomen
+Plural: Gipse
 Niveau: C1
 Bedeutung:
-- der Gips, die Gipse: گچ *Die Löcher in der Wand füllt man mit Gips.*
+- گچ *Die Löcher in der Wand füllt man mit Gips.*
 - گچ (شکستگی) *Sein Arm ist noch in Gips.*
 
 ## Karte
-Wort: der Kleber
+Artikel: der
+Wort: Kleber
+Wortart: Nomen
+Plural: Kleber
 Niveau: B2
 Bedeutung:
-- der Kleber, die Kleber: چسب *Der Kleber muss eine Stunde trocknen.*
+- چسب *Der Kleber muss eine Stunde trocknen.*
 
 ## Karte
-Wort: das Klebeband
+Artikel: das
+Wort: Klebeband
+Wortart: Nomen
+Plural: Klebebänder
 Niveau: B2
 Bedeutung:
-- das Klebeband, die Klebebänder: نوار چسب *Klebe den Karton mit Klebeband zu.*
+- نوار چسب *Klebe den Karton mit Klebeband zu.*
 
 ## Karte
-Wort: der Draht
+Artikel: der
+Wort: Draht
+Wortart: Nomen
+Plural: Drähte
 Niveau: B2
 Bedeutung:
-- der Draht, die Drähte: سیم (فلزی) *Der Zaun ist aus Draht.*
-- auf Draht sein: سرحال و زرنگ بودن *Heute bist du aber auf Draht!*
+- سیم (فلزی) *Der Zaun ist aus Draht.*
+- [auf Draht sein] سرحال و زرنگ بودن *Heute bist du aber auf Draht!*
 
 ## Karte
-Wort: der Kunststoff
+Artikel: der
+Wort: Kunststoff
+Wortart: Nomen
+Plural: Kunststoffe
 Niveau: B2
 Bedeutung:
-- der Kunststoff, die Kunststoffe: پلاستیک، ماده مصنوعی *Das Gehäuse ist aus Kunststoff.*
+- پلاستیک، ماده مصنوعی *Das Gehäuse ist aus Kunststoff.*
 
 ## Karte
-Wort: der Stahl
+Artikel: der
+Wort: Stahl
+Wortart: Nomen
+Plural: Stähle
 Niveau: B2
 Bedeutung:
-- der Stahl, die Stähle: فولاد *Die Brücke ist aus Stahl.*
+- فولاد *Die Brücke ist aus Stahl.*
 
 ## Karte
-Wort: das Gewinde
+Artikel: das
+Wort: Gewinde
+Wortart: Nomen
+Plural: Gewinde
 Niveau: C2
 Bedeutung:
-- das Gewinde, die Gewinde: رزوه *Das Gewinde der Schraube ist kaputt.*
+- رزوه *Das Gewinde der Schraube ist kaputt.*
 
 ## Karte
-Wort: der Lack
+Artikel: der
+Wort: Lack
+Wortart: Nomen
+Plural: Lacke
 Niveau: B2
 Bedeutung:
-- der Lack, die Lacke: لاک، رنگ روغنی براق *Der Lack am Auto ist zerkratzt.*
+- لاک، رنگ روغنی براق *Der Lack am Auto ist zerkratzt.*
 
 ## Karte
 Wort: morsch
+Wortart:
 Niveau: C1
 Bedeutung:
 - پوسیده (چوب) *Die Balken sind morsch und müssen ersetzt werden.*
 
 ## Karte
 Wort: verzinkt
+Wortart:
 Niveau: C2
 Bedeutung:
 - گالوانیزه *Verzinkte Schrauben rosten nicht so schnell.*

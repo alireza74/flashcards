@@ -244,7 +244,10 @@ async function send(client: SupabaseClient, organizationId: string, plan: SendPl
         ? {
             // only template 0 (word in front) gets a card, see below
             note_type_id: SYSTEM_NOTE_TYPE_IDS.vocabulary,
-            fields: { word: note.card.question, meaning: note.card.answer, example: note.card.explanation },
+            // new file format: structured fields (send/vocabulary-file.ts); old format: word + meaning
+            fields: note.card.vocabularyFields
+              ? { ...note.card.vocabularyFields, example: note.card.explanation }
+              : { word: note.card.question, meaning: note.card.answer, example: note.card.explanation },
             tags: note.card.tags,
             level: note.card.level,
             source: null,

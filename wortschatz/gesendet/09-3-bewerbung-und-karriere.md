@@ -5,107 +5,149 @@ art: vokabel
 
 ## Karte
 Wort: ehrenamtlich
+Wortart:
 Niveau: C1
 Bedeutung:
 - داوطلبانه، افتخاری (بدون دستمزد) *Sie arbeitet ehrenamtlich im Tierheim.*
 
 ## Karte
-Wort: das Volontariat
+Artikel: das
+Wort: Volontariat
+Wortart: Nomen
+Plural: Volontariate
 Niveau: C2
 Bedeutung:
-- das Volontariat, die Volontariate: دوره کارآموزی (به‌ویژه در رسانه) *Nach dem Studium hat er ein Volontariat bei einer Zeitung gemacht.*
+- دوره کارآموزی (به‌ویژه در رسانه) *Nach dem Studium hat er ein Volontariat bei einer Zeitung gemacht.*
 
 ## Karte
-Wort: die Kompetenz
+Artikel: die
+Wort: Kompetenz
+Wortart: Nomen
+Plural: Kompetenzen
 Niveau: B2
 Bedeutung:
-- die Kompetenz, die Kompetenzen: شایستگی، توانایی *Sie hat viel soziale Kompetenz.*
+- شایستگی، توانایی *Sie hat viel soziale Kompetenz.*
 - اختیار، صلاحیت *Das liegt nicht in meiner Kompetenz.*
 
 ## Karte
-Wort: die Laufbahn
+Artikel: die
+Wort: Laufbahn
+Wortart: Nomen
+Plural: Laufbahnen
 Niveau: C1
 Bedeutung:
-- die Laufbahn, die Laufbahnen: مسیر شغلی *Er hat eine glänzende Laufbahn als Arzt gemacht.*
+- مسیر شغلی *Er hat eine glänzende Laufbahn als Arzt gemacht.*
 
 ## Karte
-Wort: der Werdegang
+Artikel: der
+Wort: Werdegang
+Wortart: Nomen
+Plural: Werdegänge
 Niveau: C1
 Bedeutung:
-- der Werdegang, die Werdegänge: سابقه (تحصیلی و شغلی)، روند شکل‌گیری *Erzählen Sie uns kurz von Ihrem beruflichen Werdegang.*
+- سابقه (تحصیلی و شغلی)، روند شکل‌گیری *Erzählen Sie uns kurz von Ihrem beruflichen Werdegang.*
 
 ## Karte
 Wort: fest anstellen
+Wortart: Wendung
 Niveau: C1
 Bedeutung:
 - استخدام رسمی و دائم کردن *Nach der Probezeit wurde sie fest angestellt.*
 
 ## Karte
-Wort: der Pionier
+Artikel: der
+Wort: Pionier
+Wortart: Nomen
+Plural: Pioniere
 Niveau: C1
 Bedeutung:
-- der Pionier, die Pioniere: پیشگام *Er gilt als Pionier der Elektromobilität.*
+- پیشگام *Er gilt als Pionier der Elektromobilität.*
 
 ## Karte
 Wort: zurücktreten
+Wortart: Verb
+Formen: trat zurück, ist zurückgetreten
 Niveau: C1
 Bedeutung:
-- trat zurück, ist zurückgetreten: استعفا دادن *Der Minister ist zurückgetreten.*
+- استعفا دادن *Der Minister ist zurückgetreten.*
 - عقب رفتن *Bitte von der Bahnsteigkante zurücktreten!*
 
 ## Karte
-Wort: das Anschreiben
+Artikel: das
+Wort: Anschreiben
+Wortart: Nomen
+Plural: Anschreiben
 Niveau: B2
 Bedeutung:
-- das Anschreiben, die Anschreiben: نامه همراه درخواست کار (کاوِرلتر) *Im Anschreiben erklären Sie, warum Sie die Stelle wollen.*
+- نامه همراه درخواست کار (کاوِرلتر) *Im Anschreiben erklären Sie, warum Sie die Stelle wollen.*
 
 ## Karte
-Wort: das Arbeitszeugnis
+Artikel: das
+Wort: Arbeitszeugnis
+Wortart: Nomen
+Plural: Arbeitszeugnisse
 Niveau: C1
 Bedeutung:
-- das Arbeitszeugnis, die Arbeitszeugnisse: گواهی کار (از کارفرمای قبلی) *Im Arbeitszeugnis steht, dass er immer zuverlässig war.*
+- گواهی کار (از کارفرمای قبلی) *Im Arbeitszeugnis steht, dass er immer zuverlässig war.*
 
 ## Karte
-Wort: die Gehaltsvorstellung
+Artikel: die
+Wort: Gehaltsvorstellung
+Wortart: Nomen
+Plural: Gehaltsvorstellungen
 Niveau: C1
 Bedeutung:
-- die Gehaltsvorstellung, die Gehaltsvorstellungen: حقوق درخواستی *Bitte nennen Sie Ihre Gehaltsvorstellung.*
+- حقوق درخواستی *Bitte nennen Sie Ihre Gehaltsvorstellung.*
 
 ## Karte
 Wort: befördern
+Wortart:
 Niveau: C1
 Bedeutung:
 - ترفیع دادن *Sie wurde zur Abteilungsleiterin befördert.*
 - حمل کردن *Die Bahn befördert täglich Millionen Menschen.*
 
 ## Karte
-Wort: die Beförderung
+Artikel: die
+Wort: Beförderung
+Wortart: Nomen
+Plural: Beförderungen
 Niveau: C1
 Bedeutung:
-- die Beförderung, die Beförderungen: ترفیع *Er hofft auf eine Beförderung.*
+- ترفیع *Er hofft auf eine Beförderung.*
 - حمل و نقل *Die Beförderung von Tieren ist nicht erlaubt.*
 
 ## Karte
 Wort: aufsteigen
+Wortart: Verb
+Formen: stieg auf, ist aufgestiegen
 Niveau: C1
 Bedeutung:
-- stieg auf, ist aufgestiegen: پیشرفت کردن، ارتقا یافتن *Er ist schnell zum Teamleiter aufgestiegen.*
+- پیشرفت کردن، ارتقا یافتن *Er ist schnell zum Teamleiter aufgestiegen.*
 - (تیم) به لیگ بالاتر رفتن *Der Verein ist in die erste Liga aufgestiegen.*
 
 ## Karte
-Wort: die Qualifikation
+Artikel: die
+Wort: Qualifikation
+Wortart: Nomen
+Plural: Qualifikationen
 Niveau: B2
 Bedeutung:
-- die Qualifikation, die Qualifikationen: صلاحیت، مدرک و توانایی *Für die Stelle fehlt mir die Qualifikation.*
+- صلاحیت، مدرک و توانایی *Für die Stelle fehlt mir die Qualifikation.*
 
 ## Karte
-Wort: sich bewähren
+Wort: bewähren
+Wortart: Verb
+Rektion: sich
 Niveau: C1
 Bedeutung:
 - خود را ثابت کردن، کارآمد بودن *Der neue Kollege hat sich bewährt.*
 
 ## Karte
-Wort: die Initiativbewerbung
+Artikel: die
+Wort: Initiativbewerbung
+Wortart: Nomen
+Plural: Initiativbewerbungen
 Niveau: C1
 Bedeutung:
-- die Initiativbewerbung, die Initiativbewerbungen: درخواست کار بدون آگهی *Ich habe eine Initiativbewerbung geschickt.*
+- درخواست کار بدون آگهی *Ich habe eine Initiativbewerbung geschickt.*

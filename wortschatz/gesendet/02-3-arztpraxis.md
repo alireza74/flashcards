@@ -4,74 +4,105 @@ art: vokabel
 ---
 
 ## Karte
-Wort: die Regeneration
+Artikel: die
+Wort: Regeneration
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- die Regeneration (nur Singular): بازیابی، ترمیم *Schlaf ist wichtig für die Regeneration des Körpers.*
+- بازیابی، ترمیم *Schlaf ist wichtig für die Regeneration des Körpers.*
 
 ## Karte
-Wort: die Beschwerden
+Artikel: die
+Wort: Beschwerden
+Wortart: Nomen
+Plural: nur Plural
 Niveau: B2
 Bedeutung:
-- die Beschwerden (Plural): ناراحتی‌ها، درد *Seit wann haben Sie diese Beschwerden?*
+- ناراحتی‌ها، درد *Seit wann haben Sie diese Beschwerden?*
 
 ## Karte
-Wort: die Prävention
+Artikel: die
+Wort: Prävention
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- die Prävention (nur Singular): پیشگیری *Die Krankenkasse bezahlt Kurse zur Prävention.*
+- پیشگیری *Die Krankenkasse bezahlt Kurse zur Prävention.*
 
 ## Karte
-Wort: die Diagnose
+Artikel: die
+Wort: Diagnose
+Wortart: Nomen
+Plural: Diagnosen
 Niveau: B2
 Bedeutung:
-- die Diagnose, die Diagnosen: تشخیص بیماری *Der Arzt hat noch keine genaue Diagnose.*
+- تشخیص بیماری *Der Arzt hat noch keine genaue Diagnose.*
 
 ## Karte
 Wort: abhören
+Wortart:
 Niveau: B2
 Bedeutung:
 - (با گوشی پزشکی) گوش دادن *Der Arzt hörte meine Lunge ab.*
 - شنود کردن *Das Telefon wurde abgehört.*
 
 ## Karte
-Wort: der Befund
+Artikel: der
+Wort: Befund
+Wortart: Nomen
+Plural: Befunde
 Niveau: C1
 Bedeutung:
-- der Befund, die Befunde: نتیجه معاینه یا آزمایش *Der Befund war zum Glück negativ.*
+- نتیجه معاینه یا آزمایش *Der Befund war zum Glück negativ.*
 
 ## Karte
-Wort: die Krankschreibung
+Artikel: die
+Wort: Krankschreibung
+Wortart: Nomen
+Plural: Krankschreibungen
 Niveau: B2
 Bedeutung:
-- die Krankschreibung, die Krankschreibungen: گواهی استعلاجی *Ab dem dritten Tag braucht der Chef eine Krankschreibung.*
+- گواهی استعلاجی *Ab dem dritten Tag braucht der Chef eine Krankschreibung.*
 
 ## Karte
-Wort: die Vorsorgeuntersuchung
+Artikel: die
+Wort: Vorsorgeuntersuchung
+Wortart: Nomen
+Plural: Vorsorgeuntersuchungen
 Niveau: C1
 Bedeutung:
-- die Vorsorgeuntersuchung, die Vorsorgeuntersuchungen: معاینه پیشگیرانه *Ab 35 sollte man regelmäßig zur Vorsorgeuntersuchung gehen.*
+- معاینه پیشگیرانه *Ab 35 sollte man regelmäßig zur Vorsorgeuntersuchung gehen.*
 
 ## Karte
 Wort: impfen
+Wortart:
 Niveau: B2
 Bedeutung:
 - واکسن زدن *Hast du dich gegen Grippe impfen lassen?*
 
 ## Karte
-Wort: die Blutabnahme
+Artikel: die
+Wort: Blutabnahme
+Wortart: Nomen
+Plural: Blutabnahmen
 Niveau: B2
 Bedeutung:
-- die Blutabnahme, die Blutabnahmen: خون‌گیری *Zur Blutabnahme müssen Sie nüchtern kommen.*
+- خون‌گیری *Zur Blutabnahme müssen Sie nüchtern kommen.*
 
 ## Karte
-Wort: sich auskurieren
+Wort: auskurieren
+Wortart: Verb
+Rektion: sich
 Niveau: C1
 Bedeutung:
 - کاملاً بهبود یافتن *Bleib zu Hause und kurier dich erst mal richtig aus.*
 
 ## Karte
-Wort: der Hausbesuch
+Artikel: der
+Wort: Hausbesuch
+Wortart: Nomen
+Plural: Hausbesuche
 Niveau: B2
 Bedeutung:
-- der Hausbesuch, die Hausbesuche: ویزیت در منزل *Der Arzt macht nur selten Hausbesuche.*
+- ویزیت در منزل *Der Arzt macht nur selten Hausbesuche.*

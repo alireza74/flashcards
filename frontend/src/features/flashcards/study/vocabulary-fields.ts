@@ -9,6 +9,9 @@
 //   plural      plural form without article ("Filialen"), or PLURAL_NONE / PLURAL_ONLY
 //   forms       other forms: verb "blies, hat geblasen", noun genitive "des Kollegen", adjective "besser, am besten"
 //   government  government incl. reflexive: "sich", "+ Akk", "sich über + Akk"
+//   style       register, free text: umgangssprachlich, gehoben, veraltet (migration 10)
+//   synonyms    German synonyms, free text (migration 10)
+//   mnemonic    memory aid, free text (migration 10)
 // Per sense (1..MAX_SENSES): sense<N>_note (context/phrase, German), sense<N>_translation, sense<N>_example.
 // The old field "meaning" (one line per meaning, study/vocabulary.ts) stays until all notes are converted;
 // a note without any new translation falls back to it.
@@ -38,7 +41,17 @@ export function senseKey(index: number, part: SensePart): string {
 }
 
 /** Field keys of the word level, in editor order. */
-export const WORD_FIELD_KEYS = ['article', 'word', 'word_class', 'plural', 'forms', 'government'] as const;
+export const WORD_FIELD_KEYS = [
+  'article',
+  'word',
+  'word_class',
+  'plural',
+  'forms',
+  'government',
+  'style',
+  'synonyms',
+  'mnemonic',
+] as const;
 
 /** "der/das" -> ['der', 'das']; unknown parts are dropped, order follows ARTICLES. */
 export function parseArticles(value: string | undefined): Article[] {
@@ -74,6 +87,9 @@ export type VocabularyView = {
   plural: string;
   forms: string;
   government: string;
+  style: string;
+  synonyms: string;
+  mnemonic: string;
   senses: Sense[];
   /** true: senses come from the old field "meaning" (forms of a sense are in note) */
   legacy: boolean;
@@ -116,6 +132,9 @@ export function readVocabulary(fields: Record<string, string>): VocabularyView {
     plural: text(fields, 'plural'),
     forms: text(fields, 'forms'),
     government: text(fields, 'government'),
+    style: text(fields, 'style'),
+    synonyms: text(fields, 'synonyms'),
+    mnemonic: text(fields, 'mnemonic'),
     senses: legacy
       ? parseMeanings(fields.meaning ?? '').map((m) => ({ note: m.forms, translation: m.translation, example: m.example }))
       : senses,

@@ -4,234 +4,344 @@ art: vokabel
 ---
 
 ## Karte
-Wort: die Zange
+Artikel: die
+Wort: Zange
+Wortart: Nomen
+Plural: Zangen
 Niveau: B2
 Bedeutung:
-- die Zange, die Zangen: انبر، انبردست *Halt den Draht mit der Zange fest.*
+- انبر، انبردست *Halt den Draht mit der Zange fest.*
 
 ## Karte
-Wort: die Kombizange
+Artikel: die
+Wort: Kombizange
+Wortart: Nomen
+Plural: Kombizangen
 Niveau: C1
 Bedeutung:
-- die Kombizange, die Kombizangen: انبردست (معمولی) *Mit der Kombizange kann man greifen und Draht schneiden.*
+- انبردست (معمولی) *Mit der Kombizange kann man greifen und Draht schneiden.*
 
 ## Karte
-Wort: die Spitzzange
+Artikel: die
+Wort: Spitzzange
+Wortart: Nomen
+Plural: Spitzzangen
 Niveau: C1
 Bedeutung:
-- die Spitzzange, die Spitzzangen: انبر دم‌باریک *Mit der Spitzzange kommst du auch an kleine Teile.*
+- انبر دم‌باریک *Mit der Spitzzange kommst du auch an kleine Teile.*
 
 ## Karte
-Wort: die Gripzange
+Artikel: die
+Wort: Gripzange
+Wortart: Nomen
+Plural: Gripzangen
 Niveau: C2
 Bedeutung:
-- die Gripzange, die Gripzangen: انبر قفلی *Die Gripzange hält das Rohr fest, ohne dass man drücken muss.*
+- انبر قفلی *Die Gripzange hält das Rohr fest, ohne dass man drücken muss.*
 
 ## Karte
-Wort: die Rohrzange
+Artikel: die
+Wort: Rohrzange
+Wortart: Nomen
+Plural: Rohrzangen
 Niveau: C1
 Bedeutung:
-- die Rohrzange, die Rohrzangen: آچار لوله‌گیر *Der Installateur löst die Mutter mit der Rohrzange.*
+- آچار لوله‌گیر *Der Installateur löst die Mutter mit der Rohrzange.*
 
 ## Karte
-Wort: der Seitenschneider
+Artikel: der
+Wort: Seitenschneider
+Wortart: Nomen
+Plural: Seitenschneider
 Niveau: C1
 Bedeutung:
-- der Seitenschneider, die Seitenschneider: سیم‌چین *Schneide das Kabel mit dem Seitenschneider ab.*
+- سیم‌چین *Schneide das Kabel mit dem Seitenschneider ab.*
 
 ## Karte
-Wort: der Schraubendreher
+Artikel: der
+Wort: Schraubendreher
+Wortart: Nomen
+Plural: Schraubendreher
 Niveau: B2
 Bedeutung:
-- der Schraubendreher, die Schraubendreher: پیچ‌گوشتی *Gib mir bitte mal den Schraubendreher.*
+- پیچ‌گوشتی *Gib mir bitte mal den Schraubendreher.*
 
 ## Karte
-Wort: der Schlitzschraubendreher
+Artikel: der
+Wort: Schlitzschraubendreher
+Wortart: Nomen
+Plural: Schlitzschraubendreher
 Niveau: C1
 Bedeutung:
-- der Schlitzschraubendreher, die Schlitzschraubendreher: پیچ‌گوشتی دوسو (تخت) *Für diese Schraube brauchst du einen Schlitzschraubendreher.*
+- پیچ‌گوشتی دوسو (تخت) *Für diese Schraube brauchst du einen Schlitzschraubendreher.*
 
 ## Karte
-Wort: der Kreuzschraubendreher
+Artikel: der
+Wort: Kreuzschraubendreher
+Wortart: Nomen
+Plural: Kreuzschraubendreher
 Niveau: C1
 Bedeutung:
-- der Kreuzschraubendreher, die Kreuzschraubendreher: پیچ‌گوشتی چهارسو *Die meisten Möbelschrauben öffnet man mit einem Kreuzschraubendreher.*
+- پیچ‌گوشتی چهارسو *Die meisten Möbelschrauben öffnet man mit einem Kreuzschraubendreher.*
 
 ## Karte
-Wort: der Torxschraubendreher
+Artikel: der
+Wort: Torxschraubendreher
+Wortart: Nomen
+Plural: Torxschraubendreher
 Niveau: C2
 Bedeutung:
-- der Torxschraubendreher, die Torxschraubendreher: پیچ‌گوشتی ستاره‌ای (تورکس) *Am Laptop sind Torxschrauben, dafür brauchst du einen Torxschraubendreher.*
+- پیچ‌گوشتی ستاره‌ای (تورکس) *Am Laptop sind Torxschrauben, dafür brauchst du einen Torxschraubendreher.*
 
 ## Karte
-Wort: der Akkuschrauber
+Artikel: der
+Wort: Akkuschrauber
+Wortart: Nomen
+Plural: Akkuschrauber
 Niveau: B2
 Bedeutung:
-- der Akkuschrauber, die Akkuschrauber: دریل پیچ‌گوشتی شارژی *Mit dem Akkuschrauber ist das Regal schnell aufgebaut.*
+- دریل پیچ‌گوشتی شارژی *Mit dem Akkuschrauber ist das Regal schnell aufgebaut.*
 
 ## Karte
-Wort: der Schraubenschlüssel
+Artikel: der
+Wort: Schraubenschlüssel
+Wortart: Nomen
+Plural: Schraubenschlüssel
 Niveau: B2
 Bedeutung:
-- der Schraubenschlüssel, die Schraubenschlüssel: آچار *Ich brauche einen Schraubenschlüssel für die Mutter.*
+- آچار *Ich brauche einen Schraubenschlüssel für die Mutter.*
 
 ## Karte
-Wort: der Maulschlüssel
+Artikel: der
+Wort: Maulschlüssel
+Wortart: Nomen
+Plural: Maulschlüssel
 Niveau: C1
 Bedeutung:
-- der Maulschlüssel, die Maulschlüssel: آچار تخت (دهانه‌باز) *Der Maulschlüssel ist zu groß für diese Mutter.*
+- آچار تخت (دهانه‌باز) *Der Maulschlüssel ist zu groß für diese Mutter.*
 
 ## Karte
-Wort: der Ringschlüssel
+Artikel: der
+Wort: Ringschlüssel
+Wortart: Nomen
+Plural: Ringschlüssel
 Niveau: C1
 Bedeutung:
-- der Ringschlüssel, die Ringschlüssel: آچار رینگی *Mit dem Ringschlüssel rutscht man nicht so leicht ab.*
+- آچار رینگی *Mit dem Ringschlüssel rutscht man nicht so leicht ab.*
 
 ## Karte
-Wort: der Rollgabelschlüssel
+Artikel: der
+Wort: Rollgabelschlüssel
+Wortart: Nomen
+Plural: Rollgabelschlüssel
 Niveau: C2
 Bedeutung:
-- der Rollgabelschlüssel, die Rollgabelschlüssel: آچار فرانسه *Mit dem Rollgabelschlüssel passt man die Weite an die Mutter an.*
+- آچار فرانسه *Mit dem Rollgabelschlüssel passt man die Weite an die Mutter an.*
 
 ## Karte
-Wort: der Inbusschlüssel
+Artikel: der
+Wort: Inbusschlüssel
+Wortart: Nomen
+Plural: Inbusschlüssel
 Niveau: C1
 Bedeutung:
-- der Inbusschlüssel, die Inbusschlüssel: آچار آلن *Bei dem Schrank lag ein Inbusschlüssel dabei.*
+- آچار آلن *Bei dem Schrank lag ein Inbusschlüssel dabei.*
 
 ## Karte
-Wort: der Radmutternschlüssel
+Artikel: der
+Wort: Radmutternschlüssel
+Wortart: Nomen
+Plural: Radmutternschlüssel
 Niveau: C2
 Bedeutung:
-- der Radmutternschlüssel, die Radmutternschlüssel: آچار چرخ *Den Radmutternschlüssel findest du im Kofferraum beim Reserverad.*
+- آچار چرخ *Den Radmutternschlüssel findest du im Kofferraum beim Reserverad.*
 
 ## Karte
-Wort: die Knarre
+Artikel: die
+Wort: Knarre
+Wortart: Nomen
+Plural: Knarren
 Niveau: C1
 Bedeutung:
-- die Knarre, die Knarren: دسته جغجغه (آچار بکس) *Steck die Nuss auf die Knarre.*
+- دسته جغجغه (آچار بکس) *Steck die Nuss auf die Knarre.*
 - (عامیانه) تفنگ *Er hatte eine Knarre in der Tasche.*
 
 ## Karte
-Wort: der Wagenheber
+Artikel: der
+Wort: Wagenheber
+Wortart: Nomen
+Plural: Wagenheber
 Niveau: C1
 Bedeutung:
-- der Wagenheber, die Wagenheber: جک (ماشین) *Für den Reifenwechsel braucht man einen Wagenheber.*
+- جک (ماشین) *Für den Reifenwechsel braucht man einen Wagenheber.*
 
 ## Karte
-Wort: der Hammer
+Artikel: der
+Wort: Hammer
+Wortart: Nomen
+Plural: Hämmer
 Niveau: B2
 Bedeutung:
-- der Hammer, die Hämmer: چکش *Er schlägt den Nagel mit dem Hammer in die Wand.*
+- چکش *Er schlägt den Nagel mit dem Hammer in die Wand.*
 - (عامیانه) چیز فوق‌العاده *Das Konzert war der Hammer!*
 
 ## Karte
-Wort: der Gummihammer
+Artikel: der
+Wort: Gummihammer
+Wortart: Nomen
+Plural: Gummihämmer
 Niveau: C1
 Bedeutung:
-- der Gummihammer, die Gummihämmer: چکش لاستیکی *Die Fliesen klopft man mit dem Gummihammer fest.*
+- چکش لاستیکی *Die Fliesen klopft man mit dem Gummihammer fest.*
 
 ## Karte
-Wort: der Nagel
+Artikel: der
+Wort: Nagel
+Wortart: Nomen
+Plural: Nägel
 Niveau: B2
 Bedeutung:
-- der Nagel, die Nägel: میخ *Ein Nagel steht aus dem Brett heraus.*
+- میخ *Ein Nagel steht aus dem Brett heraus.*
 - ناخن *Sie lackiert sich die Nägel.*
 
 ## Karte
-Wort: die Schraube
+Artikel: die
+Wort: Schraube
+Wortart: Nomen
+Plural: Schrauben
 Niveau: B2
 Bedeutung:
-- die Schraube, die Schrauben: پیچ *Die Schraube ist locker.*
+- پیچ *Die Schraube ist locker.*
 
 ## Karte
-Wort: die Mutter
+Artikel: die
+Wort: Mutter
+Wortart: Nomen
+Plural: Muttern
 Niveau: B2
 Bedeutung:
-- die Mutter, die Muttern: مهره (پیچ) *Zieh die Mutter fest an.*
+- مهره (پیچ) *Zieh die Mutter fest an.*
 
 ## Karte
-Wort: die Unterlegscheibe
+Artikel: die
+Wort: Unterlegscheibe
+Wortart: Nomen
+Plural: Unterlegscheiben
 Niveau: C1
 Bedeutung:
-- die Unterlegscheibe, die Unterlegscheiben: واشر *Leg eine Unterlegscheibe unter die Mutter.*
+- واشر *Leg eine Unterlegscheibe unter die Mutter.*
 
 ## Karte
-Wort: das Normteil
+Artikel: das
+Wort: Normteil
+Wortart: Nomen
+Plural: Normteile
 Niveau: C2
 Bedeutung:
-- das Normteil, die Normteile: قطعه استاندارد (پیچ، مهره، واشر و ...) *Schrauben und Muttern sind typische Normteile.*
+- قطعه استاندارد (پیچ، مهره، واشر و ...) *Schrauben und Muttern sind typische Normteile.*
 
 ## Karte
-Wort: der Dübel
+Artikel: der
+Wort: Dübel
+Wortart: Nomen
+Plural: Dübel
 Niveau: B2
 Bedeutung:
-- der Dübel, die Dübel: رول‌پلاک *Ohne Dübel hält die Schraube nicht in der Wand.*
+- رول‌پلاک *Ohne Dübel hält die Schraube nicht in der Wand.*
 
 ## Karte
-Wort: der Haken
+Artikel: der
+Wort: Haken
+Wortart: Nomen
+Plural: Haken
 Niveau: B2
 Bedeutung:
-- der Haken, die Haken: قلاب، چنگک *Häng die Jacke an den Haken.*
+- قلاب، چنگک *Häng die Jacke an den Haken.*
 - ایراد، اشکال *Das Angebot klingt gut, aber wo ist der Haken?*
 
 ## Karte
-Wort: die Feder
+Artikel: die
+Wort: Feder
+Wortart: Nomen
+Plural: Federn
 Niveau: B2
 Bedeutung:
-- die Feder, die Federn: فنر *Die Feder im Schloss ist gebrochen.*
+- فنر *Die Feder im Schloss ist gebrochen.*
 - پَر *Das Kissen ist mit Federn gefüllt.*
 
 ## Karte
-Wort: die Leiter
+Artikel: die
+Wort: Leiter
+Wortart: Nomen
+Plural: Leitern
 Niveau: B2
 Bedeutung:
-- die Leiter, die Leitern: نردبان *Er steigt auf die Leiter, um die Lampe zu wechseln.*
+- نردبان *Er steigt auf die Leiter, um die Lampe zu wechseln.*
 
 ## Karte
-Wort: das Schleifpapier
+Artikel: das
+Wort: Schleifpapier
+Wortart: Nomen
+Plural: Schleifpapiere
 Niveau: C1
 Bedeutung:
-- das Schleifpapier, die Schleifpapiere: سنباده *Schleif die Kanten mit Schleifpapier glatt.*
+- سنباده *Schleif die Kanten mit Schleifpapier glatt.*
 
 ## Karte
-Wort: die Bohrmaschine
+Artikel: die
+Wort: Bohrmaschine
+Wortart: Nomen
+Plural: Bohrmaschinen
 Niveau: B2
 Bedeutung:
-- die Bohrmaschine, die Bohrmaschinen: دریل *Kannst du mir deine Bohrmaschine leihen?*
+- دریل *Kannst du mir deine Bohrmaschine leihen?*
 
 ## Karte
 Wort: bohren
+Wortart:
 Niveau: B2
 Bedeutung:
 - سوراخ کردن (با دریل) *Am Sonntag darf man keine Löcher in die Wand bohren.*
 
 ## Karte
-Wort: die Säge
+Artikel: die
+Wort: Säge
+Wortart: Nomen
+Plural: Sägen
 Niveau: B2
 Bedeutung:
-- die Säge, die Sägen: اره *Mit der Säge kürzt er das Brett.*
+- اره *Mit der Säge kürzt er das Brett.*
 
 ## Karte
 Wort: sägen
+Wortart:
 Niveau: B2
 Bedeutung:
 - اره کردن *Er sägt das Holz in kleine Stücke.*
 
 ## Karte
-Wort: die Wasserwaage
+Artikel: die
+Wort: Wasserwaage
+Wortart: Nomen
+Plural: Wasserwaagen
 Niveau: C1
 Bedeutung:
-- die Wasserwaage, die Wasserwaagen: تراز (ابزار) *Prüf mit der Wasserwaage, ob das Bild gerade hängt.*
+- تراز (ابزار) *Prüf mit der Wasserwaage, ob das Bild gerade hängt.*
 
 ## Karte
-Wort: der Zollstock
+Artikel: der
+Wort: Zollstock
+Wortart: Nomen
+Plural: Zollstöcke
 Niveau: C1
 Bedeutung:
-- der Zollstock, die Zollstöcke: متر تاشو *Er misst die Wand mit dem Zollstock aus.*
+- متر تاشو *Er misst die Wand mit dem Zollstock aus.*
 
 ## Karte
-Wort: der Werkzeugkasten
+Artikel: der
+Wort: Werkzeugkasten
+Wortart: Nomen
+Plural: Werkzeugkästen
 Niveau: B2
 Bedeutung:
-- der Werkzeugkasten, die Werkzeugkästen: جعبه‌ابزار *Der Hammer liegt im Werkzeugkasten.*
+- جعبه‌ابزار *Der Hammer liegt im Werkzeugkasten.*

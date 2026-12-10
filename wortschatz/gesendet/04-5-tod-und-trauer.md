@@ -5,90 +5,128 @@ art: vokabel
 
 ## Karte
 Wort: trauern
+Wortart:
 Niveau: B2
 Bedeutung:
 - سوگواری کردن *Die ganze Stadt trauert um die Opfer.*
 
 ## Karte
-Wort: die Trauer
+Artikel: die
+Wort: Trauer
+Wortart: Nomen
+Plural: kein Plural
 Niveau: B2
 Bedeutung:
-- die Trauer (nur Singular): سوگ، اندوه *Sie trägt Schwarz als Zeichen der Trauer.*
+- سوگ، اندوه *Sie trägt Schwarz als Zeichen der Trauer.*
 
 ## Karte
 Wort: beerdigen
+Wortart:
 Niveau: B2
 Bedeutung:
 - به خاک سپردن *Er wurde auf dem Dorffriedhof beerdigt.*
 
 ## Karte
-Wort: die Beerdigung
+Artikel: die
+Wort: Beerdigung
+Wortart: Nomen
+Plural: Beerdigungen
 Niveau: B2
 Bedeutung:
-- die Beerdigung, die Beerdigungen: مراسم خاکسپاری *Zur Beerdigung kamen viele Freunde.*
+- مراسم خاکسپاری *Zur Beerdigung kamen viele Freunde.*
 
 ## Karte
-Wort: das Beileid
+Artikel: das
+Wort: Beileid
+Wortart: Nomen
+Plural: kein Plural
 Niveau: B2
 Bedeutung:
-- das Beileid (nur Singular): تسلیت *Mein herzliches Beileid!*
+- تسلیت *Mein herzliches Beileid!*
 
 ## Karte
-Wort: das Grab
+Artikel: das
+Wort: Grab
+Wortart: Nomen
+Plural: Gräber
 Niveau: B2
 Bedeutung:
-- das Grab, die Gräber: قبر *Jeden Sonntag bringt sie Blumen zum Grab.*
+- قبر *Jeden Sonntag bringt sie Blumen zum Grab.*
 
 ## Karte
-Wort: der Friedhof
+Artikel: der
+Wort: Friedhof
+Wortart: Nomen
+Plural: Friedhöfe
 Niveau: B2
 Bedeutung:
-- der Friedhof, die Friedhöfe: گورستان *Der Friedhof liegt hinter der Kirche.*
+- گورستان *Der Friedhof liegt hinter der Kirche.*
 
 ## Karte
-Wort: der Sarg
+Artikel: der
+Wort: Sarg
+Wortart: Nomen
+Plural: Särge
 Niveau: C1
 Bedeutung:
-- der Sarg, die Särge: تابوت *Der Sarg wurde in die Kirche getragen.*
+- تابوت *Der Sarg wurde in die Kirche getragen.*
 
 ## Karte
 Wort: verstorben
+Wortart:
 Niveau: C1
 Bedeutung:
 - درگذشته *Ihr Mann ist letztes Jahr verstorben.*
 
 ## Karte
-Wort: der Hinterbliebene
+Artikel: der
+Wort: Hinterbliebene
+Wortart: Nomen
 Niveau: C1
 Bedeutung:
-- der/die Hinterbliebene, die Hinterbliebenen: بازمانده (متوفی) *Den Hinterbliebenen gilt unser Mitgefühl.*
+- [der/die Hinterbliebene, die Hinterbliebenen] بازمانده (متوفی) *Den Hinterbliebenen gilt unser Mitgefühl.*
 
 ## Karte
-Wort: das Testament
+Artikel: das
+Wort: Testament
+Wortart: Nomen
+Plural: Testamente
 Niveau: C1
 Bedeutung:
-- das Testament, die Testamente: وصیت‌نامه *Er hat kein Testament hinterlassen.*
+- وصیت‌نامه *Er hat kein Testament hinterlassen.*
 
 ## Karte
-Wort: die Witwe
+Artikel: die
+Wort: Witwe
+Wortart: Nomen
+Plural: Witwen
 Niveau: B2
 Bedeutung:
-- die Witwe, die Witwen: بیوه *Sie ist seit fünf Jahren Witwe.*
+- بیوه *Sie ist seit fünf Jahren Witwe.*
 
 ## Karte
-Wort: die Todesanzeige
+Artikel: die
+Wort: Todesanzeige
+Wortart: Nomen
+Plural: Todesanzeigen
 Niveau: C1
 Bedeutung:
-- die Todesanzeige, die Todesanzeigen: آگهی ترحیم *Ich habe die Todesanzeige in der Zeitung gelesen.*
+- آگهی ترحیم *Ich habe die Todesanzeige in der Zeitung gelesen.*
 
 ## Karte
-Wort: die Einäscherung
+Artikel: die
+Wort: Einäscherung
+Wortart: Nomen
+Plural: Einäscherungen
 Niveau: C2
 Bedeutung:
-- die Einäscherung, die Einäscherungen: سوزاندن جسد *Er wünschte sich eine Einäscherung.*
+- سوزاندن جسد *Er wünschte sich eine Einäscherung.*
 
 ## Karte
-Wort: das Mitgefühl
+Artikel: das
+Wort: Mitgefühl
+Wortart: Nomen
+Plural: kein Plural
 Niveau: C1
 Bedeutung:
-- das Mitgefühl (nur Singular): همدردی *Wir möchten Ihnen unser tiefes Mitgefühl aussprechen.*
+- همدردی *Wir möchten Ihnen unser tiefes Mitgefühl aussprechen.*
