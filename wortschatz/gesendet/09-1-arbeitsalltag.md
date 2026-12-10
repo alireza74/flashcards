@@ -112,12 +112,6 @@ Bedeutung:
 - (ohne Plural): سازگاری، قابل جمع بودن *Die Vereinbarkeit von Familie und Beruf ist schwierig.*
 
 ## Karte
-Wort: die Überstunde
-Niveau: B2
-Bedeutung:
-- die Überstunde, die Überstunden: اضافه‌کاری *Diesen Monat habe ich 20 Überstunden gemacht.*
-
-## Karte
 Wort: die Schicht
 Niveau: B2
 Bedeutung:
@@ -143,22 +137,10 @@ Bedeutung:
 - (کار) سپردن به دیگران *Eine gute Führungskraft kann Aufgaben delegieren.*
 
 ## Karte
-Wort: der Feierabend
-Niveau: B2
-Bedeutung:
-- der Feierabend, die Feierabende: پایان وقت کاری *Schönen Feierabend!*
-
-## Karte
 Wort: der Dienstweg
 Niveau: C2
 Bedeutung:
 - der Dienstweg, die Dienstwege: مسیر اداری (سلسله‌مراتب) *Der Antrag muss den Dienstweg gehen.*
-
-## Karte
-Wort: die Dienstreise
-Niveau: B2
-Bedeutung:
-- die Dienstreise, die Dienstreisen: سفر کاری *Nächste Woche bin ich auf Dienstreise in Hamburg.*
 
 ## Karte
 Wort: einarbeiten
@@ -172,9 +154,3 @@ Wort: die Zuständigkeit
 Niveau: C1
 Bedeutung:
 - die Zuständigkeit, die Zuständigkeiten: صلاحیت، حوزه مسئولیت *Das fällt nicht in meine Zuständigkeit.*
-
-## Karte
-Wort: zuständig
-Niveau: B2
-Bedeutung:
-- مسئول (برای کاری) *Wer ist für die Rechnungen zuständig?*

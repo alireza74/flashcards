@@ -37,12 +37,6 @@ Bedeutung:
 - واقع‌بینانه، خشک و بی‌احساس *Sie sieht die Lage ganz nüchtern.*
 
 ## Karte
-Wort: die Diät
-Niveau: B2
-Bedeutung:
-- die Diät, die Diäten: رژیم غذایی *Ich mache gerade eine Diät.*
-
-## Karte
 Wort: das Vollkornbrot
 Niveau: B2
 Bedeutung:
@@ -152,12 +146,6 @@ Wort: der Veganer
 Niveau: B2
 Bedeutung:
 - der Veganer, die Veganer: وگان (کسی که هیچ محصول حیوانی نمی‌خورد) *Als Veganer isst er auch keinen Honig.*
-
-## Karte
-Wort: das Lebensmittelgeschäft
-Niveau: B2
-Bedeutung:
-- das Lebensmittelgeschäft, die Lebensmittelgeschäfte: خواربارفروشی *Das kleine Lebensmittelgeschäft an der Ecke hat bis 22 Uhr offen.*
 
 ## Karte
 Wort: der Leckerbissen

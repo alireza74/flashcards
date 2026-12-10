@@ -78,18 +78,6 @@ Bedeutung:
 - der Bekanntenkreis, die Bekanntenkreise: دایره آشنایان *In meinem Bekanntenkreis gibt es viele Lehrer.*
 
 ## Karte
-Wort: vertrauen
-Niveau: B2
-Bedeutung:
-- اعتماد کردن *Ich vertraue dir.*
-
-## Karte
-Wort: sich auf jemanden verlassen
-Niveau: B2
-Bedeutung:
-- verließ, hat verlassen: به کسی تکیه کردن *Auf sie kann man sich immer verlassen.*
-
-## Karte
 Wort: die Rücksicht
 Niveau: B2
 Bedeutung:
@@ -100,10 +88,3 @@ Wort: die Hilfsbereitschaft
 Niveau: C1
 Bedeutung:
 - die Hilfsbereitschaft (nur Singular): آمادگی برای کمک *Wir danken allen für ihre Hilfsbereitschaft.*
-
-## Karte
-Wort: verabschieden
-Niveau: B2
-Bedeutung:
-- خداحافظی کردن *Er verabschiedete sich von allen Kollegen.*
-- تصویب کردن *Das Parlament hat das Gesetz verabschiedet.*

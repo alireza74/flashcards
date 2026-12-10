@@ -54,22 +54,10 @@ Bedeutung:
 - عقب رفتن *Bitte von der Bahnsteigkante zurücktreten!*
 
 ## Karte
-Wort: die Stellenanzeige
-Niveau: B2
-Bedeutung:
-- die Stellenanzeige, die Stellenanzeigen: آگهی استخدام *Ich habe eine interessante Stellenanzeige gelesen.*
-
-## Karte
 Wort: das Anschreiben
 Niveau: B2
 Bedeutung:
 - das Anschreiben, die Anschreiben: نامه همراه درخواست کار (کاوِرلتر) *Im Anschreiben erklären Sie, warum Sie die Stelle wollen.*
-
-## Karte
-Wort: der Lebenslauf
-Niveau: B2
-Bedeutung:
-- der Lebenslauf, die Lebensläufe: رزومه *Bitte schicken Sie uns Ihren Lebenslauf.*
 
 ## Karte
 Wort: das Arbeitszeugnis
@@ -78,28 +66,10 @@ Bedeutung:
 - das Arbeitszeugnis, die Arbeitszeugnisse: گواهی کار (از کارفرمای قبلی) *Im Arbeitszeugnis steht, dass er immer zuverlässig war.*
 
 ## Karte
-Wort: das Vorstellungsgespräch
-Niveau: B2
-Bedeutung:
-- das Vorstellungsgespräch, die Vorstellungsgespräche: مصاحبه استخدامی *Morgen habe ich ein Vorstellungsgespräch.*
-
-## Karte
-Wort: die Probezeit
-Niveau: B2
-Bedeutung:
-- die Probezeit, die Probezeiten: دوره آزمایشی *Die Probezeit dauert sechs Monate.*
-
-## Karte
 Wort: die Gehaltsvorstellung
 Niveau: C1
 Bedeutung:
 - die Gehaltsvorstellung, die Gehaltsvorstellungen: حقوق درخواستی *Bitte nennen Sie Ihre Gehaltsvorstellung.*
-
-## Karte
-Wort: die Weiterbildung
-Niveau: B2
-Bedeutung:
-- die Weiterbildung, die Weiterbildungen: دوره آموزشی تکمیلی *Die Firma bezahlt mir eine Weiterbildung.*
 
 ## Karte
 Wort: befördern
@@ -133,12 +103,6 @@ Wort: sich bewähren
 Niveau: C1
 Bedeutung:
 - خود را ثابت کردن، کارآمد بودن *Der neue Kollege hat sich bewährt.*
-
-## Karte
-Wort: die Absage
-Niveau: B2
-Bedeutung:
-- die Absage, die Absagen: جواب رد *Ich habe leider eine Absage bekommen.*
 
 ## Karte
 Wort: die Initiativbewerbung

@@ -29,12 +29,6 @@ Bedeutung:
 - die Melancholie (nur Singular): اندوه، مالیخولیا *Im Herbst überkommt ihn oft eine leichte Melancholie.*
 
 ## Karte
-Wort: die Depression
-Niveau: B2
-Bedeutung:
-- die Depression, die Depressionen: افسردگی *Sie ist wegen Depressionen in Behandlung.*
-
-## Karte
 Wort: das Burnout
 Niveau: B2
 Bedeutung:
@@ -81,12 +75,6 @@ Wort: seelisch
 Niveau: C1
 Bedeutung:
 - روحی *Die Trennung war für ihn eine große seelische Belastung.*
-
-## Karte
-Wort: psychisch
-Niveau: B2
-Bedeutung:
-- روانی *Er ist psychisch sehr belastet.*
 
 ## Karte
 Wort: die Essstörung

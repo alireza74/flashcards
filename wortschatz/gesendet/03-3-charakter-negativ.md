@@ -40,12 +40,6 @@ Bedeutung:
 - der Stubenhocker, die Stubenhocker: آدم خانه‌نشین *Mein Sohn ist ein richtiger Stubenhocker.*
 
 ## Karte
-Wort: egoistisch
-Niveau: B2
-Bedeutung:
-- خودخواه *Das war sehr egoistisch von dir.*
-
-## Karte
 Wort: der Versager
 Niveau: C1
 Bedeutung:
@@ -123,9 +117,3 @@ Wort: wählerisch
 Niveau: C1
 Bedeutung:
 - سختگیر در انتخاب *Beim Essen ist er sehr wählerisch.*
-
-## Karte
-Wort: arrogant
-Niveau: B2
-Bedeutung:
-- مغرور، از خود راضی *Er wirkt arrogant, ist aber eigentlich schüchtern.*

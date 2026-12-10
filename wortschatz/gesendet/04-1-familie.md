@@ -58,12 +58,6 @@ Bedeutung:
 - der Vormund, die Vormunde: قیم، ولی *Das Gericht bestimmte einen Vormund für das Kind.*
 
 ## Karte
-Wort: die Erziehung
-Niveau: B2
-Bedeutung:
-- die Erziehung (nur Singular): تربیت *Beide Eltern kümmern sich um die Erziehung.*
-
-## Karte
 Wort: alleinerziehend
 Niveau: B2
 Bedeutung:
@@ -98,12 +92,6 @@ Wort: die Verwandtschaft
 Niveau: B2
 Bedeutung:
 - die Verwandtschaft (nur Singular): خویشاوندان *Zu Weihnachten kommt die ganze Verwandtschaft.*
-
-## Karte
-Wort: die Schwiegereltern
-Niveau: B2
-Bedeutung:
-- die Schwiegereltern (Plural): پدرزن و مادرزن، پدرشوهر و مادرشوهر *Am Sonntag besuchen wir meine Schwiegereltern.*
 
 ## Karte
 Wort: der Urenkel

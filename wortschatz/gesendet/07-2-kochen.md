@@ -125,20 +125,6 @@ Bedeutung:
 - ورز دادن *Den Teig zehn Minuten kneten.*
 
 ## Karte
-Wort: die Pfanne
-Niveau: B2
-Bedeutung:
-- die Pfanne, die Pfannen: ماهیتابه *Die Eier in der Pfanne braten.*
-- jemanden in die Pfanne hauen: کسی را ضایع کردن *Der Chef hat ihn vor allen in die Pfanne gehauen.*
-
-## Karte
-Wort: der Topf
-Niveau: B2
-Bedeutung:
-- der Topf, die Töpfe: قابلمه *Stell den Topf auf den Herd.*
-- alles in einen Topf werfen: همه را با یک چوب راندن *Man darf nicht alle Ausländer in einen Topf werfen.*
-
-## Karte
 Wort: die Kelle
 Niveau: C1
 Bedeutung:
@@ -150,13 +136,6 @@ Niveau: C1
 Bedeutung:
 - das Sieb, die Siebe: صافی، آبکش *Die Nudeln im Sieb abtropfen lassen.*
 - ein Gedächtnis wie ein Sieb: حافظه خیلی ضعیف *Ich habe ein Gedächtnis wie ein Sieb.*
-
-## Karte
-Wort: das Rezept
-Niveau: B2
-Bedeutung:
-- das Rezept, die Rezepte: دستور پخت *Kannst du mir das Rezept geben?*
-- نسخه (پزشک) *Für das Medikament braucht man ein Rezept.*
 
 ## Karte
 Wort: die Prise

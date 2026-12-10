@@ -4,12 +4,6 @@ art: vokabel
 ---
 
 ## Karte
-Wort: sich schneiden
-Niveau: B2
-Bedeutung:
-- schnitt sich, hat sich geschnitten: بریدن (دست و ...) *Ich habe mir beim Kochen in den Finger geschnitten.*
-
-## Karte
 Wort: stechen
 Niveau: B2
 Bedeutung:
@@ -29,12 +23,6 @@ Bedeutung:
 - مثانه *Er hat eine schwache Blase.*
 
 ## Karte
-Wort: die Wunde
-Niveau: B2
-Bedeutung:
-- die Wunde, die Wunden: زخم *Die Wunde muss genäht werden.*
-
-## Karte
 Wort: anschwellen
 Niveau: C1
 Bedeutung:
@@ -46,12 +34,6 @@ Niveau: C1
 Bedeutung:
 - پیچ دادن (عضو بدن) *Ich habe mir beim Joggen das Knie verdreht.*
 - تحریف کردن *Du verdrehst meine Worte!*
-
-## Karte
-Wort: sich verbrennen
-Niveau: B2
-Bedeutung:
-- verbrannte sich, hat sich verbrannt: سوختن (بدن) *Ich habe mich am Bügeleisen verbrannt.*
 
 ## Karte
 Wort: verstauchen

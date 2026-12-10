@@ -273,6 +273,48 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   Naechster Block: Kapitel 11-15 (11 Wirtschaft, 12 Geld und Finanzen, 13 Recht, 14 Politik,
   15 Gesellschaft; Altbestand 44+17+48+17+39 Zeilen laut zuordnung.tsv), gleiches Vorgehen: Abschnitte aus
   zuordnung.tsv, auf ca. 500 auffuellen, Duplikate gegen `wortschatz/gesendet/` pruefen.
+  Kapitel 11-15 geschrieben 10.12.2026: 19 Dateien `wortschatz/11-1-...md` bis `15-4-...md`, 512 Karten
+  (K11 112, K12 89, K13 125, K14 78, K15 108; nach Aussortieren von 94 B1-Woertern wie die Wahl, die Grenze,
+  das Formular, der Kontoauszug), Altbestand laut zuordnung.tsv enthalten (Hin-/Rueckrichtung
+  zusammengefasst, A1-B1 wie umtauschen, abheben, erstellen weggelassen). Neue Abschnitte: 12-4 Steuern und
+  Versicherung. Gegen gesendet doppelt und entfernt: Absatz, Ueberweisung, Vormund, altmodisch, Frechheit,
+  Ruecksicht, Trinkgeld; Haushalt (Budget) als "der Staatshaushalt". Parser ohne Fehler, keine Duplikate.
+  Noch nicht gesendet.
+  Entscheidungen Alireza 10.12.2026:
+  1. Erst den ganzen Altbestand umwandeln: Kapitel 16-36 NUR mit Altbestand-Woertern schreiben (keine neuen
+     Woerter auffuellen, A1-B1 weglassen), restlich ca. 1095 Zeilen, ca. 3 Sitzungen. Danach die alten
+     Anki-Altbestand-Karten loeschen (Loeschen nur nach Bestaetigung). Neue B2-C2-Woerter spaeter auffuellen.
+  2. Strenger aussortieren: keine A1-B1-Woerter (Beispiel Fehlgriff in K10: "mit freundlichen Grüßen",
+     "Sehr geehrte Damen und Herren"). Gesendete K1-10 durchsehen und leichte Karten loeschen.
+  3. App: beim Lernen 3 Knoepfe Nochmal / Gewusst / Einfach (FSRS-Stufe 4, Bewertung 4 gibt es schon;
+     heute Einstellung `answer_buttons` nur 2 oder 4, Knoepfe in study-screen.tsx).
+  Kapitel 16-22 geschrieben 10.12.2026 (nur Altbestand): 17 Dateien `wortschatz/16-1-...md` bis
+  `22-3-...md`, 257 Karten (K16 12, K17 28, K18 25, K19 7, K20 149, K21 8, K22 28). Hin-/Rueckrichtung
+  zusammengefasst, Persisch korrigiert (z. B. Vergaser, Rueckstrahler, Leitlinie, Auslegung). Weggelassen
+  als A1-B1: auswendig, abschreiben, Erdkunde, eingeben, je nachdem, Anleitung, Funktion, Stereoanlage,
+  Panne, Kurve, Umleitung, Zebrastreifen, ueberholen, ueberqueren, Gehweg, anschnallen, schieben,
+  verreisen, Zelt, Faehre, Wald, Ufer, Gebirge, Palme, Methode; Floskeln "nach Aussagen von
+  Wissenschaftlern", "laut neuesten Forschungen"; Fahrschul-Jargon "der Ueberholende/Eingeholte"; "der
+  Treiber" (falsche Zuordnung zu Antrieb). Doppelt mit gesendet/K11-15 und entfernt: ablegen, expandieren,
+  Befoerderung. Parser ohne Fehler, keine Duplikate. Noch nicht gesendet.
+  Kapitel 23-31 geschrieben 10.12.2026 (nur Altbestand): 20 Dateien `wortschatz/23-1-...md` bis
+  `31-3-...md`, 167 Karten (K23 12, K24 13, K25 11, K26 22, K27 14, K28 5, K29 22, K30 32, K31 36).
+  Hin-/Rueckrichtung zusammengefasst, korrigiert (z. B. "geschlagen geben" -> sich geschlagen geben,
+  "dauerfeuer" = Dauerfeuer statt "toedlich", Komplize). Weggelassen als A1-B1: das Feld, basteln,
+  ausschneiden, treu, das Gedicht, sich veraendern, schweigen, ausfallen, geschehen, vorkommen, ab und zu,
+  von Zeit zu Zeit, von Anfang an, "das ist 10 Jahre her"; unklar/nicht standardsprachlich: "Schnapper",
+  "ausgehend". Doppelt mit K11-15/gesendet und entfernt: Wettbewerb, Korruption, abhoeren. Parser ohne
+  Fehler, keine Duplikate. Noch nicht gesendet.
+  Noch offen (nur Altbestand): Kapitel 32-36.
+  Leichte Karten K1-10 aussortiert 10.12.2026 (Freigabe Alireza: klare und B1-Grenzfaelle): 116 Karten aus
+  30 Dateien in `wortschatz/gesendet/` entfernt (z. B. mit freundlichen Grüßen, Sehr geehrte Damen und
+  Herren, hiermit, der Betreff, geschieden, die Wäsche, das Rezept, Prost!, der Lebenslauf, absagen,
+  kündigen, die Kaution). Die entfernten Karten liegen je Datei in `wortschatz/loeschen/` (gleicher Kopf),
+  als Eingabe fuer das Loeschen in der Cloud. `npm run cards:delete` dafuer erweitert 10.12.2026 (Freigabe
+  Alireza): Vokabeldateien suchen Notizen derselben Sprache, Schluessel wie words:send, Anki-Altbestand
+  bleibt, Ordner als Argument (docs/lernen/26-karten-loeschen.md). Tests gruen. Befehl fuer Alireza (im
+  Ordner frontend): `npm run cards:delete -- ../wortschatz/loeschen --dry-run` (soll 116 zeigen), dann ohne
+  `--dry-run`. In der Cloud geloescht 10.12.2026: 116 Notizen, 116 Karten.
 - Kapitel Wortschatz B2-C2 (freigegeben 08.12.2026, Abschnitte je 20-50 Karten): 1 Mensch und Koerper,
   2 Gesundheit und Medizin, 3 Gefuehle und Charakter, 4 Beziehungen und Familie, 5 Wohnen, 6 Handwerk und Bau,
   7 Essen und Trinken, 8 Kleidung und Mode, 9 Arbeit und Beruf, 10 Buero und Kommunikation, 11 Wirtschaft,

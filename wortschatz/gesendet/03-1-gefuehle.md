@@ -58,12 +58,6 @@ Bedeutung:
 - die Geborgenheit (nur Singular): احساس امنیت و آرامش *Kinder brauchen Liebe und Geborgenheit.*
 
 ## Karte
-Wort: sich aufregen
-Niveau: B2
-Bedeutung:
-- عصبانی شدن *Ich rege mich über den ständigen Lärm auf.*
-
-## Karte
 Wort: herzergreifend
 Niveau: C1
 Bedeutung:
@@ -98,12 +92,6 @@ Wort: die Resignation
 Niveau: C2
 Bedeutung:
 - die Resignation (nur Singular): تسلیم سرنوشت شدن، ناامیدی *In seiner Stimme lag Resignation.*
-
-## Karte
-Wort: sich wundern
-Niveau: B2
-Bedeutung:
-- تعجب کردن *Ich wundere mich über sein Verhalten.*
 
 ## Karte
 Wort: staunen
@@ -182,12 +170,6 @@ Wort: die Empathie
 Niveau: C1
 Bedeutung:
 - die Empathie (nur Singular): همدلی *In der Pflege braucht man viel Empathie.*
-
-## Karte
-Wort: die Panik
-Niveau: B2
-Bedeutung:
-- die Panik (nur Singular): وحشت، هول *Keine Panik, wir schaffen das!*
 
 ## Karte
 Wort: der Schreck

@@ -18,12 +18,6 @@ Bedeutung:
 - ترک *In der Wand ist ein Riss.*
 
 ## Karte
-Wort: Das steht dir nicht.
-Niveau: B2
-Bedeutung:
-- این بهت نمیاد. *Die Farbe steht dir nicht so gut.*
-
-## Karte
 Wort: die Klamotten
 Niveau: B2
 Bedeutung:
@@ -90,29 +84,10 @@ Bedeutung:
 - گشاد و راحت بودن (لباس) *Die Jacke sitzt schön locker.*
 
 ## Karte
-Wort: die Umkleidekabine
-Niveau: B2
-Bedeutung:
-- die Umkleidekabine, die Umkleidekabinen: اتاق پرو *Die Umkleidekabinen sind hinten links.*
-
-## Karte
 Wort: sich in Schale werfen
 Niveau: C1
 Bedeutung:
 - warf sich, hat sich geworfen: شیک کردن، به خود رسیدن *Für die Hochzeit hat er sich richtig in Schale geworfen.*
-
-## Karte
-Wort: die Mode
-Niveau: B2
-Bedeutung:
-- die Mode, die Moden: مد *Breite Hosen sind wieder in Mode.*
-- aus der Mode kommen: از مد افتادن *Solche Schuhe sind längst aus der Mode gekommen.*
-
-## Karte
-Wort: altmodisch
-Niveau: B2
-Bedeutung:
-- قدیمی، از مد افتاده *Der Mantel ist etwas altmodisch.*
 
 ## Karte
 Wort: zeitlos
@@ -172,10 +147,3 @@ Wort: knittern
 Niveau: C1
 Bedeutung:
 - چروک شدن *Leinen knittert schnell.*
-
-## Karte
-Wort: der Fleck
-Niveau: B2
-Bedeutung:
-- der Fleck, die Flecken: لکه *Auf dem Hemd ist ein Fleck.*
-- nicht vom Fleck kommen: پیشرفت نکردن *Wir kommen mit dem Projekt nicht vom Fleck.*

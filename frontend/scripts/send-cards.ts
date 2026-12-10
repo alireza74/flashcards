@@ -25,9 +25,9 @@ import path from 'node:path';
 import { SYSTEM_NOTE_TYPE_IDS } from '../src/features/flashcards/db/system-note-types';
 import {
   dedupeKeyOf,
+  oldAnkiBookIds,
   parseLessonFile,
   planSend,
-  subtreeIds,
   vocabularyKey,
   type ExistingDeck,
   type ExistingLesson,
@@ -36,7 +36,7 @@ import {
 } from '../src/features/flashcards/send/lesson-file';
 import { applyImageSources } from '../src/features/flashcards/send/lesson-image-plan';
 import { imageObjectPath, LESSON_IMAGE_BUCKET, storageSrc } from '../src/features/flashcards/study/lesson-images';
-import { ask, connect, readEnv, sessionStorage } from './cloud-client';
+import { ask, connect, loadDecks, readEnv, sessionStorage } from './cloud-client';
 import { INBOX_DIR, lessonFiles } from './lesson-files';
 import { checkLocalImages, type LocalImage } from './lesson-images-node';
 
@@ -81,22 +81,6 @@ function parseArgs(argv: string[]): Options {
 // Server lesen und schreiben
 // ---------------------------------------------------------------------------
 
-async function loadDecks(client: SupabaseClient, organizationId: string): Promise<ExistingDeck[]> {
-  const result: ExistingDeck[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await client
-      .from('decks')
-      .select('id, parent_id, name, tier')
-      .eq('organization_id', organizationId)
-      .is('deleted_at', null)
-      .order('id')
-      .range(from, from + 999);
-    if (error) throw new Error(`Bereiche lesen: ${error.message}`);
-    result.push(...(data as ExistingDeck[]));
-    if (data.length < 1000) return result;
-  }
-}
-
 /** Vorhandene Lektionen (fuer "gleiche Nummer im Bereich -> aktualisieren"). */
 async function loadLessons(client: SupabaseClient, organizationId: string): Promise<ExistingLesson[]> {
   const result: ExistingLesson[] = [];
@@ -136,9 +120,6 @@ async function loadExistingKeys(client: SupabaseClient, organizationId: string, 
   return found;
 }
 
-// Book of the old Anki deck: its words are rewritten as new vocabulary cards, so it does not count as duplicate
-const OLD_ANKI_BOOK = 'anki-altbestand';
-
 /**
  * Which vocabulary keys exist already (notes with this language, not deleted, outside "Anki-Altbestand")?
  * Result as vocabularyKey ("de|bank").
@@ -149,8 +130,7 @@ async function loadVocabularyKeys(
   keysByLang: Map<string, string[]>,
   decks: ExistingDeck[],
 ): Promise<Set<string>> {
-  const oldBook = decks.filter((deck) => deck.name.trim().toLowerCase() === OLD_ANKI_BOOK).map((deck) => deck.id);
-  const excluded = subtreeIds(decks, oldBook);
+  const excluded = oldAnkiBookIds(decks);
   const found = new Set<string>();
   for (const [lang, keys] of keysByLang) {
     for (let i = 0; i < keys.length; i += 20) {

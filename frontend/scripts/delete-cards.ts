@@ -2,19 +2,26 @@
 // Delete cards in the cloud whose question is in the given card files - only cards WITHOUT a lesson
 // (e.g. old files sent without "nummer"). Marks notes and their cards as deleted (deleted_at), like deleting
 // in the app; phone and browser drop them at the next sync. The review history stays.
+// Vocabulary files (art: vokabel): notes of the file's language; notes in the book "Anki-Altbestand" stay.
 // Explanation: docs/lernen/26-karten-loeschen.md
 //
 // Usage (in the frontend folder):
-//   npm run cards:delete -- file.md ...      files are required (no default folder)
+//   npm run cards:delete -- file.md ...      files or folders (all .md in it) are required
 //   Options: --env .env.local (target, default .env.cloud)  --dry-run (only show)  --yes (do not ask)
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { planDelete, questionKeys, type CloudNote } from '../src/features/flashcards/send/delete-plan';
-import { parseLessonFile } from '../src/features/flashcards/send/lesson-file';
-import { ask, connect, readEnv, sessionStorage } from './cloud-client';
+import {
+  keysByLang,
+  planDelete,
+  questionKeys,
+  scopedKey,
+  type CloudNote,
+} from '../src/features/flashcards/send/delete-plan';
+import { oldAnkiBookIds, parseLessonFile } from '../src/features/flashcards/send/lesson-file';
+import { ask, connect, loadDecks, readEnv, sessionStorage } from './cloud-client';
 
 type Options = { files: string[]; envFile: string; dryRun: boolean; yes: boolean };
 
@@ -25,25 +32,40 @@ function parseArgs(argv: string[]): Options {
     if (arg === '--env') options.envFile = argv[++i] ?? options.envFile;
     else if (arg === '--dry-run') options.dryRun = true;
     else if (arg === '--yes') options.yes = true;
-    else options.files.push(path.resolve(process.cwd(), arg));
+    else options.files.push(...filesOf(path.resolve(process.cwd(), arg)));
   }
   return options;
 }
 
-/** Notes with these comparison keys (without language, not deleted), with their lesson. */
-async function loadNotes(client: SupabaseClient, organizationId: string, keys: string[]): Promise<CloudNote[]> {
+/** A file, or all .md files of a folder (sorted). */
+function filesOf(target: string): string[] {
+  if (!statSync(target).isDirectory()) return [target];
+  return readdirSync(target)
+    .filter((name) => name.toLowerCase().endsWith('.md'))
+    .sort()
+    .map((name) => path.join(target, name));
+}
+
+/** Notes with these comparison keys per language (null = without language, not deleted), with their lesson. */
+async function loadNotes(
+  client: SupabaseClient,
+  organizationId: string,
+  keys: Map<string | null, string[]>,
+): Promise<CloudNote[]> {
   const notes: CloudNote[] = [];
-  // small batches: the keys are part of the request address
-  for (let i = 0; i < keys.length; i += 20) {
-    const { data, error } = await client
-      .from('notes')
-      .select('id, dedupe_key, lesson_id')
-      .eq('organization_id', organizationId)
-      .is('lang', null)
-      .is('deleted_at', null)
-      .in('dedupe_key', keys.slice(i, i + 20));
-    if (error) throw new Error(`Karten lesen: ${error.message}`);
-    notes.push(...(data as CloudNote[]));
+  for (const [lang, langKeys] of keys) {
+    // small batches: the keys are part of the request address
+    for (let i = 0; i < langKeys.length; i += 20) {
+      const query = client
+        .from('notes')
+        .select('id, dedupe_key, lesson_id, lang, deck_id')
+        .eq('organization_id', organizationId)
+        .is('deleted_at', null)
+        .in('dedupe_key', langKeys.slice(i, i + 20));
+      const { data, error } = await (lang === null ? query.is('lang', null) : query.eq('lang', lang));
+      if (error) throw new Error(`Karten lesen: ${error.message}`);
+      notes.push(...(data as CloudNote[]));
+    }
   }
   return notes;
 }
@@ -74,7 +96,9 @@ async function markDeleted(client: SupabaseClient, noteIds: string[]): Promise<n
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
-  if (options.files.length === 0) throw new Error('Bitte die Dateien nennen: npm run cards:delete -- datei.md ...');
+  if (options.files.length === 0) {
+    throw new Error('Bitte Dateien oder einen Ordner nennen: npm run cards:delete -- datei.md ...');
+  }
 
   const parsed = options.files.map((file) => ({ file, lesson: parseLessonFile(readFileSync(file, 'utf8')) }));
   const broken = parsed.filter((entry) => entry.lesson.problems.length > 0);
@@ -88,18 +112,24 @@ async function main() {
 
   const env = readEnv(options.envFile);
   const { client, organizationId } = await connect(env, sessionStorage(env.url));
-  const keys = questionKeys(parsed.map((entry) => entry.lesson));
-  const plan = planDelete(keys, await loadNotes(client, organizationId, [...keys.keys()]));
+  const files = parsed.map((entry) => entry.lesson);
+  const keys = questionKeys(files);
+  const vocabulary = files.some((file) => file.lang !== null);
+  const excluded = vocabulary ? oldAnkiBookIds(await loadDecks(client, organizationId)) : new Set<string>();
+  const plan = planDelete(keys, await loadNotes(client, organizationId, keysByLang(files)), excluded);
 
   console.log(`\nZiel: ${env.url}`);
   console.log(`Fragen in den Dateien: ${keys.size}`);
   console.log(`Zu loeschen (ohne Lektion): ${plan.notes.length}`);
-  for (const note of plan.notes) console.log(`  - ${keys.get(note.dedupe_key)}`);
+  for (const note of plan.notes) console.log(`  - ${keys.get(scopedKey(note.lang, note.dedupe_key))}`);
   if (plan.inLesson.length > 0) {
     console.log(`Bleiben (gehoeren zu einer Lektion): ${plan.inLesson.length}`);
     for (const question of plan.inLesson) console.log(`  - ${question}`);
   }
-  if (plan.notFound.length > 0) console.log(`Nicht in der Cloud (oder schon geloescht): ${plan.notFound.length}`);
+  if (plan.notFound.length > 0) {
+    console.log(`Nicht in der Cloud (oder schon geloescht): ${plan.notFound.length}`);
+    for (const question of plan.notFound) console.log(`  - ${question}`);
+  }
 
   if (plan.notes.length === 0) {
     console.log('\nNichts zu loeschen.');

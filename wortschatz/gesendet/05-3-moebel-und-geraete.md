@@ -16,22 +16,10 @@ Bedeutung:
 - der Türöffner, die Türöffner: دکمه درباز‌کن *Drück bitte auf den Türöffner, der Paketbote ist da.*
 
 ## Karte
-Wort: die Klimaanlage
-Niveau: B2
-Bedeutung:
-- die Klimaanlage, die Klimaanlagen: کولر گازی *Im Sommer läuft die Klimaanlage den ganzen Tag.*
-
-## Karte
 Wort: die Gegensprechanlage
 Niveau: C1
 Bedeutung:
 - die Gegensprechanlage, die Gegensprechanlagen: آیفون *Die Gegensprechanlage funktioniert nicht.*
-
-## Karte
-Wort: die Steckdose
-Niveau: B2
-Bedeutung:
-- die Steckdose, die Steckdosen: پریز برق *Im Bad gibt es nur eine Steckdose.*
 
 ## Karte
 Wort: der Lichtschalter
@@ -44,12 +32,6 @@ Wort: der Wasserhahn
 Niveau: B2
 Bedeutung:
 - der Wasserhahn, die Wasserhähne: شیر آب *Der Wasserhahn tropft.*
-
-## Karte
-Wort: die Spülmaschine
-Niveau: B2
-Bedeutung:
-- die Spülmaschine, die Spülmaschinen: ماشین ظرفشویی *Räumst du bitte die Spülmaschine aus?*
 
 ## Karte
 Wort: der Trockner

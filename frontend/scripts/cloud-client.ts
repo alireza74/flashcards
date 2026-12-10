@@ -8,6 +8,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 
+import type { ExistingDeck } from '../src/features/flashcards/send/lesson-file';
 import { FRONTEND_DIR } from './lesson-files';
 
 export function readEnv(file: string): { url: string; key: string } {
@@ -109,4 +110,21 @@ export async function connect(
   const organizationId = profile?.active_organization_id as string | undefined;
   if (profileError || !organizationId) throw new Error('Keine Organisation gefunden - einmal in der App anmelden.');
   return { client, organizationId };
+}
+
+/** All decks of the organization (not deleted). */
+export async function loadDecks(client: SupabaseClient, organizationId: string): Promise<ExistingDeck[]> {
+  const result: ExistingDeck[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await client
+      .from('decks')
+      .select('id, parent_id, name, tier')
+      .eq('organization_id', organizationId)
+      .is('deleted_at', null)
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw new Error(`Bereiche lesen: ${error.message}`);
+    result.push(...(data as ExistingDeck[]));
+    if (data.length < 1000) return result;
+  }
 }

@@ -71,18 +71,6 @@ Bedeutung:
 - der Gutachter, die Gutachter: کارشناس (رسمی) *Ein Gutachter hat den Schaden geschätzt.*
 
 ## Karte
-Wort: der Dolmetscher
-Niveau: B2
-Bedeutung:
-- der Dolmetscher, die Dolmetscher: مترجم شفاهی *Beim Termin war ein Dolmetscher dabei.*
-
-## Karte
-Wort: der Übersetzer
-Niveau: B2
-Bedeutung:
-- der Übersetzer, die Übersetzer: مترجم کتبی *Der Übersetzer hat den Vertrag ins Deutsche übersetzt.*
-
-## Karte
 Wort: der Sachbearbeiter
 Niveau: B2
 Bedeutung:

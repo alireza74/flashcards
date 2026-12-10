@@ -10,24 +10,11 @@ Bedeutung:
 - die Abtreibung, die Abtreibungen: سقط جنین *Über Abtreibung wird politisch heftig gestritten.*
 
 ## Karte
-Wort: entlassen
-Niveau: B2
-Bedeutung:
-- entließ, hat entlassen: مرخص کردن (از بیمارستان) *Heute wird sie aus dem Krankenhaus entlassen.*
-- اخراج کردن *Die Firma hat 200 Mitarbeiter entlassen.*
-
-## Karte
 Wort: die Aufnahme
 Niveau: B2
 Bedeutung:
 - die Aufnahme, die Aufnahmen: پذیرش (بیمارستان) *Melden Sie sich bitte zuerst an der Aufnahme.*
 - ضبط، عکس *Die Aufnahme ist leider unscharf.*
-
-## Karte
-Wort: die Notaufnahme
-Niveau: B2
-Bedeutung:
-- die Notaufnahme, die Notaufnahmen: اورژانس *Wir mussten nachts in die Notaufnahme.*
 
 ## Karte
 Wort: die Intensivstation

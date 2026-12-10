@@ -17,12 +17,6 @@ Bedeutung:
 - ترخیص *Nach seiner Entlassung aus der Haft fand er keine Arbeit.*
 
 ## Karte
-Wort: streiken
-Niveau: B2
-Bedeutung:
-- اعتصاب کردن *Die Lokführer streiken schon wieder.*
-
-## Karte
 Wort: bestreiken
 Niveau: C2
 Bedeutung:
@@ -89,12 +83,6 @@ Bedeutung:
 - die Lohnfortzahlung, die Lohnfortzahlungen: ادامه پرداخت حقوق (در بیماری) *Im Krankheitsfall gibt es sechs Wochen Lohnfortzahlung.*
 
 ## Karte
-Wort: die Krankmeldung
-Niveau: B2
-Bedeutung:
-- die Krankmeldung, die Krankmeldungen: اعلام بیماری، گواهی استعلاجی *Schicken Sie die Krankmeldung bitte an die Personalabteilung.*
-
-## Karte
 Wort: der Urlaubsanspruch
 Niveau: C1
 Bedeutung:
@@ -123,15 +111,3 @@ Wort: das Arbeitsgericht
 Niveau: C1
 Bedeutung:
 - das Arbeitsgericht, die Arbeitsgerichte: دادگاه کار *Sie hat ihren Arbeitgeber vor dem Arbeitsgericht verklagt.*
-
-## Karte
-Wort: die Arbeitslosigkeit
-Niveau: B2
-Bedeutung:
-- (ohne Plural): بیکاری *Die Arbeitslosigkeit ist gesunken.*
-
-## Karte
-Wort: der Arbeitnehmer
-Niveau: B2
-Bedeutung:
-- der Arbeitnehmer, die Arbeitnehmer: کارمند، کارگر (حقوق‌بگیر) *Arbeitnehmer haben ein Recht auf Urlaub.*

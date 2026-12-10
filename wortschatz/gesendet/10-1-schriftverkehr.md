@@ -4,12 +4,6 @@ art: vokabel
 ---
 
 ## Karte
-Wort: eintragen
-Niveau: B2
-Bedeutung:
-- trug ein, hat eingetragen: وارد کردن، ثبت کردن (در لیست، فرم) *Tragen Sie bitte Ihren Namen in die Liste ein.*
-
-## Karte
 Wort: die Eintragung
 Niveau: C1
 Bedeutung:
@@ -26,13 +20,6 @@ Wort: das Duplikat
 Niveau: C1
 Bedeutung:
 - das Duplikat, die Duplikate: نسخه دوم، المثنی *Ich brauche ein Duplikat meines Zeugnisses.*
-
-## Karte
-Wort: der Umschlag
-Niveau: B2
-Bedeutung:
-- der Umschlag, die Umschläge: پاکت نامه *Steck den Brief in einen Umschlag.*
-- تغییر ناگهانی (هوا، حال) *Für morgen ist ein Wetterumschlag angesagt.*
 
 ## Karte
 Wort: die Korrespondenz
@@ -60,12 +47,6 @@ Bedeutung:
 - das Anliegen, die Anliegen: درخواست، موضوع (مورد نظر) *Was ist Ihr Anliegen?*
 
 ## Karte
-Wort: der Betreff
-Niveau: B2
-Bedeutung:
-- der Betreff, die Betreffe: موضوع (نامه، ایمیل) *Bitte schreiben Sie die Rechnungsnummer in den Betreff.*
-
-## Karte
 Wort: bezüglich
 Niveau: C1
 Bedeutung:
@@ -82,12 +63,6 @@ Wort: beifügen
 Niveau: C1
 Bedeutung:
 - ضمیمه کردن *Bitte fügen Sie eine Kopie Ihres Passes bei.*
-
-## Karte
-Wort: die Unterlagen
-Niveau: B2
-Bedeutung:
-- (nur Plural): مدارک *Bitte bringen Sie alle Unterlagen mit.*
 
 ## Karte
 Wort: der Vordruck
@@ -162,31 +137,7 @@ Bedeutung:
 - hielt ein, hat eingehalten: مهلت را رعایت کردن *Wir konnten die Frist nicht einhalten.*
 
 ## Karte
-Wort: mit freundlichen Grüßen
-Niveau: B2
-Bedeutung:
-- با احترام (پایان نامه رسمی) *Mit freundlichen Grüßen, Ihre Anna Schmidt*
-
-## Karte
-Wort: Sehr geehrte Damen und Herren
-Niveau: B2
-Bedeutung:
-- خانم‌ها و آقایان محترم (آغاز نامه رسمی) *Sehr geehrte Damen und Herren, hiermit kündige ich ...*
-
-## Karte
-Wort: hiermit
-Niveau: C1
-Bedeutung:
-- بدین‌وسیله *Hiermit bestätige ich den Erhalt der Ware.*
-
-## Karte
 Wort: umgehend
 Niveau: C1
 Bedeutung:
 - فوراً، بی‌درنگ *Bitte antworten Sie umgehend.*
-
-## Karte
-Wort: der Eingang
-Niveau: B2
-Bedeutung:
-- der Eingang, die Eingänge: دریافت، وصول *Wir bestätigen den Eingang Ihrer Zahlung.*

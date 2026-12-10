@@ -62,24 +62,6 @@ Bedeutung:
 - ist angestoßen: برخورد کردن *Ich bin mit dem Kopf angestoßen.*
 
 ## Karte
-Wort: Prost!
-Niveau: B2
-Bedeutung:
-- به سلامتی! *Prost, auf dein Wohl!*
-
-## Karte
-Wort: alkoholfrei
-Niveau: B2
-Bedeutung:
-- بدون الکل *Ich trinke heute nur alkoholfreies Bier.*
-
-## Karte
-Wort: das Leitungswasser
-Niveau: B2
-Bedeutung:
-- (ohne Plural): آب لوله‌کشی *In Deutschland kann man Leitungswasser trinken.*
-
-## Karte
 Wort: löschen
 Niveau: B2
 Bedeutung:

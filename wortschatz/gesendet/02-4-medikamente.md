@@ -35,12 +35,6 @@ Bedeutung:
 - das Präparat, die Präparate: فرآورده دارویی *Dieses Präparat ist nur in der Apotheke erhältlich.*
 
 ## Karte
-Wort: die Nebenwirkung
-Niveau: B2
-Bedeutung:
-- die Nebenwirkung, die Nebenwirkungen: عارضه جانبی *Lesen Sie die Nebenwirkungen in der Packungsbeilage.*
-
-## Karte
 Wort: die Dosis
 Niveau: B2
 Bedeutung:
@@ -57,12 +51,6 @@ Wort: rezeptpflichtig
 Niveau: C1
 Bedeutung:
 - نیازمند نسخه پزشک *Dieses Mittel ist rezeptpflichtig.*
-
-## Karte
-Wort: das Schmerzmittel
-Niveau: B2
-Bedeutung:
-- das Schmerzmittel, die Schmerzmittel: مسکن *Ohne Schmerzmittel hält sie es nicht aus.*
 
 ## Karte
 Wort: die Salbe

@@ -10,12 +10,6 @@ Bedeutung:
 - ertrug, hat ertragen: تحمل کردن *Ich kann diesen Lärm nicht mehr ertragen.*
 
 ## Karte
-Wort: aushalten
-Niveau: B2
-Bedeutung:
-- hielt aus, hat ausgehalten: طاقت آوردن *Die Schmerzen sind kaum auszuhalten.*
-
-## Karte
 Wort: durchmachen
 Niveau: C1
 Bedeutung:
@@ -26,12 +20,6 @@ Wort: überstehen
 Niveau: C1
 Bedeutung:
 - überstand, hat überstanden: از سر گذراندن *Er hat die Operation gut überstanden.*
-
-## Karte
-Wort: sich trauen
-Niveau: B2
-Bedeutung:
-- جرأت کردن *Er traut sich nicht, sie anzusprechen.*
 
 ## Karte
 Wort: meckern
@@ -160,9 +148,3 @@ Wort: sich suhlen
 Niveau: C2
 Bedeutung:
 - (در چیزی) غرق شدن، غلت زدن *Er suhlt sich in Selbstmitleid.*
-
-## Karte
-Wort: aggressiv
-Niveau: B2
-Bedeutung:
-- پرخاشگر *Bei Alkohol wird er schnell aggressiv.*

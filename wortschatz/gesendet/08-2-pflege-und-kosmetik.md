@@ -11,19 +11,6 @@ Bedeutung:
 - دستکاری کردن (آمار، موتور) *Die Zahlen wurden frisiert.*
 
 ## Karte
-Wort: rasieren
-Niveau: B2
-Bedeutung:
-- sich rasieren: اصلاح کردن، تراشیدن *Er rasiert sich jeden Morgen.*
-- sich eine Glatze rasieren (die Glatze = سر طاس): سر را از ته تراشیدن *Er hat sich eine Glatze rasiert.*
-
-## Karte
-Wort: sich schminken
-Niveau: B2
-Bedeutung:
-- آرایش کردن (صورت) *Sie schminkt sich vor dem Spiegel.*
-
-## Karte
 Wort: schmücken
 Niveau: C1
 Bedeutung:

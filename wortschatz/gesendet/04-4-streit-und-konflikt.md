@@ -22,12 +22,6 @@ Bedeutung:
 - بالا گرفتن، شدت یافتن *Der Streit ist völlig eskaliert.*
 
 ## Karte
-Wort: schimpfen
-Niveau: B2
-Bedeutung:
-- دعوا کردن، سرزنش کردن *Die Mutter schimpfte mit dem Kind.*
-
-## Karte
 Wort: fluchen
 Niveau: B2
 Bedeutung:
@@ -118,13 +112,6 @@ Wort: der Spott
 Niveau: C1
 Bedeutung:
 - der Spott (nur Singular): طعنه، تمسخر *Er musste viel Spott ertragen.*
-
-## Karte
-Wort: der Krach
-Niveau: B2
-Bedeutung:
-- der Krach, die Kräche: دعوا، دعوای لفظی *Mit seinen Eltern hat er oft Krach.*
-- سروصدا *Die Nachbarn machen so einen Krach!*
 
 ## Karte
 Wort: sich prügeln

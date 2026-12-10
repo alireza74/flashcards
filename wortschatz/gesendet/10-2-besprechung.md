@@ -24,12 +24,6 @@ Bedeutung:
 - درک کردن، متوجه شدن *Ich habe das Geräusch gar nicht wahrgenommen.*
 
 ## Karte
-Wort: besprechen
-Niveau: B2
-Bedeutung:
-- besprach, hat besprochen: درباره چیزی صحبت کردن *Wie wir im letzten Meeting besprochen haben, ...*
-
-## Karte
 Wort: der Tagungsraum
 Niveau: C1
 Bedeutung:
@@ -64,12 +58,6 @@ Wort: der Einwand
 Niveau: C1
 Bedeutung:
 - der Einwand, die Einwände: اعتراض، ایراد *Gibt es Einwände?*
-
-## Karte
-Wort: zustimmen
-Niveau: B2
-Bedeutung:
-- موافقت کردن *Ich stimme Ihnen voll und ganz zu.*
 
 ## Karte
 Wort: der Konsens
@@ -109,13 +97,6 @@ Bedeutung:
 - ergriff, hat ergriffen: رشته سخن را به دست گرفتن *Am Ende ergriff die Direktorin das Wort.*
 
 ## Karte
-Wort: unterbrechen
-Niveau: B2
-Bedeutung:
-- unterbrach, hat unterbrochen: حرف کسی را قطع کردن *Darf ich kurz unterbrechen?*
-- قطع شدن (تماس) *Das Gespräch wurde unterbrochen.*
-
-## Karte
 Wort: auf den Punkt bringen
 Niveau: C1
 Bedeutung:
@@ -151,9 +132,3 @@ Wort: der Ansprechpartner
 Niveau: B2
 Bedeutung:
 - der Ansprechpartner, die Ansprechpartner: فرد مسئول برای تماس *Herr Braun ist Ihr Ansprechpartner für alle Fragen.*
-
-## Karte
-Wort: die Präsentation
-Niveau: B2
-Bedeutung:
-- die Präsentation, die Präsentationen: ارائه *Die Präsentation dauert 20 Minuten.*

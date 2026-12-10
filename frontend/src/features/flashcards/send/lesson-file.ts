@@ -392,6 +392,16 @@ export function subtreeIds(decks: Pick<ExistingDeck, 'id' | 'parent_id'>[], root
   return ids;
 }
 
+// Book of the old Anki deck: its words are rewritten as new vocabulary cards (not a duplicate, not deleted by
+// cards:delete; the book is deleted as a whole later)
+const OLD_ANKI_BOOK = 'anki-altbestand';
+
+/** Deck ids of the book "Anki-Altbestand" and all decks below it. */
+export function oldAnkiBookIds(decks: ExistingDeck[]): Set<string> {
+  const roots = decks.filter((deck) => deck.name.trim().toLowerCase() === OLD_ANKI_BOOK).map((deck) => deck.id);
+  return subtreeIds(decks, roots);
+}
+
 export function planSend(
   files: (Pick<LessonFile, 'lesson' | 'cards'> & {
     info?: LessonInfo | null;
