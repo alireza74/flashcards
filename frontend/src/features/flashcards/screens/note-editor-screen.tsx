@@ -1,5 +1,5 @@
 // Karte anlegen (/cards/new?deck=...) und bearbeiten (/cards/<noteId>; aus dem Lernen mit ?from=study, dann ohne Loeschen).
-// - Notiztyp aus dem Deck: Vokabel- und Redewendungs-Decks -> "Vokabel", sonst waehlbar:
+// - Notiztyp aus dem Deck: Vokabel- und Redewendungs-Decks -> "Vokabel" (eigene Maske, components/vocabulary-note-fields.tsx), sonst waehlbar:
 //   nur vorwaerts / beide Richtungen / Fachkarte (Frage, Antwort, Erklaerung, Quelle).
 // - Felder duerfen Formatzeichen enthalten (**fett**, `Code`, ```-Codeblock, - Liste) - siehe study/rich-text.ts.
 // - Niveau nur bei Decks mit Sprache.
@@ -25,6 +25,7 @@ import { ErrorState, LoadingState } from '@/shared/ui/states';
 import { TextField } from '@/shared/ui/text-field';
 import { spacing } from '@/shared/ui/theme';
 
+import { VocabularyNoteFields } from '../components/vocabulary-note-fields';
 import { SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
 import { getDeck, getDeckPath, type Deck } from '../data/decks';
 import {
@@ -143,6 +144,8 @@ function NoteForm({ title, note, initialDeckId, deckOptions, allowDelete }: Note
     !!noteTypeId,
   );
 
+  // vocabulary has its own mask (components/vocabulary-note-fields.tsx); "word" is its first field
+  const isVocabulary = noteTypeId === SYSTEM_NOTE_TYPE_IDS.vocabulary;
   const lang = deck.data?.lang ?? null;
   const firstKey = fieldDefs.data?.[0]?.field_key;
   const firstValue = firstKey ? (fields[firstKey] ?? '') : '';
@@ -245,7 +248,13 @@ function NoteForm({ title, note, initialDeckId, deckOptions, allowDelete }: Note
         ) : null}
 
         <View key={formKey} style={styles.fields}>
-          {fieldDefs.data?.map((field, index) => (
+          {isVocabulary ? (
+            <VocabularyNoteFields
+              fields={fields}
+              onChange={(key, text) => setFields((current) => ({ ...current, [key]: text }))}
+            />
+          ) : null}
+          {(isVocabulary ? [] : (fieldDefs.data ?? [])).map((field, index) => (
             <TextField
               key={field.field_key}
               label={t(`flashcards.note.fields.${field.field_key}`, {
@@ -267,9 +276,11 @@ function NoteForm({ title, note, initialDeckId, deckOptions, allowDelete }: Note
             />
           ))}
         </View>
-        <AppText variant="caption" tone="secondary">
-          {t('flashcards.note.formatHint')}
-        </AppText>
+        {!isVocabulary ? (
+          <AppText variant="caption" tone="secondary">
+            {t('flashcards.note.formatHint')}
+          </AppText>
+        ) : null}
 
         {duplicates.data && duplicates.data.length > 0 ? (
           <FormMessage

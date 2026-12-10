@@ -137,6 +137,7 @@ function RootNavigator() {
           <Stack.Screen name="pensum" />
           <Stack.Screen name="browse" />
           <Stack.Screen name="quiz" />
+          <Stack.Screen name="games" />
           <Stack.Screen name="stats" />
           <Stack.Screen name="lessons/index" />
           <Stack.Screen name="lessons/[id]" />

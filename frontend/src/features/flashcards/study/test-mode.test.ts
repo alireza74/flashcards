@@ -88,11 +88,11 @@ describe('Testmodus - Antworten', () => {
     const answer = await recordTestAnswer(ctx, card.id, false, 1500);
 
     expect(await cardRow(ctx, card.id)).toEqual(before);
-    const log = await ctx.db.getFirstAsync<{ is_test: number; rating: number; state: number }>(
-      'SELECT is_test, rating, state FROM review_logs WHERE id = ?',
+    const log = await ctx.db.getFirstAsync<{ is_test: number; rating: number; state: number; source: string }>(
+      'SELECT is_test, rating, state, source FROM review_logs WHERE id = ?',
       [answer.logId],
     );
-    expect(log).toEqual({ is_test: 1, rating: 1, state: 0 });
+    expect(log).toEqual({ is_test: 1, rating: 1, state: 0, source: 'test' });
     // zaehlt nicht als gelernt
     expect(await getTodayProgress(ctx.db, NOW, await getTodayCounts(ctx.db, NOW))).toMatchObject({ done: 0 });
 

@@ -20,30 +20,53 @@ const SYNC_COLUMNS = `
 
 const sqlString = (value: string) => `'${value.replace(/'/g, "''")}'`;
 
-/** Eingebaute Notiztypen der Migration `migration`. Ab Migration 2 "OR IGNORE": der Abgleich koennte sie schon geholt haben. */
-function systemNoteTypeInserts(migration: number): string {
+/**
+ * SQL of migration `migration` for the built-in note types (db/system-note-types.ts): new types, fields added
+ * later (field.migration), renamed fields and changed templates. Values of a later change are inserted in
+ * their previous form, so shipped migrations stay the same. From migration 2 on "OR IGNORE": sync may have
+ * pulled the rows already. Updates keep updated_at: the server row (same values, newer) wins on the next pull.
+ */
+function systemNoteTypeSql(migration: number): string {
   const now = 0; // eingebaute Datensaetze: fester Zeitpunkt, damit sie nie "neuer" als der Server sind
   const insert = migration === 1 ? 'INSERT INTO' : 'INSERT OR IGNORE INTO';
   const rows: string[] = [];
-  for (const type of SYSTEM_NOTE_TYPES.filter((t) => t.migration === migration)) {
-    rows.push(
-      `${insert} note_types (id, organization_id, key, name, kind, created_at, updated_at)
-       VALUES (${sqlString(type.id)}, NULL, ${sqlString(type.key)}, ${sqlString(type.name)}, 'standard', ${now}, ${now});`,
-    );
-    for (const field of type.fields) {
+  for (const type of SYSTEM_NOTE_TYPES) {
+    if (type.migration === migration) {
       rows.push(
-        `${insert} note_type_fields (id, organization_id, note_type_id, ord, field_key, name, created_at, updated_at)
-         VALUES (${sqlString(field.id)}, NULL, ${sqlString(type.id)}, ${field.ord}, ${sqlString(field.fieldKey)},
-                 ${sqlString(field.name)}, ${now}, ${now});`,
+        `${insert} note_types (id, organization_id, key, name, kind, created_at, updated_at)
+         VALUES (${sqlString(type.id)}, NULL, ${sqlString(type.key)}, ${sqlString(type.name)}, 'standard', ${now}, ${now});`,
       );
     }
+    for (const field of type.fields) {
+      if ((field.migration ?? type.migration) === migration) {
+        const name = field.renamed && field.renamed.migration > migration ? field.renamed.previousName : field.name;
+        rows.push(
+          `${insert} note_type_fields (id, organization_id, note_type_id, ord, field_key, name, created_at, updated_at)
+           VALUES (${sqlString(field.id)}, NULL, ${sqlString(type.id)}, ${field.ord}, ${sqlString(field.fieldKey)},
+                   ${sqlString(name)}, ${now}, ${now});`,
+        );
+      }
+      if (field.renamed?.migration === migration) {
+        rows.push(`UPDATE note_type_fields SET name = ${sqlString(field.name)} WHERE id = ${sqlString(field.id)};`);
+      }
+    }
     for (const template of type.templates) {
-      rows.push(
-        `${insert} card_templates (id, organization_id, note_type_id, ord, name, front_template, back_template,
-                                     created_at, updated_at)
-         VALUES (${sqlString(template.id)}, NULL, ${sqlString(type.id)}, ${template.ord}, ${sqlString(template.name)},
-                 ${sqlString(template.front)}, ${sqlString(template.back)}, ${now}, ${now});`,
-      );
+      if (type.migration === migration) {
+        const old = template.changed && template.changed.migration > migration ? template.changed : null;
+        rows.push(
+          `${insert} card_templates (id, organization_id, note_type_id, ord, name, front_template, back_template,
+                                       created_at, updated_at)
+           VALUES (${sqlString(template.id)}, NULL, ${sqlString(type.id)}, ${template.ord}, ${sqlString(template.name)},
+                   ${sqlString(old ? old.previousFront : template.front)},
+                   ${sqlString(old ? old.previousBack : template.back)}, ${now}, ${now});`,
+        );
+      }
+      if (template.changed?.migration === migration) {
+        rows.push(
+          `UPDATE card_templates SET front_template = ${sqlString(template.front)},
+                  back_template = ${sqlString(template.back)} WHERE id = ${sqlString(template.id)};`,
+        );
+      }
     }
   }
   return rows.join('\n');
@@ -198,11 +221,11 @@ CREATE TABLE local_meta (
   value TEXT
 );
 
-${systemNoteTypeInserts(1)}
+${systemNoteTypeSql(1)}
 `;
 
 // Migration 2 (03.12.2026): eingebauter Notiztyp "Fachkarte"
-const MIGRATION_2 = systemNoteTypeInserts(2);
+const MIGRATION_2 = systemNoteTypeSql(2);
 
 // Migration 3 (03.12.2026): Lektionen; Notizen koennen zu einer Lektion gehoeren.
 // Karten einer Notiz mit Lektion kommen erst nach "gelesen" (read_at) in den Lernstapel (study/lesson-lock.ts).
@@ -294,6 +317,19 @@ ALTER TABLE decks DROP COLUMN subject;
 CREATE UNIQUE INDEX lessons_deck_unique_idx ON lessons (deck_id) WHERE deleted_at IS NULL;
 `;
 
+// Migration 8 (10.12.2026): source of an answer in review_logs. null = learning (and older entries),
+// 'test' = test mode, 'game:<id>' = game (study/games/game.ts). Server migration 20261210090000_review_source.sql.
+const MIGRATION_8 = `
+ALTER TABLE review_logs ADD COLUMN source TEXT;
+CREATE INDEX review_logs_source_idx ON review_logs (source, card_id) WHERE source IS NOT NULL;
+`;
+
+// Migration 9 (10.12.2026): note type "vocabulary" gets structured fields (article, word class, plural, forms,
+// government, up to 3 senses; study/vocabulary-fields.ts), new templates, field "meaning" becomes
+// "Bedeutung (alt)". Same note type id: cards and learning state stay. Server migration
+// 20261210100000_vocabulary_fields.sql.
+const MIGRATION_9 = systemNoteTypeSql(9);
+
 /** Migrationen in Reihenfolge; Index + 1 = Versionsnummer in PRAGMA user_version. */
 export const LOCAL_DB_MIGRATIONS: readonly string[] = [
   MIGRATION_1,
@@ -303,6 +339,8 @@ export const LOCAL_DB_MIGRATIONS: readonly string[] = [
   MIGRATION_5,
   MIGRATION_6,
   MIGRATION_7,
+  MIGRATION_8,
+  MIGRATION_9,
 ];
 
 /** Versionsnummern der Migrationen, die mit ausgeschalteten Fremdschluesseln laufen (Tabelle neu anlegen). */

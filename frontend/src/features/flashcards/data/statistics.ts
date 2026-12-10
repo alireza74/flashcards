@@ -1,6 +1,6 @@
 // Statistik: alles aus Karten und Lernhistorie berechnet (nichts zusaetzlich gespeichert, ausser der Marke
 // "Tag geschafft" auf dem Geraet). Ein Tag laeuft wie ueberall von 4 bis 4 Uhr (study/study-day.ts).
-// Testantworten (is_test = 1) zaehlen nur in "Test", nirgends sonst.
+// Testantworten (is_test = 1) zaehlen nur in "Test", nirgends sonst; Spielantworten (source 'game:...') auch dort nicht.
 //
 // Serie: Ein Tag zaehlt, sobald mindestens eine Karte gelernt wurde. Die Serie gilt noch, wenn heute
 // noch nichts gelernt wurde, aber gestern (sie reisst erst am Ende des heutigen Tages).
@@ -171,7 +171,7 @@ export async function getStatistics(
   const quality = async (isTest: 0 | 1, onlyReviews: boolean) =>
     (await db.getFirstAsync<{ total: number; good: number }>(
       `SELECT count(*) AS total, coalesce(sum(r.rating > 1), 0) AS good FROM review_logs r JOIN cards c ON c.id = r.card_id
-       WHERE r.is_test = ? AND r.reviewed_at >= ? ${onlyReviews ? 'AND r.state = 2' : ''} ${decks.sql}`,
+       WHERE r.is_test = ? AND coalesce(r.source, '') NOT LIKE 'game:%' AND r.reviewed_at >= ? ${onlyReviews ? 'AND r.state = 2' : ''} ${decks.sql}`,
       [isTest, monthStart, ...decks.params],
     ))!;
   const reviews = await quality(0, true);

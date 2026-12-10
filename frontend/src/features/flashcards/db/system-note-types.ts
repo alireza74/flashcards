@@ -1,5 +1,6 @@
 // Eingebaute Notiztypen. Dieselben IDs und Inhalte legt die Supabase-Migration
 // backend/supabase/migrations/20261127161130_flashcards.sql an - bei Aenderungen beide Stellen anpassen.
+// Spaetere Aenderungen: je eine Server-Migration (z. B. 20261210100000_vocabulary_fields.sql).
 
 export const SYSTEM_NOTE_TYPE_IDS = {
   basic: '00000000-0000-4000-8000-000000000101',
@@ -11,21 +12,70 @@ export const SYSTEM_NOTE_TYPE_IDS = {
 /** Rueckseite der Fachkarte - dieselbe Zeichenkette steht in der Supabase-Migration. */
 export const KNOWLEDGE_BACK = '{{answer}}\n\n---\n\n{{explanation}}\n\n{{#source}}Quelle: {{source}}{{/source}}';
 
+// Current state of each type. Later changes carry the number of the local migration that makes them,
+// so shipped migrations produce the same SQL as before (db/schema.ts, systemNoteTypeSql):
+// - field.migration: field added later (default: the type's migration)
+// - field.renamed / template.changed: old values (inserted by the earlier migration) and the migration
+//   that updates them to the current values. The server migration does the same with the same values.
+type SystemField = {
+  id: string;
+  ord: number;
+  fieldKey: string;
+  name: string;
+  migration?: number;
+  renamed?: { migration: number; previousName: string };
+};
+
+type SystemTemplate = {
+  id: string;
+  ord: number;
+  name: string;
+  front: string;
+  back: string;
+  changed?: { migration: number; previousFront: string; previousBack: string };
+};
+
 type SystemNoteType = {
   /** Nummer der lokalen Migration, die den Typ anlegt (db/schema.ts) - ausgelieferte Migrationen bleiben gleich. */
   migration: number;
   id: string;
   key: string;
   name: string;
-  fields: { id: string; ord: number; fieldKey: string; name: string }[];
-  templates: {
-    id: string;
-    ord: number;
-    name: string;
-    front: string;
-    back: string;
-  }[];
+  fields: SystemField[];
+  templates: SystemTemplate[];
 };
+
+// Vocabulary templates since migration 9 (structured fields, study/vocabulary-fields.ts). The old field
+// "meaning" is shown only while no new translation is filled ({{^sense1_translation}}).
+// Server migration 20261210100000_vocabulary_fields.sql uses the same strings.
+const VOCAB_SENSE_BACK = [1, 2, 3]
+  .map((n) => `{{#sense${n}_note}}{{sense${n}_note}}\n{{/sense${n}_note}}{{sense${n}_translation}}\n{{sense${n}_example}}`)
+  .join('\n\n');
+export const VOCABULARY_FRONT = '{{article}} {{word}}\n{{government}}';
+export const VOCABULARY_BACK =
+  `{{plural}}\n{{forms}}\n\n${VOCAB_SENSE_BACK}\n\n` +
+  '{{^sense1_translation}}{{meaning}}{{/sense1_translation}}\n\n{{example}}';
+export const VOCABULARY_REVERSE_FRONT =
+  '{{sense1_translation}}{{#sense2_translation}}\n{{sense2_translation}}{{/sense2_translation}}' +
+  '{{#sense3_translation}}\n{{sense3_translation}}{{/sense3_translation}}' +
+  '{{^sense1_translation}}{{meaning}}{{/sense1_translation}}';
+export const VOCABULARY_REVERSE_BACK =
+  '{{article}} {{word}}{{#government}}\n{{government}}{{/government}}{{#plural}}\n{{plural}}{{/plural}}' +
+  '{{#forms}}\n{{forms}}{{/forms}}\n\n{{example}}';
+
+const VOCAB_SENSE_FIELDS: SystemField[] = [1, 2, 3].flatMap((n) =>
+  (['note', 'translation', 'example'] as const).map((part, i) => {
+    const index = 5 + (n - 1) * 3 + i; // ords 8..16, ids ...217..225 (word level: 3..7, ids ...212..216)
+    const names = { note: 'Zusatz', translation: 'Uebersetzung', example: 'Beispiel' };
+    return {
+      id: `00000000-0000-4000-8000-000000000${212 + index}`,
+      ord: 3 + index,
+      fieldKey: `sense${n}_${part}`,
+      name: `Bedeutung ${n}: ${names[part]}`,
+      migration: 9,
+    };
+  }),
+);
 
 export const SYSTEM_NOTE_TYPES: SystemNoteType[] = [
   {
@@ -109,7 +159,8 @@ export const SYSTEM_NOTE_TYPES: SystemNoteType[] = [
         id: '00000000-0000-4000-8000-000000000206',
         ord: 1,
         fieldKey: 'meaning',
-        name: 'Bedeutung',
+        name: 'Bedeutung (alt)',
+        renamed: { migration: 9, previousName: 'Bedeutung' },
       },
       {
         id: '00000000-0000-4000-8000-000000000207',
@@ -117,21 +168,29 @@ export const SYSTEM_NOTE_TYPES: SystemNoteType[] = [
         fieldKey: 'example',
         name: 'Beispielsatz',
       },
+      { id: '00000000-0000-4000-8000-000000000212', ord: 3, fieldKey: 'article', name: 'Artikel', migration: 9 },
+      { id: '00000000-0000-4000-8000-000000000213', ord: 4, fieldKey: 'word_class', name: 'Wortart', migration: 9 },
+      { id: '00000000-0000-4000-8000-000000000214', ord: 5, fieldKey: 'plural', name: 'Plural', migration: 9 },
+      { id: '00000000-0000-4000-8000-000000000215', ord: 6, fieldKey: 'forms', name: 'Formen', migration: 9 },
+      { id: '00000000-0000-4000-8000-000000000216', ord: 7, fieldKey: 'government', name: 'Rektion', migration: 9 },
+      ...VOCAB_SENSE_FIELDS,
     ],
     templates: [
       {
         id: '00000000-0000-4000-8000-000000000304',
         ord: 0,
         name: 'Wort -> Bedeutung',
-        front: '{{word}}',
-        back: '{{meaning}}\n\n{{example}}',
+        front: VOCABULARY_FRONT,
+        back: VOCABULARY_BACK,
+        changed: { migration: 9, previousFront: '{{word}}', previousBack: '{{meaning}}\n\n{{example}}' },
       },
       {
         id: '00000000-0000-4000-8000-000000000305',
         ord: 1,
         name: 'Bedeutung -> Wort',
-        front: '{{meaning}}',
-        back: '{{word}}\n\n{{example}}',
+        front: VOCABULARY_REVERSE_FRONT,
+        back: VOCABULARY_REVERSE_BACK,
+        changed: { migration: 9, previousFront: '{{meaning}}', previousBack: '{{word}}\n\n{{example}}' },
       },
     ],
   },

@@ -305,7 +305,36 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   von Zeit zu Zeit, von Anfang an, "das ist 10 Jahre her"; unklar/nicht standardsprachlich: "Schnapper",
   "ausgehend". Doppelt mit K11-15/gesendet und entfernt: Wettbewerb, Korruption, abhoeren. Parser ohne
   Fehler, keine Duplikate. Noch nicht gesendet.
-  Noch offen (nur Altbestand): Kapitel 32-36.
+  Kapitel 32-34 geschrieben 10.12.2026 (nur Altbestand): 15 Dateien `wortschatz/32-1-...md` bis
+  `34-5-...md`, 268 Karten (K32 78, K33 63, K34 127). Hin-/Rueckrichtung zusammengefasst, korrigiert
+  (z. B. einsehbar = قابل مشاهده statt "verstaendlich", Spalte statt Spalt, Ueberlegenheit = برتری,
+  Vorgang/Vorrang getrennt); "sich taeuschen" und "jemanden taeuschen" zu einer Karte "taeuschen".
+  Weggelassen als A1-B1: antworten, erklaeren, merken, schaetzen, loben, das Lob, das Kompliment,
+  bewundern, behaupten, zugeben, unterbrechen, fluestern, pfeifen, schweigen, winken, erwaehnen, verraten,
+  uebertreiben, ausrichten, die Angabe, sich irren, einfallen, die Voraussetzung, die Einstellung, die
+  Ansicht, von etwas halten, gelingen, klappen, der Irrtum, der Haufen, relativ, die Absicht, der Ausgang,
+  das Mittel, verteilen, nuetzen, verstecken, loesen, anzuenden, schlucken, beruehren, ausziehen, abmachen,
+  anbieten, verlangen, weggeben, auflassen, erledigen, anfassen, ausmachen, betreffen, rechnen mit, sich
+  gewoehnen; unklar: ausnehmen, "zum Laufen bringen". Doppelt mit gesendet/K11-31 und entfernt:
+  verdrehen, spekulieren, Fazit, abwaegen, einwenden, Konsens, Einwand, beanstanden, bewaehren,
+  Hindernis, abreissen, austauschen, uebergeben, aufschneiden, angewiesen sein, manipulieren, abstimmen,
+  entschluesseln, aufnehmen, absetzen, wenden. Parser ohne Fehler, keine Duplikate. Noch nicht gesendet.
+  Kapitel 35-36 geschrieben 10.12.2026 (nur Altbestand): 7 Dateien `wortschatz/35-1-...md` bis
+  `36-3-...md`, 162 Karten (K35 96, K36 66). Hin-/Rueckrichtung zusammengefasst, korrigiert (z. B.
+  langwierig = طولانی و وقت‌گیر statt "ermuedend", authentisch = اصیل, demonstrativ = نمایشی, auffaellig,
+  "ziehe ich et. von" -> vorziehen, "hinsieht" -> die Hinsicht, "pessen" -> pissen, "Arch" -> Arsch,
+  "zu hoeren bekommen" = حرف شنیدن, "Ein Adler faengt keine Muecken" als Sprichwort). Vulgaeres
+  (Umgangssprache) mit (رکیک) markiert. Weggelassen als A1-B1: ziemlich, anscheinend, ausfuehrlich,
+  wahnsinnig, beinahe, unglaublich, ausgezeichnet, ueblich, sichtbar, chaotisch, konkret, absichtlich,
+  dagegen, naemlich, uebrigens, mit etwas nichts zu tun haben, Kumpel, Idiot, kriegen, gucken, entspannt,
+  auf die Nerven gehen, sich Muehe machen, jetzt reicht's, beleidigt, Was soll das; unklar: "totenlos",
+  "Reis vor", Satz "mein Versprechen wird niemals gebrochen"; Grammatiksatz "das wird meine Frau gewesen
+  sein". Doppelt mit gesendet/K11-34 und entfernt: umgehend, bezueglich, Ehre, vollbringen, Beitrag
+  (leisten). Parser ohne Fehler, keine Duplikate. Noch nicht gesendet.
+  Altbestand komplett umgewandelt (Kapitel 1-36). Naechster Schritt: alte Anki-Altbestand-Karten loeschen
+  (nur nach Bestaetigung Alireza; `cards:delete` laesst den Altbestand bewusst stehen, Weg noch offen).
+  Kapitel 11-36 gesendet 10.12.2026: 1362 Karten (Dateien in `wortschatz/gesendet/`). Uebersprungen, weil
+  schon in der App: der Sachverhalt, die Schlussfolgerung, unterlassen, befürworten.
   Leichte Karten K1-10 aussortiert 10.12.2026 (Freigabe Alireza: klare und B1-Grenzfaelle): 116 Karten aus
   30 Dateien in `wortschatz/gesendet/` entfernt (z. B. mit freundlichen Grüßen, Sehr geehrte Damen und
   Herren, hiermit, der Betreff, geschieden, die Wäsche, das Rezept, Prost!, der Lebenslauf, absagen,
@@ -315,6 +344,94 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   bleibt, Ordner als Argument (docs/lernen/26-karten-loeschen.md). Tests gruen. Befehl fuer Alireza (im
   Ordner frontend): `npm run cards:delete -- ../wortschatz/loeschen --dry-run` (soll 116 zeigen), dann ohne
   `--dry-run`. In der Cloud geloescht 10.12.2026: 116 Notizen, 116 Karten.
+  Anki-Altbestand loeschen, Weg 10.12.2026 (Freigabe Alireza: ueber die App, kein Skript): Buch
+  "Anki-Altbestand" in der App oeffnen, Zeile "Karten" muss 1808 zeigen (Notizen), dann Menue "Deck loeschen"
+  (`deleteDeckTree`: Buch, Unterbereiche, Notizen, Karten und Lektionen der Bereiche bekommen `deleted_at`),
+  danach auf beiden Geraeten abgleichen. Nicht rueckgaengig in der App (nur in der Datenbank `deleted_at`
+  leeren). Lernverlauf (`review_logs`) bleibt. Geloescht 10.12.2026 im Browser (Buch nicht mehr in der
+  Bibliothek; Wortschatz B2-C2 zeigt 2163 Karten). Abgleich auf dem Handy noch zu pruefen.
+  Wunsch Alireza 10.12.2026 (offen, Plan noch nicht freigegeben): Vokabel-Rueckseite heute eine Zeile je
+  Bedeutung ("- Formen: Persisch *Beispiel*"), Sternchen werden nicht kursiv, Persisch/Deutsch gemischt in
+  einer Zeile springt. Gewuenscht vorausschauend: Karte aus Feldern (jetzt Formen, persische Uebersetzung,
+  Beispiel; spaeter z. B. Bilder, Screenshots, Audio), Felder waehlbar und ein-/ausblendbar, mehrere
+  Bedeutungen (die wichtigsten) uebersichtlich getrennt. Grundlage im Datenmodell: `note_types`,
+  `note_type_fields`, `card_templates`. Dazu Lernknoepfe: Text bricht um ("Nochmal · 1 min");
+  Vorschlag zwei Zeilen (Bewertung, darunter Abstand klein) in study-screen.tsx.
+  Gebaut 10.12.2026 (Freigabe Alireza; Vorgabe: passend fuer alle Buecher, nicht nur Sprachen): Daten
+  bleiben unveraendert (kein Umschreiben, Lernstand und Abgleich unberuehrt); die Anzeige zerlegt das Feld
+  Bedeutung erst beim Zeigen (`study/vocabulary.ts`: Formen bis zum letzten ": " vor der ersten
+  Rechts-nach-links-Schrift, sonst bis zum ersten ": "; Beispiel = `*...*` am Zeilenende; unpassende Zeilen
+  bleiben Text). `components/vocabulary-card.tsx` nur fuer Notiztyp Vokabel, Vorlage 0: vorne Wort + Niveau
+  klein; hinten je Bedeutung ein Block (Formen klein grau, Uebersetzung gross, rechtsbuendig/RTL nur bei
+  RTL-Schrift, Beispiel kursiv), danach Feld Beispielsatz. Fach- und einfache Karten wie bisher (Vorlage).
+  Vorbereitet, noch ohne Oberflaeche: Anzeigeteile je Notiztyp `study/card-parts.ts` (Vokabel: level, forms,
+  translation, example; Fachkarte: explanation, source), ausgeblendete Teile je Geraet in AsyncStorage
+  (`data/card-part-settings.ts`, heute immer alle sichtbar), Namen in i18n `flashcards.cardParts`. Spaeter:
+  Einstellung "Karten" mit Schaltern; neue Felder (Bild, Audio) nur beim Notiztyp, der sie braucht, plus
+  Eintrag in card-parts.ts; Abgleich der Auswahl braeuchte eine Server-Migration. Lernknoepfe zweizeilig
+  (`Button` mit `subtitle`). Tests gruen; im Browser/Handy noch nicht geprueft, nicht committet.
+  Wunsch Alireza 10.12.2026 (Idee, noch kein Plan): Spiele/Tests aus Vokabelkarten. Erstes Spiel Artikel:
+  Wort ohne Artikel zeigen ("Pest"), Knoepfe der/die/das; falsch -> Knopf wird rot, sofort naechstes Wort;
+  falsch beantwortete Karten gelten beim Lernen als "nicht gewusst" (Weg wie Testmodus "Nicht gewusste neu
+  lernen": echte Antwort Nochmal). Spaeter dasselbe fuer Rektion (Dativ/Akkusativ/Praeposition), reflexiv,
+  Praeteritum/Partizip II. Daten: Artikel steht im Feld Wort, "sich" am Wortanfang, Formen nur bei
+  unregelmaessigen Verben; Rektion und Wortart fehlen (bewusst nur im Beispielsatz) -> spaeter Felder
+  Wortart/Rektion beim Notiztyp Vokabel. Vorschlag: allgemeiner Spielrahmen (Auswahlknoepfe, Ergebnis,
+  Fehler ins Lernen), jedes Spiel eine kleine Regel; Artikel zuerst.
+  Gebaut 10.12.2026 (freigegeben): Deck-Menue "Spiele" -> /games?deck=<id> (`app/games.tsx`,
+  `screens/game-screen.tsx`). Rahmen `study/games/game.ts`: Vokabel-Notizen im Deck mit Unterdecks, nur Karte
+  "Wort -> Bedeutung" (ord 0, nicht ausgesetzt), Auswahl Anzahl/Karten (gelernt, alle, Faecher)/Niveau, zeigt
+  Zahl passender Karten. Antwort = Testeintrag (is_test = 1); falsch zusaetzlich sofort echte Antwort "Nochmal"
+  (relearnCards), im Spiel kommt die Karte nicht wieder, kein Rueckgaengig. Rueckmeldung: richtig 0,3 s gruen,
+  falsch gedrueckter Knopf rot + richtiger gruen 0,8 s. Browser-Tasten 1/2/3. Ergebnis: Ring, falsche mit
+  Loesung. Regel Artikel `study/games/article-game.ts`: Feld Wort genau "der|die|das + ein grossgeschriebenes
+  Wort" (Dateien: 1204 von 2168); ausgelassen Wendungen, Nur-Plural (Bedeutung enthaelt "(Plural)") und
+  Nomen mit mehreren Artikeln ueber alle Vokabeln (der/die See). Neues Spiel = neue Datei mit `questions()`
+  plus Eintrag in GAMES und i18n `flashcards.games.<id>.name/hint`. Tests gruen; im Browser/Handy noch nicht
+  geprueft, nicht committet. Routen-Typen (`.expo/types`) kennen /games erst nach `npx expo start`.
+  Hinweis Alireza 10.12.2026: Datenmodell Vokabel unguenstig (Artikel im Feld Wort; Formen, Persisch,
+  Beispiel je Bedeutung in einer Zeile im Feld Bedeutung). Wunsch: eigene Felder (z. B. Artikel, Plural,
+  Wortart, Rektion, Bedeutung, Beispiel). Noch kein Plan; Artikel-Regel haengt nur an `splitArticle`.
+  Plan freigegeben 10.12.2026 (Variante A): Notiztyp Vokabel erweitern (gleiche ID, Lernstand bleibt):
+  Felder article (mehrere mit "/"), word (ohne Artikel/sich), plural, forms (Verb), word_class, government
+  (Rektion inkl. "sich"), je Bedeutung sense1..3 _note/_translation/_example; meaning bleibt bis zum
+  Aufraeumen. Verworfen: eigene Tabelle (Aufwand), Notiz je Bedeutung (Lernstand zerteilt), JSON im Feld.
+  Bausteine: 1 Spielverlauf, 2 Notiztyp + Anzeige mit Rueckfall + Editor, 3 Dateiformat + Umwandler +
+  words:send beide Formate, 4 Cloud-Umwandlung per Skript `words:convert` (--dry-run, Sicherung, --restore;
+  erst nach Deploy von 2 auf Web und Handy, beide Geraete vorher abgleichen), 5 Spiele auf neue Felder,
+  6 Aufraeumen. Daten (Dateien): 1865 Karten 1 Bedeutung, 290 zwei, 13 drei; 76 Zweitbedeutungen mit eigener
+  Wendung/eigenem Plural -> je Bedeutung ein Zusatzfeld.
+  Baustein 1 gebaut 10.12.2026: `review_logs.source` (null = Lernen/alt, 'test', 'game:<id>'), lokal
+  Migration 8, Server `20261210090000_review_source.sql`, Abgleich `table-specs.ts`. `recordTestAnswer`
+  schreibt die Quelle; Spiel-Auswahl "Spielverlauf": alle gemischt / noch nicht gespielt / schon gespielt /
+  zuletzt falsch (letzte Antwort dieses Spiels Nochmal), `GameOptions.history`. Statistik "Test" ohne Spiele.
+  Aeltere Spielantworten bleiben als Test gezaehlt (nicht unterscheidbar). Reihenfolge Rollout: erst
+  Server-Migration, dann App (sonst scheitert der Abgleich an der fehlenden Spalte). Tests gruen; nicht
+  im Browser geprueft, nicht committet.
+  Baustein 2 gebaut 10.12.2026: Vokabel-Typ ...103 mit 14 neuen Feldern (IDs ...212-...225, ord 3-16):
+  article, word_class (Code noun/verb/adjective/adverb/preposition/conjunction/phrase, Anzeige per i18n),
+  plural (ohne Artikel; "kein Plural" / "nur Plural" als feste Werte), forms (alle Wortarten: Verb
+  Praeteritum/Perfekt, Nomen Genitiv n-Deklination, Adjektiv Steigerung), government, sense1..3
+  _note/_translation/_example. meaning heisst "Bedeutung (alt)". Vorlagen: vorne `{{article}} {{word}}` +
+  Rektion; altes meaning nur, solange sense1_translation leer ist (`{{^sense1_translation}}`). Lokal Migration 9
+  (`systemNoteTypeSql`: Felder/Umbenennung/Vorlagenaenderung tragen ihre Migrationsnummer, Migration 1 bleibt
+  gleich), Server `20261210100000_vocabulary_fields.sql`; ein Test vergleicht Server-SQL und App-Vorlagen.
+  Gemeinsames Modul `study/vocabulary-fields.ts` (Feldschluessel, Artikel, Wortarten, `readVocabulary` mit
+  Rueckfall auf meaning) fuer Karte, Editor und spaeter Umwandler/Spiele. Editor: eigene Maske
+  `components/vocabulary-note-fields.tsx` (Artikel mehrfach per `ChipMultiSelect`, Wortart, Plural-Art,
+  Bedeutung 2/3 nach "Bedeutung hinzufuegen", altes Feld nur wenn gefuellt). Kartenteile: level, wordClass,
+  government, plural, forms, note, translation, example (`fieldKeys` statt `fieldKey`). Anki-Import fuellt
+  nur die urspruenglichen Felder (word/meaning/example). Reihenfolge Rollout egal (nur neue Zeilen), aber vor
+  Baustein 4. Spiele lesen weiter word/meaning (Baustein 5). Spaeter moeglich (je eine Migration): Bild,
+  Aussprache (erst Vorlesen des Geraets pruefen), Synonyme, Stil, Merkhilfe; vor Baustein 3 entscheiden, was
+  ins Dateiformat kommt. Tests gruen (193); nicht im Browser geprueft, nicht committet.
+  Server 10.12.2026: `20261210090000_review_source.sql` und `20261210100000_vocabulary_fields.sql` auf
+  flashcards-staging eingespielt (`npx supabase db push --remote` im Ordner backend; CLI nur lokal installiert).
+- 10.12.2026 - Lokales Testkonto fest: `backend/supabase/seed.sql` legt einen bestaetigten Nutzer an
+  (Adresse und Passwort oben in der Datei), laeuft bei `npx supabase db reset` automatisch; ohne Reset:
+  `Get-Content supabase\seed.sql | docker exec -i supabase_db_flashcards psql -U postgres -d postgres`.
+  Nur lokal (db push nimmt seed.sql nicht mit). Lokale Mails: http://127.0.0.1:54324 (nur bei laufender
+  lokaler Supabase, Docker Desktop noetig). `.env.local` der App zeigt auf die lokale Supabase.
 - Kapitel Wortschatz B2-C2 (freigegeben 08.12.2026, Abschnitte je 20-50 Karten): 1 Mensch und Koerper,
   2 Gesundheit und Medizin, 3 Gefuehle und Charakter, 4 Beziehungen und Familie, 5 Wohnen, 6 Handwerk und Bau,
   7 Essen und Trinken, 8 Kleidung und Mode, 9 Arbeit und Beruf, 10 Buero und Kommunikation, 11 Wirtschaft,

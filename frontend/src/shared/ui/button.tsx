@@ -8,6 +8,8 @@ import { radius, spacing, usePalette } from './theme';
 
 type ButtonProps = {
   title: string;
+  /** optional second line, small (e.g. the next interval on the study buttons) */
+  subtitle?: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'link';
   loading?: boolean;
@@ -18,6 +20,7 @@ type ButtonProps = {
 
 export function Button({
   title,
+  subtitle,
   onPress,
   variant = 'primary',
   loading = false,
@@ -41,7 +44,7 @@ export function Button({
       // role/aria-* statt accessibility*: wird von iOS, Android und Web gleich verstanden
       role="button"
       // Name fuer Screenreader; sonst ist die Schaltflaeche waehrend des Ladens namenlos
-      aria-label={title}
+      aria-label={subtitle ? `${title}, ${subtitle}` : title}
       aria-disabled={inactive}
       aria-busy={loading}
       disabled={inactive}
@@ -60,7 +63,10 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={textColor} />
       ) : (
-        <Text style={[styles.text, { color: textColor }]}>{title}</Text>
+        <>
+          <Text style={[styles.text, { color: textColor }]}>{title}</Text>
+          {subtitle ? <Text style={[styles.subtitle, { color: textColor }]}>{subtitle}</Text> : null}
+        </>
       )}
     </Pressable>
   );
@@ -72,5 +78,6 @@ const styles = StyleSheet.create({
   box: { borderRadius: radius.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, minHeight: 44 },
   link: { paddingVertical: spacing.sm },
   text: { fontSize: 15, fontWeight: '600' },
+  subtitle: { fontSize: 12, opacity: 0.85 },
   dimmed: { opacity: 0.6 },
 });

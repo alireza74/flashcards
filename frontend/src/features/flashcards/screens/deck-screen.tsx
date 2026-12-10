@@ -180,6 +180,11 @@ export function DeckScreen() {
               onPress: () => router.push({ pathname: '/quiz', params: { deck: id } }),
             },
             {
+              key: 'games',
+              label: t('flashcards.deck.games'),
+              onPress: () => router.push({ pathname: '/games', params: { deck: id } }),
+            },
+            {
               key: 'stats',
               label: t('flashcards.deck.stats'),
               onPress: () => router.push({ pathname: '/stats', params: { deck: id } }),

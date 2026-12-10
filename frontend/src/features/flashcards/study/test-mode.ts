@@ -34,7 +34,7 @@ export type TestOptions = {
 
 export type TestCard = { id: string; note_id: string; template_ord: number };
 
-const SCOPE_CONDITIONS: Record<TestScope, string | null> = {
+export const SCOPE_CONDITIONS: Record<TestScope, string | null> = {
   all: null,
   learned: 'c.state <> 0',
   new: 'c.state = 0',
@@ -90,12 +90,16 @@ export async function pickTestCards(
 
 export type TestAnswer = { logId: string; cardId: string; known: boolean };
 
-/** Testantwort speichern: nur ein Eintrag in review_logs (is_test = 1), Karte unveraendert. */
+/**
+ * Testantwort speichern: nur ein Eintrag in review_logs (is_test = 1), Karte unveraendert.
+ * source: 'test' (Testmodus) oder 'game:<id>' (Spiel), siehe review_logs.source.
+ */
 export async function recordTestAnswer(
   ctx: DataContext,
   cardId: string,
   known: boolean,
   durationMs: number,
+  source: string = 'test',
 ): Promise<TestAnswer> {
   const card = await ctx.db.getFirstAsync<{
     state: number;
@@ -128,6 +132,7 @@ export async function recordTestAnswer(
           reviewed_at: now,
           duration_ms: Math.max(0, Math.min(Math.round(durationMs), 86_400_000)),
           is_test: 1,
+          source,
           created_at: null,
         },
       },

@@ -148,6 +148,7 @@ export const TABLE_COLUMNS: Record<SyncedTable, Columns> = {
     reviewed_at: 'time',
     duration_ms: 'number',
     is_test: 'bool',
+    source: 'text',
     created_at: 'time',
   },
 };

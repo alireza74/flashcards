@@ -6,7 +6,7 @@
 import { createNodeLocalDb } from '../test-helpers/node-local-db';
 import { LOCAL_DB_MIGRATIONS, SYNCED_TABLES } from './schema';
 import { migrate } from './transactions';
-import { SYSTEM_NOTE_TYPE_IDS } from './system-note-types';
+import { SYSTEM_NOTE_TYPE_IDS, SYSTEM_NOTE_TYPES } from './system-note-types';
 
 // Die App kennt keine Node-Typen (tsconfig "types": ["jest"]); daher nur die hier benoetigte Schnittstelle.
 type Row = Record<string, unknown>;
@@ -142,7 +142,7 @@ describe('lokales Datenbankschema', () => {
         ('deck_configs', 'c1', 'upsert', 1);
     `);
 
-    await migrate(db);
+    await migrate(db, 7);
 
     expect(db.raw.prepare('PRAGMA user_version').get()).toEqual({ user_version: 7 });
     expect(db.raw.prepare('SELECT count(*) AS n FROM lessons').get()).toEqual({ n: 0 });
@@ -174,5 +174,73 @@ describe('lokales Datenbankschema', () => {
     ).toEqual({ new_card_order: 'sequential', level_filter: null, require_reading: 1 });
     expect(() => db.exec("UPDATE decks SET tier = 'floor' WHERE id = 'd1'")).toThrow();
     expect(() => db.exec("UPDATE deck_configs SET new_card_order = 'random' WHERE id = 'c1'")).toThrow();
+  });
+
+  it('Migration 9: Vokabel bekommt eigene Felder, alte Felder und Karten bleiben', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('PRAGMA foreign_keys = ON;');
+    LOCAL_DB_MIGRATIONS.slice(0, 8).forEach((sql) => db.exec(sql));
+    db.exec(`INSERT INTO decks (id, organization_id, name, kind, created_at, updated_at)
+               VALUES ('d1', 'o1', 'Vokabeln', 'vocabulary', 0, 0);
+             INSERT INTO notes (id, organization_id, note_type_id, deck_id, fields, created_at, updated_at)
+               VALUES ('n1', 'o1', '${SYSTEM_NOTE_TYPE_IDS.vocabulary}', 'd1', '{"word":"die Bank","meaning":"- بانک"}', 1, 1);
+             INSERT INTO cards (id, organization_id, note_id, template_ord, deck_id, due_at, reps, created_at, updated_at)
+               VALUES ('c1', 'o1', 'n1', 0, 'd1', 5, 7, 1, 1);`);
+    const before = db.prepare("SELECT front_template FROM card_templates WHERE id = '00000000-0000-4000-8000-000000000304'").get();
+    expect(before).toEqual({ front_template: '{{word}}' });
+
+    db.exec(LOCAL_DB_MIGRATIONS[8]);
+    const fields = db
+      .prepare('SELECT id, ord, field_key, name FROM note_type_fields WHERE note_type_id = ? ORDER BY ord')
+      .all(SYSTEM_NOTE_TYPE_IDS.vocabulary);
+    expect(fields.map((f) => f.field_key)).toEqual([
+      'word', 'meaning', 'example', 'article', 'word_class', 'plural', 'forms', 'government',
+      'sense1_note', 'sense1_translation', 'sense1_example', 'sense2_note', 'sense2_translation', 'sense2_example',
+      'sense3_note', 'sense3_translation', 'sense3_example',
+    ]);
+    expect(fields[0]).toEqual({ id: '00000000-0000-4000-8000-000000000205', ord: 0, field_key: 'word', name: 'Wort' });
+    expect(fields[1].name).toBe('Bedeutung (alt)');
+    expect(fields[3].id).toBe('00000000-0000-4000-8000-000000000212');
+    expect(fields[16].id).toBe('00000000-0000-4000-8000-000000000225');
+    const front = db.prepare("SELECT front_template FROM card_templates WHERE id = '00000000-0000-4000-8000-000000000304'").get();
+    expect(front).toEqual({ front_template: '{{article}} {{word}}\n{{government}}' });
+    expect(db.prepare("SELECT reps, due_at FROM cards WHERE id = 'c1'").get()).toEqual({ reps: 7, due_at: 5 });
+
+    // nochmal mit schon geholten Zeilen (Abgleich vor der Migration): kein Fehler
+    expect(() => db.exec(LOCAL_DB_MIGRATIONS[8])).not.toThrow();
+  });
+
+  it('Migration 1 legt die Vokabel weiter im alten Stand an (ausgelieferte Migration unveraendert)', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(LOCAL_DB_MIGRATIONS[0]);
+    const count = db
+      .prepare('SELECT count(*) AS n FROM note_type_fields WHERE note_type_id = ?')
+      .get(SYSTEM_NOTE_TYPE_IDS.vocabulary) as { n: number };
+    expect(count.n).toBe(3);
+    expect(db.prepare("SELECT name FROM note_type_fields WHERE field_key = 'meaning'").get()).toEqual({ name: 'Bedeutung' });
+  });
+
+  it('Server-Migration 20261210100000 hat dieselben Felder und Vorlagen wie die App', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require('node:fs') as { readFileSync(path: string, encoding: string): string };
+    const sql = fs.readFileSync(
+      `${__dirname}/../../../../../backend/supabase/migrations/20261210100000_vocabulary_fields.sql`,
+      'utf8',
+    );
+    const vocabulary = SYSTEM_NOTE_TYPES.find((type) => type.key === 'vocabulary')!;
+    for (const field of vocabulary.fields.filter((f) => f.migration === 9)) {
+      expect(sql).toContain(`('${field.id}', null, '${vocabulary.id}', ${String(field.ord).padStart(2)}, '${field.fieldKey}',`);
+      expect(sql).toMatch(new RegExp(`'${field.fieldKey}',\\s*'${field.name}'\\)`));
+    }
+    // E'...' || E'...' der Vorlagen zusammensetzen
+    const literal = (part: string) =>
+      [...part.matchAll(/E'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\n/g, '\n')).join('');
+    for (const template of vocabulary.templates) {
+      const start = sql.indexOf('update public.card_templates', sql.indexOf(`-- ${template.ord === 0 ? 'Vorwaerts' : 'Rueckwaerts'}`));
+      const block = sql.slice(start, sql.indexOf(`where id = '${template.id}'`, start));
+      const [front, back] = block.split('back_template');
+      expect(literal(front)).toBe(template.front);
+      expect(literal(back)).toBe(template.back);
+    }
   });
 });

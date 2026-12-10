@@ -22,8 +22,16 @@ export const IMPORT_NOTE_TYPE_IDS = [
   SYSTEM_NOTE_TYPE_IDS.knowledge,
 ] as const;
 
+/**
+ * Fields an Anki note is mapped to: the original fields of the type. Fields added later (field.migration),
+ * e.g. the structured vocabulary fields, are filled from the old fields by the conversion, not by the import.
+ */
 export function targetFieldKeys(noteTypeId: string): string[] {
-  return SYSTEM_NOTE_TYPES.find((type) => type.id === noteTypeId)?.fields.map((field) => field.fieldKey) ?? [];
+  return (
+    SYSTEM_NOTE_TYPES.find((type) => type.id === noteTypeId)
+      ?.fields.filter((field) => field.migration === undefined)
+      .map((field) => field.fieldKey) ?? []
+  );
 }
 
 // Feldnamen (klein, ohne Leer-/Sonderzeichen), die zu unserem Feld passen.

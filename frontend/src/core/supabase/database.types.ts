@@ -854,6 +854,7 @@ export type Database = {
           reviewed_at: string;
           scheduled_days: number;
           server_updated_at: string;
+          source: string | null;
           stability: number;
           stability_fast: number;
           state: number;
@@ -874,6 +875,7 @@ export type Database = {
           reviewed_at: string;
           scheduled_days: number;
           server_updated_at?: string;
+          source?: string | null;
           stability: number;
           stability_fast?: number;
           state: number;
@@ -893,6 +895,7 @@ export type Database = {
           reviewed_at?: string;
           scheduled_days?: number;
           server_updated_at?: string;
+          source?: string | null;
           stability?: number;
           stability_fast?: number;
           state?: number;

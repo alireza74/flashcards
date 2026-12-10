@@ -1,6 +1,7 @@
 // Lernsitzung (/study, /study?deck=<id>, &order=alternate fuer abwechselnd je Buch).
-// Oben Fortschritt und Rueckgaengig, Mitte die Karte (Tippen deckt auf), unten zwei breite Knoepfe
-// mit dem naechsten Termin. Am Ende ein Abschlussbildschirm.
+// Oben Fortschritt und Rueckgaengig, Mitte die Karte (Tippen deckt auf), unten die Bewertungsknoepfe
+// (zwei Zeilen: Bewertung, darunter der naechste Termin). Vokabelkarten (Vorlage 0) zeigen
+// components/vocabulary-card.tsx, alle anderen die Kartenvorlage; ausgeblendete Teile: study/card-parts.ts. Am Ende ein Abschlussbildschirm.
 // Waehrend der Sitzung kein Abgleich (sonst ginge Rueckgaengig nicht mehr) - erst beim Verlassen.
 //
 // Aufbau: StudyScreen laedt die Karten einmal, StudyRun haelt die Sitzung (Startwerte ohne Effekte).
@@ -35,7 +36,11 @@ import { intervalLabel, renderTemplate } from '../study/render';
 import { answerCard, schedulerConfigOf, undoAnswer, type AnswerRecord } from '../study/review';
 import { previewDue, type Rating } from '../study/scheduler';
 import { startOfNextStudyDay } from '../study/study-day';
+import { readVocabulary } from '../study/vocabulary-fields';
 import { RichText } from '../components/rich-text';
+import { VocabularyBack, VocabularyFront } from '../components/vocabulary-card';
+import { loadHiddenCardParts } from '../data/card-part-settings';
+import { visibleFields, type HiddenCardParts } from '../study/card-parts';
 import { requestSync } from '../sync/sync-triggers';
 
 export function StudyScreen() {
@@ -91,6 +96,14 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
   const [busy, setBusy] = useState(false);
   const [lastAnswer, setLastAnswer] = useState<AnswerRecord | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [hiddenParts, setHiddenParts] = useState<HiddenCardParts>({});
+  useEffect(() => {
+    let active = true;
+    void loadHiddenCardParts().then((hidden) => active && setHiddenParts(hidden));
+    return () => {
+      active = false;
+    };
+  }, []);
   const [stats, setStats] = useState<Stats>(() => ({
     answered: 0,
     firstSeen: new Set(),
@@ -101,24 +114,40 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
   // Termine nach den Lernoptionen des Decks der Karte (jedes Deck kann eigene haben)
   const configFor = (card: StudyCard) =>
     schedulerConfigOf((card.config_id && initial.configs[card.config_id]) || initial.config);
-  const buttons: Rating[] = initial.config.answer_buttons === 4 ? [1, 2, 3, 4] : [1, 3];
+  const buttons: Rating[] = initial.config.answer_buttons === 4 ? [1, 2, 3, 4] : [1, 3, 4];
 
   // Inhalt und Termine der aktuellen Karte
   const view = useLocalQuery(
-    ['study-card', current?.id, current?.reps, current?.state],
+    ['study-card', current?.id, current?.reps, current?.state, JSON.stringify(hiddenParts)],
     async (db) => {
-      const row = await db.getFirstAsync<{ fields: string; front_template: string; back_template: string }>(
-        `SELECT n.fields, t.front_template, t.back_template FROM cards c
+      const row = await db.getFirstAsync<{
+        fields: string;
+        level: string | null;
+        type_key: string | null;
+        template_ord: number;
+        front_template: string;
+        back_template: string;
+      }>(
+        `SELECT n.fields, n.level, nt.key AS type_key, c.template_ord, t.front_template, t.back_template
+         FROM cards c
          JOIN notes n ON n.id = c.note_id
+         JOIN note_types nt ON nt.id = n.note_type_id
          JOIN card_templates t ON t.note_type_id = n.note_type_id AND t.ord = c.template_ord
          WHERE c.id = ?`,
         [current!.id],
       );
       const fields = JSON.parse(row?.fields ?? '{}') as Record<string, string>;
+      const typeKey = row?.type_key ?? null;
+      const shown = visibleFields(fields, typeKey, hiddenParts);
       const now = Date.now();
       return {
-        front: renderTemplate(row?.front_template ?? '', fields),
-        back: renderTemplate(row?.back_template ?? '', fields),
+        // vocabulary word in front: built from its parts; the reverse direction keeps the template
+        vocabulary:
+          typeKey === 'vocabulary' && row?.template_ord === 0
+            ? { view: readVocabulary(fields), level: row.level, example: fields.example ?? '' }
+            : null,
+        front: renderTemplate(row?.front_template ?? '', shown),
+        back: renderTemplate(row?.back_template ?? '', shown),
         due: await previewDue(configFor(current!), current!.id, current!, now),
         now,
       };
@@ -250,9 +279,8 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
                 <View key={rating} style={styles.answerButton}>
                   <Button
                     variant={rating === 1 ? 'secondary' : 'primary'}
-                    title={`${t(`flashcards.study.rating.${rating}`)}${
-                      label ? ` · ${t(`flashcards.study.interval.${label.unit}`, { count: label.count })}` : ''
-                    }`}
+                    title={t(`flashcards.study.rating.${rating}`)}
+                    subtitle={label ? t(`flashcards.study.interval.${label.unit}`, { count: label.count }) : undefined}
                     onPress={() => void answer(rating)}
                     disabled={busy}
                   />
@@ -286,11 +314,23 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
         style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}
       >
         <ScrollView contentContainerStyle={styles.cardContent}>
-          <RichText source={view.data?.front ?? ''} />
+          {view.data?.vocabulary ? (
+            <VocabularyFront view={view.data.vocabulary.view} level={view.data.vocabulary.level} hidden={hiddenParts} />
+          ) : (
+            <RichText source={view.data?.front ?? ''} />
+          )}
           {revealed ? (
             <>
               <View style={[styles.divider, { backgroundColor: palette.border }]} />
-              <RichText source={view.data?.back ?? ''} />
+              {view.data?.vocabulary ? (
+                <VocabularyBack
+                  view={view.data.vocabulary.view}
+                  example={view.data.vocabulary.example}
+                  hidden={hiddenParts}
+                />
+              ) : (
+                <RichText source={view.data?.back ?? ''} />
+              )}
             </>
           ) : (
             <AppText tone="secondary">{t('flashcards.study.tapToShow')}</AppText>
