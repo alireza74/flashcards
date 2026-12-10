@@ -358,6 +358,16 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   Verb 51, Adjektiv 22, Wendung 4). Parser ohne Fehler; keine Duplikate gegen `wortschatz/gesendet/` (13 dort
   vorhandene Woerter entfernt) und untereinander. Gesendet 10.12.2026 (Dateien in `wortschatz/gesendet/`).
   Naechster Block: K21-25 mit neuen Woertern auffuellen.
+  Neue B2-C2-Woerter K21-25 geschrieben 10.12.2026 (Freigabe Alireza): 17 Dateien in `wortschatz/` mit neuen
+  Abschnitten (21-2 Lager und Umschlag, 21-3 Spedition und Fracht, 21-4 Zoll und Lieferkette, 22-4 Klima und
+  Klimawandel, 22-5 Umwelt- und Naturschutz, 22-6 Gewaesser und Kueste, 23-3 Ackerbau und Viehzucht, 23-4
+  Erneuerbare Energien, 23-5 Strom und fossile Energie, 24-2 Training und Fitness, 24-3 Ballsport, 24-4
+  Wintersport und Wassersport, 24-5 Sportbetrieb und Fans, 25-3 Handwerk und Basteln, 25-4 Garten, 25-5 Kultur
+  und Unterhaltung, 25-6 Outdoor und Sammeln), 447 Karten (K21 87, K22 77, K23 90, K24 95, K25 98), neues
+  Feldformat (Nomen 373, Verb 51, Adjektiv 22, Wendung 1). Parser ohne Fehler, alle mit Vokabelfeldern; keine
+  Duplikate gegen `wortschatz/gesendet/` (43 dort vorhandene Woerter entfernt, viele aus K06 Werkzeug) und
+  untereinander. Gesendet 10.12.2026 (Dateien in `wortschatz/gesendet/`).
+  Naechster Block: K26-30 mit neuen Woertern auffuellen.
   Wunsch Alireza 10.12.2026 (offen, Plan noch nicht freigegeben): Vokabel-Rueckseite heute eine Zeile je
   Bedeutung ("- Formen: Persisch *Beispiel*"), Sternchen werden nicht kursiv, Persisch/Deutsch gemischt in
   einer Zeile springt. Gewuenscht vorausschauend: Karte aus Feldern (jetzt Formen, persische Uebersetzung,
