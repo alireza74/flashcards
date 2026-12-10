@@ -22,7 +22,6 @@ import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { FormMessage } from '@/shared/ui/form-message';
 import { FormTextField } from '@/shared/ui/form-text-field';
-import { BackButton } from '@/shared/ui/header-buttons';
 import { Screen } from '@/shared/ui/screen';
 import { SegmentedControl } from '@/shared/ui/segmented-control';
 import { ErrorState, LoadingState } from '@/shared/ui/states';
@@ -86,7 +85,7 @@ export function ProfileScreen() {
 
   if (profile.isPending) {
     return (
-      <Screen headerLeft={<BackButton />} title={t('profile.title')}>
+      <Screen inTab title={t('profile.title')}>
         <LoadingState />
       </Screen>
     );
@@ -94,14 +93,14 @@ export function ProfileScreen() {
 
   if (profile.isError) {
     return (
-      <Screen headerLeft={<BackButton />} title={t('profile.title')}>
+      <Screen inTab title={t('profile.title')}>
         <ErrorState message={t('home.loadError')} onRetry={() => profile.refetch()} />
       </Screen>
     );
   }
 
   return (
-    <Screen headerLeft={<BackButton />} title={t('profile.title')}>
+    <Screen inTab title={t('profile.title')}>
       {messageKey ? <FormMessage tone={messageKey.tone} text={t(messageKey.key)} /> : null}
 
       <Card title={t('profile.sectionProfile')}>

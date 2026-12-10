@@ -124,8 +124,8 @@ function RootNavigator() {
 
         {/* angemeldet */}
         <Stack.Protected guard={signedIn && !isPasswordRecovery} redirectTo={signedIn ? home : '/sign-in'}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="profile" />
+          {/* tabs: desk (index), library, stats, profile */}
+          <Stack.Screen name="(tabs)" />
           <Stack.Screen name="change-password" />
           {/* Karteikarten */}
           <Stack.Screen name="setup" />
@@ -139,10 +139,10 @@ function RootNavigator() {
           <Stack.Screen name="quiz" />
           <Stack.Screen name="games" />
           <Stack.Screen name="card-settings" />
-          <Stack.Screen name="stats" />
+          <Stack.Screen name="deck-stats" />
           <Stack.Screen name="lessons/index" />
           <Stack.Screen name="lessons/[id]" />
-          <Stack.Screen name="library" />
+          <Stack.Screen name="departments/[id]" />
         </Stack.Protected>
 
         {/* immer erreichbar (Store-Pflicht: Datenschutzerklaerung auch ohne Konto) */}

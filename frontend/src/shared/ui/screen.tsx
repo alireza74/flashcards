@@ -5,6 +5,7 @@
 // dann der Titel, rechts eine Aktion wie der Profil-Knopf), die beim Scrollen stehen bleibt.
 // footer: feste Leiste unten fuer den Hauptknopf der Seite (naechster Arbeitsschritt). Ohne headerAction steht der
 // Titel wie bisher ueber dem Inhalt (Anmeldeseiten, mittig ausgerichtet).
+// inTab: page of a tab (tab bar below) - always with header, no bottom safe area (the tab bar handles it).
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,12 +18,15 @@ type ScreenProps = {
   headerAction?: ReactNode;
   headerLeft?: ReactNode;
   footer?: ReactNode;
+  inTab?: boolean;
   children?: ReactNode;
 };
 
-export function Screen({ title, headerAction, headerLeft, footer, children }: ScreenProps) {
+const TAB_EDGES = ['top', 'left', 'right'] as const;
+
+export function Screen({ title, headerAction, headerLeft, footer, inTab = false, children }: ScreenProps) {
   const palette = usePalette();
-  const withHeader = headerAction !== undefined || headerLeft !== undefined;
+  const withHeader = inTab || headerAction !== undefined || headerLeft !== undefined;
 
   const titleText = title ? (
     <Text role="heading" style={[styles.title, withHeader && styles.headerTitle, { color: palette.text }]}>
@@ -31,7 +35,7 @@ export function Screen({ title, headerAction, headerLeft, footer, children }: Sc
   ) : null;
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: palette.background }]}>
+    <SafeAreaView edges={inTab ? TAB_EDGES : undefined} style={[styles.safeArea, { backgroundColor: palette.background }]}>
       <OfflineBanner />
       {withHeader ? (
         <View style={[styles.header, { borderBottomColor: palette.border }]}>

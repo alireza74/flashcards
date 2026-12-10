@@ -1,4 +1,4 @@
-// Statistik (/stats oder /stats?deck=<id>): Ueberblick, Niveaus, Serie und Aktivitaet, Vorschau, Gedaechtnis.
+// Statistik (tab /stats, one deck /deck-stats?deck=<id>): Ueberblick, Niveaus, Serie und Aktivitaet, Vorschau, Gedaechtnis.
 // Oben Wechsel zwischen "Alle" und den Bereichen. Berechnung: data/statistics.ts.
 
 import { useLocalSearchParams } from 'expo-router';
@@ -58,7 +58,11 @@ export function StatsScreen() {
     new Date(dayStart).toLocaleDateString(locale, { day: 'numeric', month: 'numeric' });
 
   return (
-    <Screen title={t('flashcards.stats.title')} headerLeft={<BackButton />}>
+    <Screen
+      title={t('flashcards.stats.title')}
+      headerLeft={params.deck ? <BackButton /> : undefined}
+      inTab={!params.deck}
+    >
       <ScrollView contentContainerStyle={styles.content}>
         {scopeOptions.length > 1 ? <ChipSelect value={scope} onChange={setScope} options={scopeOptions} /> : null}
         {stats.isPending ? <LoadingState /> : null}

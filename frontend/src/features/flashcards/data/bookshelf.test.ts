@@ -12,10 +12,14 @@ import { createMigratedTestDb, type TestDb } from '../test-helpers/node-local-db
 import { lessonRow } from '../test-helpers/rows';
 import type { DataContext } from './context';
 import { countUnreadLessons } from './lessons';
-import { createDeck, getDeck, getDeckTreeIds, listAllDecks, setDeckFlag, type DeckTier } from './decks';
+import { createDeck, getDeck, getDeckTreeIds, listAllDecks, setBookState, setDeckFlag, type DeckTier } from './decks';
 import {
   bookmarkOf,
+  bookProgress,
+  bookStateOf,
+  foldFinished,
   getBookSettings,
+  groupOutline,
   getOutline,
   levelFilterText,
   listDesk,
@@ -109,14 +113,42 @@ describe('Bibliothek Oberflaeche', () => {
     const { ctx, german, sap, words, phrases, tm } = await setup();
     const top = await createDeck(ctx, { name: 'Alt', parentId: null, kind: 'general', lang: null }, null);
     let desk = await listDesk(ctx.db);
-    expect(desk.map((group) => [group.shelf?.id, group.books.map((book) => book.id)])).toEqual([
+    expect(desk.groups.map((group) => [group.shelf?.id, group.books.map((book) => book.id)])).toEqual([
       [german, [words, phrases]],
       [sap, [tm]],
     ]);
+    expect(desk.paused).toEqual([]);
     await setDeckFlag(ctx, phrases, 'on_desk', false);
     desk = await listDesk(ctx.db);
-    expect(desk[0].books.map((book) => book.id)).toEqual([words]);
+    expect(desk.groups[0].books.map((book) => book.id)).toEqual([words]);
     expect(unsortedTopDecks(await listAllDecks(ctx.db)).map((deck) => deck.id)).toEqual([top]);
+  });
+
+  it('Buchzustaende: Lerne ich gerade, Pausiert (eigene Gruppe), Im Regal', async () => {
+    const { ctx, german, sap, words, phrases, tm } = await setup();
+    const stateOf = async (id: string) => bookStateOf((await getDeck(ctx.db, id))!);
+    expect(await stateOf(words)).toBe('learning');
+
+    await setBookState(ctx, words, 'paused');
+    expect(await getDeck(ctx.db, words)).toEqual(expect.objectContaining({ on_desk: 1, is_open: 0 }));
+    expect(await stateOf(words)).toBe('paused');
+    let desk = await listDesk(ctx.db);
+    expect(desk.groups.map((group) => [group.shelf?.id, group.books.map((book) => book.id)])).toEqual([
+      [german, [phrases]],
+      [sap, [tm]],
+    ]);
+    expect(desk.paused.map((book) => book.id)).toEqual([words]);
+
+    // shelf resets is_open, so a book taken from the shelf is not paused by accident
+    await setBookState(ctx, words, 'shelf');
+    expect(await getDeck(ctx.db, words)).toEqual(expect.objectContaining({ on_desk: 0, is_open: 1 }));
+    expect(await stateOf(words)).toBe('shelf');
+    desk = await listDesk(ctx.db);
+    expect(desk.paused).toEqual([]);
+    expect(desk.groups[0].books.map((book) => book.id)).toEqual([phrases]);
+
+    await setBookState(ctx, words, 'learning');
+    expect(await getDeck(ctx.db, words)).toEqual(expect.objectContaining({ on_desk: 1, is_open: 1 }));
   });
 
   it('Inhaltsverzeichnis: Fortschritt, fertig, zugeklappt, Lektion, Lesezeichen', async () => {
@@ -143,6 +175,41 @@ describe('Bibliothek Oberflaeche', () => {
     outline = await getOutline(ctx.db, tm);
     expect(outline.every((entry) => entry.paused)).toBe(true);
     expect(bookmarkOf(outline, 'sequential')).toBeNull();
+  });
+
+  it('Inhalt als Pfad: Kapitel mit "x von y fertig", Kapitel mit Lesezeichen, fertige gefaltet, Buch fertig', async () => {
+    const { ctx, tm } = await setup();
+    const make = (name: string, parentId: string) =>
+      createDeck(ctx, { name, parentId, kind: 'general', lang: null }, null);
+    const process = await make('Prozess', tm);
+    const p1 = await make('P001', process);
+    const p2 = await make('P002', process);
+    const technical = await make('Technik', tm);
+    const t1 = await make('T001', technical);
+    await addCard(ctx, p1, 'Eins');
+    await addCard(ctx, p2, 'Zwei');
+    await addCard(ctx, t1, 'Drei');
+    await ctx.db.runAsync('UPDATE cards SET state = 2 WHERE deck_id IN (?, ?)', [p1, t1]);
+
+    const outline = await getOutline(ctx.db, tm);
+    const bookmark = bookmarkOf(outline, 'sequential');
+    expect(bookmark?.deck.id).toBe(p2);
+    const groups = groupOutline(outline, bookmark?.deck.id ?? null);
+    expect(groups.map((g) => [g.entry.deck.name, g.parts, g.finishedParts, g.hasBookmark])).toEqual([
+      ['Prozess', 2, 1, true],
+      ['Technik', 1, 1, false],
+    ]);
+    const folded = foldFinished(groups[0].children, 1);
+    expect(folded.visible.map((entry) => entry.deck.name)).toEqual(['P002']);
+    expect(folded.folded).toBe(1);
+    // chapter page: sections are the top level
+    expect(foldFinished(await getOutline(ctx.db, process), 0).visible.map((entry) => entry.deck.id)).toEqual([p2]);
+
+    expect(bookProgress(outline)).toEqual({ learned: 2, total: 3, finished: false });
+    await ctx.db.runAsync('UPDATE cards SET state = 2', []);
+    const done = await getOutline(ctx.db, tm);
+    expect(bookProgress(done).finished).toBe(true);
+    expect(bookmarkOf(done, 'sequential')).toBeNull();
   });
 
   it('Buch-Einstellungen: eigene Kopie, Reihenfolge, Niveau-Filter, Limit im Pensum', async () => {

@@ -2,7 +2,8 @@
 // Raster 24 x 24, Strichstaerke 2 - wie die ueblichen Icon-Saetze.
 import Svg, { Circle, Path } from 'react-native-svg';
 
-export type IconName = 'back' | 'more' | 'edit' | 'copy' | 'plus' | 'check' | 'close' | 'trash' | 'search' | 'undo';
+export type IconName = 'back' | 'more' | 'edit' | 'copy' | 'plus' | 'check' | 'close' | 'trash' | 'search' | 'undo'
+  | 'desk' | 'library' | 'stats' | 'profile';
 
 type IconProps = { name: IconName; color: string; size?: number };
 
@@ -45,6 +46,20 @@ export function Icon({ name, color, size = 22 }: IconProps) {
         </>
       ) : null}
       {name === 'close' ? <Path d="M6 6 L18 18 M18 6 L6 18" {...stroke} /> : null}
+      {name === 'desk' ? (
+        <>
+          <Path d="M12 6 C10 4.5 7 4 4 4.5 V18.5 C7 18 10 18.5 12 20 C14 18.5 17 18 20 18.5 V4.5 C17 4 14 4.5 12 6 Z" {...stroke} />
+          <Path d="M12 6 V20" {...stroke} />
+        </>
+      ) : null}
+      {name === 'library' ? <Path d="M5 4 V20 M9 4 V20 M13 5 L17 19.5 M3 20 H21" {...stroke} /> : null}
+      {name === 'stats' ? <Path d="M5 20 V12 M12 20 V5 M19 20 V9 M3 20 H21" {...stroke} /> : null}
+      {name === 'profile' ? (
+        <>
+          <Circle cx={12} cy={8} r={4} {...stroke} />
+          <Path d="M4 20 C5 16 8.5 14 12 14 C15.5 14 19 16 20 20" {...stroke} />
+        </>
+      ) : null}
       {name === 'undo' ? <Path d="M9 5 L4 10 L9 15 M4 10 H14 A5 5 0 0 1 14 20 H10" {...stroke} /> : null}
     </Svg>
   );

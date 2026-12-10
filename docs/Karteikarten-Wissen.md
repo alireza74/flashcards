@@ -493,6 +493,71 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   Krankenhaus, Arztpraxis, Medikamente, Psyche); weitere Abschnitte duerfen beim Bau dazukommen.
   Redewendungen: eigenes Buch, 200 Stueck, nach Bedeutung gegliedert (Aerger, Erfolg, Geld, Zeit ...).
 
+## 4b. Navigation (10.12.2026, von Alireza bestaetigt)
+
+Anlass: App zu komplex (viele Punkte im Menue "...", Startseite wird lang). Vorbilder: Apple Books/Kindle
+(Home + Bibliothek, Buchzustaende), Quizlet (Lernarten als Knoepfe auf der Set-Seite), Duolingo (Pfad, aktuelle
+Einheit offen), Apple HIG (3-5 Tabs, versteckte Menues werden schlechter gefunden).
+
+Bausteine: 1 Tab-Leiste und Startseite (gebaut 10.12.2026), 2 Buchseite (gebaut 10.12.2026) (Lernen/Testen/
+Spielen/Karten als Knoepfe, "..." nur Umbenennen/Kapitel/Anki-Import/Loeschen, Einstellungen + Pensum
+zusammen), 3 Buchzustaende (gebaut 10.12.2026) (Lerne ich gerade / Pausiert = `is_open` 0 am Buch, wirkt schon
+in `activeDeckIds` / Im Regal / Fertig automatisch; Gruppe "Pausiert" auf dem Schreibtisch, "x ueberfaellig seit
+Pause"), 4 Inhalt wie ein Pfad (gebaut 10.12.2026) (aktuelles Kapitel offen, fertige Abschnitte gefaltet,
+"Weiter bei").
+
+**Baustein 1:**
+- Tabs `src/app/(tabs)/`: Schreibtisch (`index`), Bibliothek (`library`), Statistik (`stats`), Profil
+  (`profile`). Alles andere liegt im Root-Stack ueber den Tabs (ohne Tab-Leiste). URLs unveraendert.
+- Eigene Stack-Routen, damit kein Tab-Wechsel passiert: `/departments/[id]` (eine Abteilung, vorher
+  `/library?id=`), `/deck-stats?deck=` (Statistik eines Decks aus dem Deck-Menue, vorher `/stats?deck=`).
+- `Screen` hat `inTab` (Kopfzeile immer, unten kein sicherer Bereich). `MoreMenu` hat `icon`/`label`.
+- "+" (`components/create-menu.tsx`) auf Schreibtisch und Bibliothek: Neue Karte, Neues Buch oder Regal
+  (wechselt in die Bibliothek), Neuer Bereich (Einrichtung). Anki-Import bleibt im Deck-Menue (braucht Zieldeck).
+- Schreibtisch: ohne Fussleiste, Profil-Knopf, Zeilen Lektionen/Bibliothek und Bereiche ohne Bibliothek
+  (deren Tagesmarken rechnet er weiter). Ring -> Tab Statistik.
+- Bibliothek (Tab): oben Zeile "Lektionen", unten Bereiche ohne Bibliothek (wie bisher).
+- Schalter Nacheinander/Abwechselnd -> Lerneinstellungen (`/card-settings`, Titel "Lerneinstellungen");
+  Schreibtisch liest ihn bei jedem Fokus neu.
+- `.expo/types/router.d.ts` kennt die neuen Routen erst nach `expo start` (lokal von Hand ergaenzt fuer tsc).
+
+**Baustein 2 (Buchseite `deck-screen.tsx`, jede Ebene):**
+- Oben eine Reihe Knoepfe: Testen, Spielen (nur wenn das Deck/die Unterdecks Vokabelkarten haben,
+  `hasVocabularyCards` in `study/games/game.ts`), Statistik (`/deck-stats`), Karten (`/browse`).
+- Menue "..." nur noch: Umbenennen, Unterdeck anlegen, Anki-Import, Deck loeschen.
+- Unten Zeile "Buch-Einstellungen" ("20 neue pro Tag · der Reihe nach"), oeffnet das Blatt wie bisher, darin
+  Link "Lernpensum im Detail" (`/pensum`). Andere Decks: Zeile "Lernpensum". Kartenzahl als Zeile darunter.
+- Fussleiste unveraendert ("+ Karte", "Lernen"). Texte `deck.browseCards` und `deck.games` entfernt.
+
+**Baustein 3 (Buchzustaende, Entscheidungen Alireza 10.12.2026):** keine Migration.
+- Zustand aus den Feldern (`bookStateOf` in `data/bookshelf.ts`): Lerne ich gerade = on_desk 1 + is_open 1,
+  Pausiert = on_desk 1 + is_open 0, Im Regal = on_desk 0. `setBookState` (`data/decks.ts`) setzt beide Felder in
+  einem Schreibvorgang; Im Regal setzt is_open wieder 1 (Buch aus dem Regal ist nie versehentlich pausiert).
+- Fertig = Kennzeichen, kein Schalterwert: alle Karten des Buches mindestens einmal gelernt (`bookProgress`);
+  Wiederholungen laufen im jeweiligen Zustand weiter. Buch ohne Karten ist nie fertig.
+- Lernregeln unveraendert (`activeDeckIds`): pausiertes Buch zaehlt bei Alles/Abteilung/Regal nicht (Lernstapel,
+  Tageszahlen, Ring, "kommt noch einmal"); direkt gestartet (Buchseite "Lernen") wird es gelernt, Pensum des
+  Buches zeigt seine wartenden Karten. Lesezeichen des Buches bleibt (Kapitel-Pause wirkt weiter).
+- Buchseite: Schalter "Zustand" Lerne ich gerade / Pausiert / Im Regal (statt "Auf den Schreibtisch legen"/
+  "Zurueck ins Regal") mit Erklaerung je Zustand; bei fertigem Buch Hinweis "Fertig ...". Kapitel/Abschnitt:
+  Knopf "Pausieren"/"Fortsetzen", Kennzeichen "pausiert" (vorher Zuklappen/Aufschlagen/zugeklappt), damit
+  "eingeklappt" (Ansicht, Baustein 4) und Pause nicht verwechselt werden.
+- Schreibtisch: `listDesk` liefert `{ groups, paused }`; Gruppen nur mit lernenden Buechern, Buch-Zeile zeigt
+  "fertig" statt "weiter bei". Unten eingeklappte Gruppe "Pausiert (n)", je Buch "x ueberfaellig seit der
+  Pause" und "Weiterlernen" (= Zustand Lerne ich gerade, startet nicht sofort). "x ueberfaellig" = heute faellige
+  Wiederholungen des Buches (Buch als Startdeck); der Pausenbeginn ist nicht gespeichert, daher zaehlen auch
+  Karten mit, die schon vor der Pause faellig waren (Entscheidung Alireza: ohne Migration).
+- Bibliothek: je Buch "x von y gelernt · [fertig ·] <Zustand>".
+
+**Baustein 4 (Inhalt wie ein Pfad, Buchseite/Kapitelseite):** keine Migration, nur Ansicht.
+- Buchseite oben Zeile "Weiter bei <Abschnitt>" (`bookmarkOf`, Fortschritt des Abschnitts), oeffnet den
+  Abschnitt. Nur auf der Buchseite (Lesezeichen braucht die Reihenfolge des Buches); bei "gemischt" keine Zeile.
+- Kapitel (`groupOutline`): eingeklappt mit "x von y Abschnitten fertig" (direkte Abschnitte), "pausiert"; nur das
+  Kapitel mit dem Lesezeichen ist offen. Zeile: links antippen = auf/zu, Pfeil rechts = Kapitelseite.
+- In einem offenen Kapitel fertige Abschnitte (mit allem darunter) gefaltet (`foldFinished`): Link "n fertige
+  anzeigen" / "Fertige ausblenden". Kapitelseite: Abschnitte oben, fertige ebenso gefaltet.
+- Auf/zu und angezeigte fertige nur im Zustand der Seite (nicht gespeichert, nach Verlassen wieder Standard).
+
 ## 5. Version 1 - Umfang
 
 1. Start "Was moechtest du lernen?" -> Gliederung aus Vorlage
@@ -730,3 +795,10 @@ Fehlerseite (`shared/ui/states.tsx`) zeigt unter der Meldung die technische Ursa
 - 08.12.2026 - Baustein 3 und 4 gepusht (main = origin/main, aa4d490). Ausrollen zuerst nur als Web-App (Cloudflare Pages, Befehle in 7b); Android-Update (`npx eas-cli update --channel preview --environment preview`) fuer Baustein 3 und 4 noch offen. Keine Server-Migration noetig.
 - 08.12.2026 - Lernen: Icons Bearbeiten (Stift) und Rueckgaengig (neues Icon undo, IconButton jetzt mit disabled) in der Kopfzeile; Bearbeiten oeffnet die Notiz der aktuellen Karte (/cards/<noteId>?from=study, Editor dann ohne Loeschen); Lernstand bleibt. tsc und eslint ok, am Geraet noch nicht geprueft.
 - 08.12.2026 - Wortschatz B2-C2: `words:send`/`words:export` gebaut, Altbestand exportiert (1808 Notizen) und zugeordnet (`wortschatz/quelle/zuordnung.tsv`), Kapitel 1-5 geschrieben (23 Dateien, 481 Karten). Noch nicht gesendet. Committet zusammen mit den Lern-Icons; nicht gepusht, nicht ausgerollt.
+- 10.12.2026 - Navigation Baustein 1 (Abschnitt 4b): Tab-Leiste Schreibtisch/Bibliothek/Statistik/Profil, "+"-Menue, Startseite entschlackt, Lektionen und Bereiche ohne Bibliothek in die Bibliothek, Reihenfolge in die Lerneinstellungen, Routen /departments/[id] und /deck-stats. Keine Migration. Jest 265 gruen, tsc/lint ohne Befund. Am Geraet nicht geprueft, persische Texte ungeprueft.
+- 10.12.2026 - Navigation Baustein 2 (Abschnitt 4b): Buchseite mit Knopfreihe Testen/Spielen/Statistik/Karten, Menue nur seltene Aktionen, Buch-Einstellungen als Zeile mit Link zum Lernpensum. Keine Migration. Jest 266 gruen (+1 hasVocabularyCards), tsc/lint ohne Befund. Am Geraet nicht geprueft.
+- 10.12.2026 - Navigation Baustein 3 und 4 (Abschnitt 4b): Buchzustaende Lerne ich gerade/Pausiert/Im Regal
+  (`setBookState`, Fertig als Kennzeichen), Schreibtisch-Gruppe "Pausiert (n)" mit "x ueberfaellig seit der Pause"
+  und "Weiterlernen", Zustand in der Bibliothek; Buchseite "Weiter bei", Kapitel eingeklappt mit "x von y
+  Abschnitten fertig", fertige Abschnitte gefaltet. Kapitel-Knopf heisst Pausieren/Fortsetzen. Keine Migration.
+  Jest 269 gruen (+3), tsc/lint ohne Befund. Am Geraet nicht geprueft, persische Texte ungeprueft, nicht committet.

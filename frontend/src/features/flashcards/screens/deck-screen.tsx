@@ -2,16 +2,25 @@
 // Bibliothek (Baustein 4, docs/Karteikarten-Wissen.md 4a "Bedienung"):
 //   - Buch, Kapitel, Abschnitt: Inhaltsverzeichnis mit Fortschritt (gelernt/Karten, fertig, zugeklappt, Lektion)
 //     statt der Unterdeck-Liste.
-//   - Buch: "Auf den Schreibtisch legen" / "Zurueck ins Regal", Menue "Buch-Einstellungen" (neue Karten pro Tag,
+//   - Buch: Zustand (see Navigation building block 3 below), "Buch-Einstellungen" (neue Karten pro Tag,
 //     Reihenfolge, Niveau-Filter).
-//   - Kapitel, Abschnitt: "Zuklappen (pausieren)" / "Aufschlagen"; Abschnitt mit Lektion: Zeile "Lektion lesen".
+//   - Kapitel, Abschnitt: "Pausieren" / "Fortsetzen"; Abschnitt mit Lektion: Zeile "Lektion lesen".
 //   - "Lernen" auf jeder Ebene (Knopf unten); die Regeln dazu stehen in study/library-scope.ts.
+// Navigation Baustein 2 (10.12.2026, Karteikarten-Wissen.md 4b): study modes as a row of buttons on top
+// (Testen, Spielen only with vocabulary cards, Statistik, Karten); row "Buch-Einstellungen" (sheet with a link to
+// the detailed Lernpensum) or "Lernpensum" for other decks; the "..." menu keeps only rare actions
+// (rename, subdeck, Anki import, delete).
+// Navigation building block 3: book state switch Lerne ich gerade / Pausiert / Im Regal (setBookState) and the
+// mark "fertig" (all cards learned at least once; reviews go on). Chapter/section: "Pausieren"/"Fortsetzen".
+// Navigation building block 4 (outline as a path): row "Weiter bei <Abschnitt>" on top (bookmark, opens the
+// section); chapters folded with "x von y Abschnitten fertig", only the chapter with the bookmark open; finished
+// sections folded ("n fertige anzeigen"). Folding is view state only, not stored.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/shared/ui/app-text';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
@@ -22,17 +31,24 @@ import { Screen } from '@/shared/ui/screen';
 import { SegmentedControl } from '@/shared/ui/segmented-control';
 import { ErrorState, LoadingState } from '@/shared/ui/states';
 import { TextField } from '@/shared/ui/text-field';
-import { spacing } from '@/shared/ui/theme';
+import { radius, spacing, usePalette } from '@/shared/ui/theme';
 
 import { BoxBar } from '../components/box-bar';
 import { LevelFilterSelect } from '../components/level-filter-select';
 import { NumberStepper } from '../components/number-stepper';
 import {
+  bookmarkOf,
+  bookProgress,
+  bookStateOf,
+  foldFinished,
   getBookSettings,
   getOutline,
+  groupOutline,
   setBookSettings,
   type BookSettings,
+  type BookState,
   type OutlineEntry,
+  type OutlineGroup,
 } from '../data/bookshelf';
 import { countNotes } from '../data/card-browser';
 import {
@@ -42,9 +58,11 @@ import {
   getDeckPath,
   listChildDecks,
   renameDeck,
+  setBookState,
   setDeckFlag,
 } from '../data/decks';
 import { MAX_PER_DAY } from '../data/pensum';
+import { hasVocabularyCards } from '../study/games/game';
 import { getDeckCounts } from '../data/stats';
 import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 
@@ -59,6 +77,9 @@ export function DeckScreen() {
   const [sheet, setSheet] = useState<SheetMode>(null);
   const [sheetName, setSheetName] = useState('');
   const [settings, setSettings] = useState<BookSettings | null>(null);
+  // folding of the outline (view only): chapter id -> open; group id ('' = top level) -> finished shown
+  const [openChapters, setOpenChapters] = useState<Record<string, boolean>>({});
+  const [shownFinished, setShownFinished] = useState<Record<string, boolean>>({});
 
   const details = useLocalQuery(['deck', id], async (db) => {
     const deck = await getDeck(db, id);
@@ -78,15 +99,19 @@ export function DeckScreen() {
       'SELECT id, read_at FROM lessons WHERE deck_id = ? AND deleted_at IS NULL',
       [id],
     );
+    const outline = inBook ? await getOutline(db, id) : null;
+    const bookSettings = deck.tier === 'book' ? await getBookSettings(db, deck) : null;
     return {
       deck,
       path: await getDeckPath(db, id),
       counts: await getDeckCounts(db, id, now),
       noteCount: await countNotes(db, { deckId: id, search: '', level: null, box: null }),
       children,
-      outline: inBook ? await getOutline(db, id) : null,
-      bookSettings: deck.tier === 'book' ? await getBookSettings(db, deck) : null,
+      outline,
+      bookSettings,
+      bookmark: outline && bookSettings ? bookmarkOf(outline, bookSettings.newCardOrder) : null,
       lesson,
+      hasVocabulary: await hasVocabularyCards(db, id),
     };
   });
 
@@ -105,9 +130,8 @@ export function DeckScreen() {
     );
   });
   const remove = useLocalMutation((ctx) => deleteDeckTree(ctx, id));
-  const setFlag = useLocalMutation((ctx, input: { flag: 'on_desk' | 'is_open'; on: boolean }) =>
-    setDeckFlag(ctx, id, input.flag, input.on),
-  );
+  const setOpen = useLocalMutation((ctx, on: boolean) => setDeckFlag(ctx, id, 'is_open', on));
+  const setState = useLocalMutation((ctx, state: BookState) => setBookState(ctx, id, state));
   const saveSettings = useLocalMutation((ctx, values: BookSettings) => setBookSettings(ctx, id, values));
 
   if (details.isPending) {
@@ -125,9 +149,43 @@ export function DeckScreen() {
     );
   }
 
-  const { deck, path, counts, children, noteCount, outline, bookSettings, lesson } = details.data;
+  const { deck, path, counts, children, noteCount, outline, bookSettings, bookmark, lesson, hasVocabulary } =
+    details.data;
   const isBook = deck.tier === 'book';
+  const bookState = bookStateOf(deck);
+  const finished = outline ? bookProgress(outline).finished : false;
+  const groups = outline ? groupOutline(outline, bookmark?.deck.id ?? null) : [];
+  const hasChapters = groups.some((group) => group.children.length > 0);
+  const openDeck = (deckId: string) => router.push({ pathname: '/decks/[id]', params: { id: deckId } });
   const canClose = deck.tier === 'chapter' || deck.tier === 'section';
+
+  const modes = [
+    {
+      key: 'test',
+      label: t('flashcards.deck.test'),
+      onPress: () => router.push({ pathname: '/quiz', params: { deck: id } }),
+    },
+    ...(hasVocabulary
+      ? [
+          {
+            key: 'games',
+            label: t('flashcards.deck.play'),
+            onPress: () => router.push({ pathname: '/games', params: { deck: id } }),
+          },
+        ]
+      : []),
+    {
+      key: 'stats',
+      label: t('flashcards.deck.stats'),
+      onPress: () => router.push({ pathname: '/deck-stats', params: { deck: id } }),
+    },
+    {
+      key: 'cards',
+      label: t('flashcards.deck.cards'),
+      onPress: () => router.push({ pathname: '/browse', params: { deck: id } }),
+    },
+  ];
+  const openPensum = () => router.push({ pathname: '/pensum', params: { deck: id } });
 
   function openSheet(mode: SheetMode) {
     setSheetName(mode === 'rename' ? deck.name : '');
@@ -161,9 +219,6 @@ export function DeckScreen() {
       headerAction={
         <MoreMenu
           items={[
-            ...(isBook
-              ? [{ key: 'settings', label: t('flashcards.book.settings'), onPress: () => openSheet('settings') }]
-              : []),
             {
               key: 'rename',
               label: t('flashcards.deck.rename'),
@@ -173,26 +228,6 @@ export function DeckScreen() {
               key: 'subdeck',
               label: t('flashcards.deck.addSubdeck'),
               onPress: () => openSheet('subdeck'),
-            },
-            {
-              key: 'test',
-              label: t('flashcards.deck.test'),
-              onPress: () => router.push({ pathname: '/quiz', params: { deck: id } }),
-            },
-            {
-              key: 'games',
-              label: t('flashcards.deck.games'),
-              onPress: () => router.push({ pathname: '/games', params: { deck: id } }),
-            },
-            {
-              key: 'stats',
-              label: t('flashcards.deck.stats'),
-              onPress: () => router.push({ pathname: '/stats', params: { deck: id } }),
-            },
-            {
-              key: 'pensum',
-              label: t('flashcards.deck.pensum'),
-              onPress: () => router.push({ pathname: '/pensum', params: { deck: id } }),
             },
             {
               key: 'import',
@@ -231,17 +266,36 @@ export function DeckScreen() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {path.length > 1 ? <AppText tone="secondary">{path.slice(0, -1).join(' › ')}</AppText> : null}
 
+        {bookmark ? (
+          <ListRow
+            title={t('flashcards.book.continueAt', { name: bookmark.deck.name })}
+            subtitle={t('flashcards.library.progress', { learned: bookmark.learned, total: bookmark.total })}
+            onPress={() => openDeck(bookmark.deck.id)}
+          />
+        ) : null}
+
+        <View style={styles.modes}>
+          {modes.map((mode) => (
+            <View key={mode.key} style={styles.mode}>
+              <Button variant="secondary" title={mode.label} onPress={mode.onPress} />
+            </View>
+          ))}
+        </View>
+
         {isBook ? (
           <View style={styles.section}>
-            <AppText tone="secondary">
-              {deck.on_desk === 1 ? t('flashcards.book.onDeskHint') : t('flashcards.book.inShelfHint')}
-            </AppText>
-            <Button
-              variant="secondary"
-              title={deck.on_desk === 1 ? t('flashcards.book.backToShelf') : t('flashcards.book.toDesk')}
-              onPress={() => setFlag.mutate({ flag: 'on_desk', on: deck.on_desk !== 1 })}
-              loading={setFlag.isPending}
+            <SegmentedControl
+              label={t('flashcards.book.stateLabel')}
+              options={(['learning', 'paused', 'shelf'] as const).map((value) => ({
+                value,
+                label: t(`flashcards.library.state.${value}`),
+              }))}
+              value={bookState}
+              onChange={(state) => setState.mutate(state)}
+              disabled={setState.isPending}
             />
+            <AppText tone="secondary">{t(`flashcards.book.stateHint.${bookState}`)}</AppText>
+            {finished ? <AppText tone="secondary">{t('flashcards.book.finishedHint')}</AppText> : null}
           </View>
         ) : null}
 
@@ -251,8 +305,8 @@ export function DeckScreen() {
             <Button
               variant="secondary"
               title={deck.is_open === 1 ? t('flashcards.book.close') : t('flashcards.book.open')}
-              onPress={() => setFlag.mutate({ flag: 'is_open', on: deck.is_open !== 1 })}
-              loading={setFlag.isPending}
+              onPress={() => setOpen.mutate(deck.is_open !== 1)}
+              loading={setOpen.isPending}
             />
           </View>
         ) : null}
@@ -270,15 +324,48 @@ export function DeckScreen() {
         {outline && outline.length > 0 ? (
           <View style={styles.section}>
             <AppText variant="heading">{t('flashcards.book.contents')}</AppText>
-            {outline.map((entry) => (
-              <View key={entry.deck.id} style={{ marginLeft: entry.depth * spacing.lg }}>
-                <ListRow
-                  title={entry.deck.name}
-                  subtitle={outlineSubtitle(entry, t)}
-                  onPress={() => router.push({ pathname: '/decks/[id]', params: { id: entry.deck.id } })}
-                />
-              </View>
-            ))}
+            {hasChapters ? (
+              groups.map((group) => {
+                const chapterId = group.entry.deck.id;
+                if (group.children.length === 0)
+                  return (
+                    <ListRow
+                      key={chapterId}
+                      title={group.entry.deck.name}
+                      subtitle={outlineSubtitle(group.entry, t)}
+                      onPress={() => openDeck(chapterId)}
+                    />
+                  );
+                const open = openChapters[chapterId] ?? group.hasBookmark;
+                return (
+                  <View key={chapterId} style={styles.section}>
+                    <ChapterHeader
+                      group={group}
+                      open={open}
+                      onToggle={(next) => setOpenChapters({ ...openChapters, [chapterId]: next })}
+                      onOpenDeck={() => openDeck(chapterId)}
+                    />
+                    {open ? (
+                      <FoldedEntries
+                        entries={group.children}
+                        depth={1}
+                        shown={shownFinished[chapterId] ?? false}
+                        onShow={(shown) => setShownFinished({ ...shownFinished, [chapterId]: shown })}
+                        onOpenDeck={openDeck}
+                      />
+                    ) : null}
+                  </View>
+                );
+              })
+            ) : (
+              <FoldedEntries
+                entries={outline}
+                depth={0}
+                shown={shownFinished[''] ?? false}
+                onShow={(shown) => setShownFinished({ ...shownFinished, '': shown })}
+                onOpenDeck={openDeck}
+              />
+            )}
           </View>
         ) : null}
 
@@ -304,11 +391,24 @@ export function DeckScreen() {
           </View>
         ) : null}
 
-        <ListRow
-          title={t('flashcards.deck.browseCards')}
-          subtitle={t('flashcards.deck.cardCount', { count: noteCount })}
-          onPress={() => router.push({ pathname: '/browse', params: { deck: id } })}
-        />
+        {bookSettings ? (
+          <ListRow
+            title={t('flashcards.book.settings')}
+            subtitle={t('flashcards.book.settingsSubtitle', {
+              count: bookSettings.newPerDay,
+              order:
+                bookSettings.newCardOrder === 'mixed'
+                  ? t('flashcards.book.orderMixed')
+                  : t('flashcards.book.orderSequential'),
+            })}
+            onPress={() => openSheet('settings')}
+          />
+        ) : (
+          <ListRow title={t('flashcards.deck.pensum')} onPress={openPensum} />
+        )}
+        <AppText variant="caption" tone="secondary">
+          {t('flashcards.deck.cardCount', { count: noteCount })}
+        </AppText>
       </ScrollView>
 
       <BottomSheet
@@ -352,6 +452,14 @@ export function DeckScreen() {
             <AppText variant="caption" tone="secondary">
               {t('flashcards.book.levelHint')}
             </AppText>
+            <Button
+              variant="link"
+              title={t('flashcards.book.pensumDetails')}
+              onPress={() => {
+                setSheet(null);
+                openPensum();
+              }}
+            />
           </View>
         ) : (
           <TextField
@@ -367,7 +475,93 @@ export function DeckScreen() {
   );
 }
 
-/** Progress line of an outline entry: learned of total, finished, closed, lesson. */
+/** Folded chapter: toggle (name, "x von y Abschnitten fertig") and a separate arrow that opens the chapter page. */
+function ChapterHeader({
+  group,
+  open,
+  onToggle,
+  onOpenDeck,
+}: {
+  group: OutlineGroup;
+  open: boolean;
+  onToggle: (open: boolean) => void;
+  onOpenDeck: () => void;
+}) {
+  const { t } = useTranslation();
+  const palette = usePalette();
+  const { entry } = group;
+  const parts = [t('flashcards.book.partsFinished', { done: group.finishedParts, total: group.parts })];
+  if (entry.deck.is_open === 0) parts.push(t('flashcards.book.closed'));
+  return (
+    <View style={[styles.chapter, { backgroundColor: palette.background, borderColor: palette.border }]}>
+      <Pressable
+        role="button"
+        aria-expanded={open}
+        aria-label={entry.deck.name}
+        onPress={() => onToggle(!open)}
+        style={({ pressed }) => [styles.chapterToggle, pressed && styles.pressed]}
+      >
+        <AppText tone="secondary">{open ? '▾' : '▸'}</AppText>
+        <View style={styles.chapterTexts}>
+          <AppText variant="label">{entry.deck.name}</AppText>
+          <AppText variant="caption" tone="secondary">
+            {parts.join(' · ')}
+          </AppText>
+        </View>
+      </Pressable>
+      <Pressable
+        role="button"
+        aria-label={t('flashcards.book.openChapter', { name: entry.deck.name })}
+        onPress={onOpenDeck}
+        style={({ pressed }) => [styles.chapterOpen, pressed && styles.pressed]}
+      >
+        <AppText tone="secondary">›</AppText>
+      </Pressable>
+    </View>
+  );
+}
+
+/** Entries of one level with finished parts folded behind "n fertige anzeigen". */
+function FoldedEntries({
+  entries,
+  depth,
+  shown,
+  onShow,
+  onOpenDeck,
+}: {
+  entries: OutlineEntry[];
+  depth: number;
+  shown: boolean;
+  onShow: (shown: boolean) => void;
+  onOpenDeck: (deckId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const { visible, folded } = foldFinished(entries, depth);
+  return (
+    <>
+      {(shown ? entries : visible).map((entry) => (
+        <View key={entry.deck.id} style={{ marginLeft: entry.depth * spacing.lg }}>
+          <ListRow
+            title={entry.deck.name}
+            subtitle={outlineSubtitle(entry, t)}
+            onPress={() => onOpenDeck(entry.deck.id)}
+          />
+        </View>
+      ))}
+      {folded > 0 ? (
+        <View style={[styles.foldLink, { marginLeft: depth * spacing.lg }]}>
+          <Button
+            variant="link"
+            title={shown ? t('flashcards.book.hideFinished') : t('flashcards.book.showFinished', { count: folded })}
+            onPress={() => onShow(!shown)}
+          />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+/** Progress line of an outline entry: learned of total, finished, paused, lesson. */
 function outlineSubtitle(entry: OutlineEntry, t: TFunction): string {
   const parts = [t('flashcards.library.progress', { learned: entry.learned, total: entry.total })];
   if (entry.finished) parts.push(t('flashcards.book.finished'));
@@ -381,4 +575,12 @@ const styles = StyleSheet.create({
   section: { gap: spacing.sm },
   footer: { flexDirection: 'row', gap: spacing.sm },
   footerButton: { flex: 1 },
+  modes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  mode: { flexGrow: 1, flexBasis: 0, minWidth: 90 },
+  chapter: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: radius.md },
+  chapterToggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+  chapterTexts: { flex: 1, gap: 2 },
+  chapterOpen: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  pressed: { opacity: 0.7 },
+  foldLink: { alignItems: 'flex-start' },
 });

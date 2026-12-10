@@ -129,6 +129,36 @@ describe('Bibliothek: Lernlogik', () => {
     expect((await getTodayProgress(ctx.db, NOW, totals)).comingBack).toBe(0);
   });
 
+  it('pausiertes Buch: lernt bei Alles/Abteilung/Regal nicht mit, zaehlt nicht im Ring; direkt gestartet ja', async () => {
+    const { ctx, department, shelf, bookA, chapter1, chapter2 } = await setup();
+    await addCards(ctx, chapter1, 2, 'a');
+    await addCards(ctx, chapter2, 1, 'b');
+    // one review due in chapter 1 ("overdue since the pause")
+    await ctx.db.runAsync(
+      `UPDATE cards SET state = 2, due_at = ? WHERE note_id IN (SELECT id FROM notes WHERE fields LIKE '%"a0"%')`,
+      [NOW - 3 * 24 * 60 * 60 * 1000],
+    );
+    await ctx.db.runAsync('UPDATE decks SET is_open = 0 WHERE id = ?', [bookA]);
+
+    expect(await study(ctx, null)).toHaveLength(0);
+    expect(await study(ctx, department)).toHaveLength(0);
+    expect(await study(ctx, shelf)).toHaveLength(0);
+    const totals = await getTodayCounts(ctx.db, NOW);
+    expect([totals.due, totals.newToday]).toEqual([0, 0]);
+    expect((await getTodayProgress(ctx.db, NOW, totals)).status).toBe('nothing');
+    expect((await getDeckCounts(ctx.db, shelf, NOW)).due).toBe(0);
+
+    // the book itself (desk row "x overdue since the pause", "Lernen" on the book page)
+    const own = await getDeckCounts(ctx.db, bookA, NOW);
+    expect([own.due, own.newToday]).toEqual([1, 2]);
+    expect(await fronts(ctx, bookA)).toEqual(['a0', 'a1', 'b0']);
+    // pensum of the book keeps its waiting new cards
+    expect((await getPensum(ctx.db, bookA))[0].waitingNew).toBe(2);
+
+    await ctx.db.runAsync('UPDATE decks SET is_open = 1 WHERE id = ?', [bookA]);
+    expect((await getTodayCounts(ctx.db, NOW)).due).toBe(1);
+  });
+
   it('der Reihe nach: Gliederung vor Anlegezeit; gemischt: feste Zufallsfolge', async () => {
     const { ctx, chapter1, chapter2, bookAConfig } = await setup();
     await addCards(ctx, chapter2, 2, 'b'); // zuerst angelegt, aber Kapitel 2

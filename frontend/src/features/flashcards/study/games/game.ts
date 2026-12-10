@@ -90,6 +90,20 @@ function parseFields(json: string | null): Fields {
   }
 }
 
+/** True if the deck or one of its subdecks holds a vocabulary card (the book page shows "Spielen" only then). */
+export async function hasVocabularyCards(db: LocalDb, deckId: string): Promise<boolean> {
+  const deckIds = await getDeckTreeIds(db, deckId);
+  if (deckIds.length === 0) return false;
+  const row = await db.getFirstAsync<{ found: number }>(
+    `SELECT 1 AS found FROM cards c JOIN notes n ON n.id = c.note_id
+     WHERE c.deleted_at IS NULL AND n.deleted_at IS NULL AND n.note_type_id = ?
+       AND c.deck_id IN (${deckIds.map(() => '?').join(', ')})
+     LIMIT 1`,
+    [SYSTEM_NOTE_TYPE_IDS.vocabulary, ...deckIds],
+  );
+  return row !== null;
+}
+
 /** All questions of the game for the selection, shuffled; count applies after the rule filtered. */
 export async function pickGameQuestions(
   db: LocalDb,

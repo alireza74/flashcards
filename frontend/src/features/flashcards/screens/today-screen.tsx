@@ -1,40 +1,42 @@
-// Startseite "Heute" = Schreibtisch (Bibliothek Baustein 4, docs/Karteikarten-Wissen.md 4a "Bedienung"):
-// Fortschrittsring ueber alles (Buecher auf dem Schreibtisch + Bereiche ohne Ebene), Knopf "Alles lernen" mit
-// der Einstellung nacheinander/abwechselnd (je Geraet, data/desk-order.ts), Einstieg Lektionen und Bibliothek,
-// darunter die Buecher auf dem Schreibtisch nach Regal: je Regal "<Regal> lernen", je Buch "Lernen".
-// Bereiche ohne Ebene (Einrichtung, Anki-Import) stehen darunter. Getrennt lernen geht ueber Regal und Buch.
-// Ohne Decks geht es direkt zur Einrichtung "Was moechtest du lernen?".
+// Startseite "Heute" = Schreibtisch, Tab "Schreibtisch" (Bibliothek Baustein 4, docs/Karteikarten-Wissen.md 4a
+// "Bedienung"; Navigation 10.12.2026): Fortschrittsring ueber alles (Buecher auf dem Schreibtisch + Bereiche ohne
+// Ebene, Tipp -> Tab Statistik), Knopf "Alles lernen", darunter die Buecher auf dem Schreibtisch nach Regal:
+// je Regal "<Regal> lernen", je Buch "Lernen". "+" im Kopf (Karte, Buch, Bereich).
+// Moved away: lessons and areas without library -> library tab; order sequential/alternate -> learning settings
+// (data/desk-order.ts, read again whenever the tab gets focus). Areas without library still count and get their
+// day marks here. Without decks: straight to setup "Was moechtest du lernen?".
+// Book states (Navigation building block 3, Karteikarten-Wissen.md 4b): paused books in a folded group
+// "Pausiert (n)" at the bottom, each with "x overdue since the pause" (due reviews of the book now; the start of
+// the pause is not stored) and "Weiterlernen" (state back to learning).
 
-import { Redirect, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Redirect, useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { ProfileButton } from '@/core/profile/profile-button';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 import { FormMessage } from '@/shared/ui/form-message';
 import { ListRow } from '@/shared/ui/list-row';
 import { Screen } from '@/shared/ui/screen';
-import { SegmentedControl } from '@/shared/ui/segmented-control';
 import { ErrorState, LoadingState } from '@/shared/ui/states';
 import { spacing, usePalette } from '@/shared/ui/theme';
 
+import { CreateMenu } from '../components/create-menu';
 import { SyncNotice } from '../components/sync-notice';
-import { bookmarkOf, getBookSettings, getOutline, listDesk, unsortedTopDecks } from '../data/bookshelf';
-import { getDeckTreeIds, listAllDecks, type Deck } from '../data/decks';
-import { loadDeskOrder, saveDeskOrder } from '../data/desk-order';
-import { countUnreadLessons } from '../data/lessons';
+import { bookmarkOf, bookProgress, getBookSettings, getOutline, listDesk, unsortedTopDecks } from '../data/bookshelf';
+import { getDeckTreeIds, listAllDecks, setBookState, type Deck } from '../data/decks';
+import { loadDeskOrder } from '../data/desk-order';
 import { getDeckCounts, getTodayCounts, getTodayProgress, type DeckCounts, type TodayProgress } from '../data/stats';
 import { ProgressRing } from '../components/progress-ring';
 import { useBoxColors } from '../components/box-bar';
 import { markDayDone } from '../data/statistics';
-import { useDataContext, useLocalQuery } from '../data/use-local-data';
+import { useDataContext, useLocalMutation, useLocalQuery } from '../data/use-local-data';
 import type { LocalDb } from '../db/local-db-types';
 import type { DeskOrder } from '../study/library-scope';
 import { useSyncStatus } from '../sync/sync-status';
 
-type DeckLine = { deck: Deck; counts: DeckCounts; progress: TodayProgress; bookmark: string | null };
+type DeckLine = { deck: Deck; counts: DeckCounts; progress: TodayProgress; bookmark: string | null; finished: boolean };
 
 /** Counts and ring of one deck; the day-done mark feeds the 7-day bar of its statistics. */
 async function deckLine(db: LocalDb, deck: Deck, now: number, withBookmark: boolean): Promise<DeckLine> {
@@ -42,11 +44,14 @@ async function deckLine(db: LocalDb, deck: Deck, now: number, withBookmark: bool
   const progress = await getTodayProgress(db, now, counts, await getDeckTreeIds(db, deck.id), deck.id);
   if (progress.status === 'done') await markDayDone(db, now, deck.id);
   let bookmark: string | null = null;
+  let finished = false;
   if (withBookmark) {
     const settings = await getBookSettings(db, deck);
-    bookmark = bookmarkOf(await getOutline(db, deck.id), settings.newCardOrder)?.deck.name ?? null;
+    const outline = await getOutline(db, deck.id);
+    bookmark = bookmarkOf(outline, settings.newCardOrder)?.deck.name ?? null;
+    finished = bookProgress(outline).finished;
   }
-  return { deck, counts, progress, bookmark };
+  return { deck, counts, progress, bookmark, finished };
 }
 
 export function TodayScreen() {
@@ -59,9 +64,13 @@ export function TodayScreen() {
   const syncStatus = useSyncStatus();
   // null = not read from the device yet
   const [deskOrder, setDeskOrder] = useState<DeskOrder | null>(null);
-  useEffect(() => {
-    void loadDeskOrder().then(setDeskOrder);
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      void loadDeskOrder().then(setDeskOrder);
+    }, []),
+  );
+  const [showPaused, setShowPaused] = useState(false);
+  const resume = useLocalMutation((ctx, bookId: string) => setBookState(ctx, bookId, 'learning'));
 
   const overview = useLocalQuery(['today'], async (db) => {
     const now = Date.now();
@@ -70,28 +79,20 @@ export function TodayScreen() {
     const progress = await getTodayProgress(db, now, totals);
     if (progress.status === 'done') await markDayDone(db, now, null); // fuer die 7-Tage-Leiste der Statistik
 
+    const desk = await listDesk(db);
     const shelves = [];
-    for (const group of await listDesk(db)) {
+    for (const group of desk.groups) {
       const books = [];
       for (const book of group.books) books.push(await deckLine(db, book, now, true));
       shelves.push({ shelf: group.shelf ? await deckLine(db, group.shelf, now, false) : null, books });
     }
-    const others = [];
-    for (const deck of unsortedTopDecks(decks)) others.push(await deckLine(db, deck, now, false));
-    return {
-      deckCount: decks.length,
-      totals,
-      progress,
-      shelves,
-      others,
-      lessons: await countUnreadLessons(db),
-    };
+    // areas without library are listed in the library tab; here only their day marks
+    for (const deck of unsortedTopDecks(decks)) await deckLine(db, deck, now, false);
+    // paused books: counted as if started directly (the book itself is the start deck)
+    const paused = [];
+    for (const book of desk.paused) paused.push({ deck: book, overdue: (await getDeckCounts(db, book.id, now)).due });
+    return { deckCount: decks.length, totals, progress, shelves, paused };
   });
-
-  function chooseOrder(order: DeskOrder) {
-    setDeskOrder(order);
-    void saveDeskOrder(order);
-  }
 
   /** Study a deck (null = everything); several books follow the desk order. */
   function study(deckId: string | null) {
@@ -103,21 +104,21 @@ export function TodayScreen() {
 
   if (overview.isPending || context.isPending || deskOrder === null) {
     return (
-      <Screen headerAction={<ProfileButton />}>
+      <Screen headerAction={<CreateMenu />} inTab>
         <LoadingState />
       </Screen>
     );
   }
   if (overview.isError) {
     return (
-      <Screen headerAction={<ProfileButton />}>
+      <Screen headerAction={<CreateMenu />} inTab>
         <ErrorState message={t('flashcards.today.loadError')} onRetry={() => overview.refetch()} error={overview.error} />
       </Screen>
     );
   }
   if (!context.data) {
     return (
-      <Screen title={t('flashcards.today.title')} headerAction={<ProfileButton />}>
+      <Screen title={t('flashcards.today.title')} headerAction={<CreateMenu />} inTab>
         <FormMessage tone="info" text={t('flashcards.today.noOrganization')} />
       </Screen>
     );
@@ -127,7 +128,7 @@ export function TodayScreen() {
     // Offline or failed sync: setup is allowed (first start without network).
     if (syncStatus.lastSyncedAt === null && syncStatus.phase !== 'offline' && syncStatus.phase !== 'error') {
       return (
-        <Screen headerAction={<ProfileButton />}>
+        <Screen headerAction={<CreateMenu />} inTab>
           <LoadingState />
         </Screen>
       );
@@ -135,34 +136,22 @@ export function TodayScreen() {
     return <Redirect href="/setup" />;
   }
 
-  const { totals, progress, shelves, others, lessons } = overview.data;
+  const { totals, progress, shelves, paused } = overview.data;
   const finished = progress.status === 'done';
   const dueNow = totals.due + totals.newToday;
   const bookCount = shelves.reduce((sum, group) => sum + group.books.length, 0);
   const openOf = (line: DeckLine) => line.counts.due + line.counts.newToday;
   const subtitleOf = (line: DeckLine) => {
     const counts = t('flashcards.desk.bookSubtitle', { due: line.counts.due, fresh: line.counts.newToday });
+    if (line.finished) return `${counts} · ${t('flashcards.book.finished')}`;
     return line.bookmark ? `${counts} · ${t('flashcards.desk.continueAt', { name: line.bookmark })}` : counts;
   };
 
   return (
     <Screen
       title={t('flashcards.today.title')}
-      headerAction={<ProfileButton />}
-      footer={
-        <View style={styles.footer}>
-          <View style={styles.footerButton}>
-            <Button variant="secondary" title={t('flashcards.today.addArea')} onPress={() => router.push('/setup')} />
-          </View>
-          <View style={styles.footerButton}>
-            <Button
-              variant="secondary"
-              title={t('flashcards.today.addCard')}
-              onPress={() => router.push('/cards/new')}
-            />
-          </View>
-        </View>
-      }
+      headerAction={<CreateMenu />}
+      inTab
     >
       <ScrollView contentContainerStyle={styles.content}>
         <SyncNotice />
@@ -170,7 +159,7 @@ export function TodayScreen() {
         <Pressable
           role="button"
           aria-label={t('flashcards.stats.open')}
-          onPress={() => router.push('/stats')}
+          onPress={() => router.navigate('/stats')}
           style={styles.hero}
         >
           <ProgressRing
@@ -212,31 +201,6 @@ export function TodayScreen() {
         </Pressable>
 
         <Button title={t('flashcards.desk.learnAll')} onPress={() => study(null)} disabled={dueNow === 0} />
-        {bookCount > 1 ? (
-          <SegmentedControl
-            label={t('flashcards.desk.orderLabel')}
-            options={[
-              { value: 'sequential', label: t('flashcards.desk.orderSequential') },
-              { value: 'alternate', label: t('flashcards.desk.orderAlternate') },
-            ]}
-            value={deskOrder}
-            onChange={chooseOrder}
-          />
-        ) : null}
-
-        {lessons.total > 0 ? (
-          <ListRow
-            title={t('flashcards.lessons.title')}
-            subtitle={t('flashcards.lessons.todaySubtitle', { unread: lessons.unread, total: lessons.total })}
-            onPress={() => router.push('/lessons')}
-          />
-        ) : null}
-        <ListRow
-          title={t('flashcards.library.title')}
-          subtitle={t('flashcards.library.todaySubtitle')}
-          onPress={() => router.push('/library')}
-        />
-
         <AppText variant="heading">{t('flashcards.desk.title')}</AppText>
         {bookCount === 0 ? <AppText tone="secondary">{t('flashcards.desk.empty')}</AppText> : null}
         {shelves.map(({ shelf, books }) => (
@@ -275,16 +239,49 @@ export function TodayScreen() {
           </View>
         ))}
 
-        {others.length > 0 ? <AppText variant="heading">{t('flashcards.desk.otherAreas')}</AppText> : null}
-        {others.map((line) => (
-          <ListRow
-            key={line.deck.id}
-            leading={<AreaRing progress={line.progress} />}
-            title={line.deck.name}
-            subtitle={t('flashcards.today.deckSubtitle', { due: openOf(line), total: line.counts.total })}
-            onPress={() => router.push({ pathname: '/decks/[id]', params: { id: line.deck.id } })}
-          />
-        ))}
+        {paused.length > 0 ? (
+          <View style={styles.group}>
+            <Pressable
+              role="button"
+              aria-expanded={showPaused}
+              onPress={() => setShowPaused(!showPaused)}
+              style={styles.groupHeader}
+            >
+              <AppText variant="label" style={styles.groupTitle}>
+                {t('flashcards.desk.paused', { count: paused.length })}
+              </AppText>
+              <AppText tone="secondary">{showPaused ? '▾' : '▸'}</AppText>
+            </Pressable>
+            {showPaused ? (
+              <>
+                <AppText variant="caption" tone="secondary">
+                  {t('flashcards.desk.pausedHint')}
+                </AppText>
+                {paused.map((book) => (
+                  <View key={book.deck.id}>
+                    <ListRow
+                      title={book.deck.name}
+                      subtitle={
+                        book.overdue > 0
+                          ? t('flashcards.desk.overdue', { count: book.overdue })
+                          : t('flashcards.library.state.paused')
+                      }
+                      onPress={() => router.push({ pathname: '/decks/[id]', params: { id: book.deck.id } })}
+                    />
+                    <View style={styles.bookAction}>
+                      <Button
+                        variant="link"
+                        title={t('flashcards.desk.resume')}
+                        onPress={() => resume.mutate(book.deck.id)}
+                        loading={resume.isPending && resume.variables === book.deck.id}
+                      />
+                    </View>
+                  </View>
+                ))}
+              </>
+            ) : null}
+          </View>
+        ) : null}
       </ScrollView>
     </Screen>
   );
@@ -296,12 +293,10 @@ const styles = StyleSheet.create({
   bigNumber: { fontSize: 48, fontWeight: '700', lineHeight: 56 },
   check: { fontSize: 64, fontWeight: '700', lineHeight: 72 },
   smallCheck: { fontSize: 16, fontWeight: '700', lineHeight: 20 },
-  footer: { flexDirection: 'row', gap: spacing.sm },
   group: { gap: spacing.sm },
   groupHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   groupTitle: { flex: 1 },
   bookAction: { alignItems: 'flex-end' },
-  footerButton: { flex: 1 },
 });
 
 /** Kleiner Ring je Bereich: blau = Anteil erledigt, gruen mit Haken = heute fertig, leer = nichts faellig. */

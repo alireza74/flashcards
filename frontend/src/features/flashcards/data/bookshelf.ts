@@ -1,5 +1,6 @@
 // Library user interface (docs/Karteikarten-Wissen.md section 4a, building block 4): desk on the start page,
 // library levels, outline of a book with progress, bookmark "continue at ..." and book settings.
+// Navigation (section 4b): book states (building block 3), outline as a path (building block 4).
 // The study rules themselves live in study/library-scope.ts; this file only reads and sets fields.
 
 import type { LocalDb } from '../db/local-db-types';
@@ -29,14 +30,38 @@ export function groupByShelf(books: Deck[], decks: Deck[]): DeskGroup[] {
   return [...groups.values()].sort((a, b) => compareKeys(shelfRank(a), shelfRank(b)));
 }
 
-/** Books on the desk, grouped by shelf; shelves in library order (department, shelf). */
-export async function listDesk(db: LocalDb): Promise<DeskGroup[]> {
+/**
+ * State of a book (Navigation building block 3, docs/Karteikarten-Wissen.md 4b). "Finished" is not a state but
+ * a mark from the outline (bookProgress): reviews of a finished book go on in its state.
+ */
+export type BookState = 'learning' | 'paused' | 'shelf';
+
+export function bookStateOf(book: Pick<Deck, 'on_desk' | 'is_open'>): BookState {
+  if (book.on_desk !== 1) return 'shelf';
+  return book.is_open === 0 ? 'paused' : 'learning';
+}
+
+export type Desk = {
+  /** books being learned, grouped by shelf */
+  groups: DeskGroup[];
+  /** paused books (on the desk, closed), in library order */
+  paused: Deck[];
+};
+
+/** Books on the desk: learning ones grouped by shelf (library order), paused ones apart. */
+export async function listDesk(db: LocalDb): Promise<Desk> {
   const decks = await listAllDecks(db);
   const byId = new Map(decks.map((deck) => [deck.id, deck]));
   const books = decks
     .filter((deck) => deck.tier === 'book' && deck.on_desk === 1)
     .sort((a, b) => compareKeys(outlineKey(a, byId), outlineKey(b, byId)));
-  return groupByShelf(books, decks);
+  return {
+    groups: groupByShelf(
+      books.filter((book) => bookStateOf(book) === 'learning'),
+      decks,
+    ),
+    paused: books.filter((book) => bookStateOf(book) === 'paused'),
+  };
 }
 
 /** Top-level decks outside the library (no level yet, e.g. from setup or Anki import). */
@@ -154,6 +179,75 @@ export function buildOutline(
 export function bookmarkOf(outline: OutlineEntry[], order: NewCardOrder): OutlineEntry | null {
   if (order === 'mixed') return null;
   return outline.find((entry) => entry.directNew > 0 && !entry.paused) ?? null;
+}
+
+/** Progress of the whole outline root (e.g. a book): finished when all its cards were learned at least once. */
+export function bookProgress(outline: OutlineEntry[]): { learned: number; total: number; finished: boolean } {
+  let learned = 0;
+  let total = 0;
+  for (const entry of outline)
+    if (entry.depth === 0) {
+      learned += entry.learned;
+      total += entry.total;
+    }
+  return { learned, total, finished: total > 0 && learned === total };
+}
+
+// ---------- outline as a path (Navigation building block 4) ----------
+
+/** A top entry of the outline (chapter on a book page, section on a chapter page) with everything below it. */
+export type OutlineGroup = {
+  entry: OutlineEntry;
+  /** entries below (depth >= 1), outline order */
+  children: OutlineEntry[];
+  /** direct children (depth 1) and how many of them are finished */
+  parts: number;
+  finishedParts: number;
+  /** the bookmark is this entry or below it */
+  hasBookmark: boolean;
+};
+
+export function groupOutline(outline: OutlineEntry[], bookmarkId: string | null): OutlineGroup[] {
+  const groups: OutlineGroup[] = [];
+  for (const entry of outline) {
+    if (entry.depth === 0) {
+      groups.push({
+        entry,
+        children: [],
+        parts: 0,
+        finishedParts: 0,
+        hasBookmark: entry.deck.id === bookmarkId,
+      });
+      continue;
+    }
+    const group = groups[groups.length - 1];
+    if (!group) continue;
+    group.children.push(entry);
+    if (entry.depth === 1) {
+      group.parts++;
+      if (entry.finished) group.finishedParts++;
+    }
+    if (entry.deck.id === bookmarkId) group.hasBookmark = true;
+  }
+  return groups;
+}
+
+/**
+ * Folds finished parts: entries of one level (minDepth) that are finished, with everything below them, are
+ * hidden; returns the visible entries and how many finished parts were folded.
+ */
+export function foldFinished(entries: OutlineEntry[], minDepth: number): { visible: OutlineEntry[]; folded: number } {
+  const visible: OutlineEntry[] = [];
+  let folded = 0;
+  let hiding = false;
+  for (const entry of entries) {
+    if (entry.depth === minDepth) {
+      hiding = entry.finished;
+      if (hiding) folded++;
+    }
+    if (!hiding) visible.push(entry);
+  }
+  return { visible, folded };
 }
 
 // ---------- book settings ----------

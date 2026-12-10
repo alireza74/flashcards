@@ -10,7 +10,7 @@ import { createNote } from '../../data/notes';
 import { SYSTEM_NOTE_TYPE_IDS } from '../../db/system-note-types';
 import { createMigratedTestDb, type TestDb } from '../../test-helpers/node-local-db';
 import { ambiguousNouns, articleGame, nounOf } from './article-game';
-import { pickGameQuestions, recordGameAnswer, type GameHistory } from './game';
+import { hasVocabularyCards, pickGameQuestions, recordGameAnswer, type GameHistory } from './game';
 import { recordTestAnswer } from '../test-mode';
 
 const NOW = new Date(2026, 11, 10, 12, 0, 0).getTime();
@@ -105,6 +105,24 @@ describe('Artikel-Regel', () => {
         solution: 'die Pest',
       },
     ]);
+  });
+});
+
+describe('Spiele - Buch mit Vokabeln', () => {
+  it('erkennt Vokabelkarten im Deck und in Unterdecks, nicht in anderen Karten', async () => {
+    const { ctx, rootId, vocabularyId } = await setup();
+    expect(await hasVocabularyCards(ctx.db, rootId)).toBe(false);
+    await createNote(ctx, {
+      deckId: vocabularyId,
+      noteTypeId: SYSTEM_NOTE_TYPE_IDS.basic,
+      fields: { front: 'f', back: 'b' },
+      level: null,
+      lang: 'de',
+    });
+    expect(await hasVocabularyCards(ctx.db, rootId)).toBe(false);
+    await word(ctx, vocabularyId, 'die Pest');
+    expect(await hasVocabularyCards(ctx.db, rootId)).toBe(true);
+    expect(await hasVocabularyCards(ctx.db, vocabularyId)).toBe(true);
   });
 });
 

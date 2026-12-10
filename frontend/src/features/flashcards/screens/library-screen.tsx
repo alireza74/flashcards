@@ -1,8 +1,10 @@
-// Bibliothek (/library, /library?id=<Abteilung>), Baustein 4 (docs/Karteikarten-Wissen.md 4a "Bedienung"):
+// Bibliothek (tab /library, department /departments/<id>), Baustein 4 (docs/Karteikarten-Wissen.md 4a "Bedienung"):
 // ohne id die Abteilungen als Kacheln (gibt es nur eine, gleich deren Regale), dazu Bereiche ohne Ebene;
 // mit id die Regale der Abteilung als Reihen mit ihren Buechern (Fortschritt, Schreibtisch oder Regal).
 // Lernen auf jeder Ebene: Abteilung, Regal (hier), Buch, Kapitel, Abschnitt (Deckseite).
 // Anlegen: Regal in der Abteilung, Buch im Regal (Abteilungen sind fest, Entscheidung 08.12.2026).
+// Tab (Navigation 10.12.2026): row "Lektionen" on top, "+" menu in the header, areas without library below.
+// Book states (Navigation building block 3): each book shows its state (learning/paused/shelf) and "fertig".
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -19,8 +21,10 @@ import { ErrorState, LoadingState } from '@/shared/ui/states';
 import { TextField } from '@/shared/ui/text-field';
 import { spacing } from '@/shared/ui/theme';
 
-import { getOutline, unsortedTopDecks } from '../data/bookshelf';
+import { bookStateOf, getOutline, unsortedTopDecks } from '../data/bookshelf';
+import { CreateMenu } from '../components/create-menu';
 import { createDeck, getDeck, listAllDecks, type Deck } from '../data/decks';
+import { countUnreadLessons } from '../data/lessons';
 import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 
 /** Parent of the deck to create: a shelf in the department or a book in a shelf. */
@@ -38,7 +42,9 @@ export function LibraryScreen() {
     const departments = decks.filter((deck) => deck.parent_id === null && deck.tier === 'department');
     // a level with only one entry is skipped
     const departmentId = params.id ?? (departments.length === 1 ? departments[0].id : null);
-    if (departmentId === null) return { department: null, departments, unsorted: unsortedTopDecks(decks), shelves: [] };
+    const lessons = await countUnreadLessons(db);
+    if (departmentId === null)
+      return { department: null, departments, unsorted: unsortedTopDecks(decks), shelves: [], lessons };
 
     const department = await getDeck(db, departmentId);
     const outline = department ? await getOutline(db, department.id) : [];
@@ -48,7 +54,7 @@ export function LibraryScreen() {
         shelf,
         books: outline.filter((entry) => entry.depth === 1 && entry.deck.parent_id === shelf.deck.id),
       }));
-    return { department, departments, unsorted: params.id ? [] : unsortedTopDecks(decks), shelves };
+    return { department, departments, unsorted: params.id ? [] : unsortedTopDecks(decks), shelves, lessons };
   });
 
   const create = useLocalMutation((ctx, input: { parent: Deck; name: string }) =>
@@ -59,22 +65,26 @@ export function LibraryScreen() {
     ),
   );
 
+  // tab /library without id; one department (/departments/[id]) is pushed above the tabs
+  const inTab = !params.id;
+  const backButton = inTab ? undefined : <BackButton />;
+
   if (library.isPending) {
     return (
-      <Screen headerLeft={<BackButton />}>
+      <Screen headerLeft={backButton} inTab={inTab}>
         <LoadingState />
       </Screen>
     );
   }
   if (library.isError) {
     return (
-      <Screen headerLeft={<BackButton />}>
+      <Screen headerLeft={backButton} inTab={inTab}>
         <ErrorState message={t('flashcards.library.loadError')} onRetry={() => library.refetch()} error={library.error} />
       </Screen>
     );
   }
 
-  const { department, departments, unsorted, shelves } = library.data;
+  const { department, departments, unsorted, shelves, lessons } = library.data;
   const openDeck = (id: string) => router.push({ pathname: '/decks/[id]', params: { id } });
   const study = (id: string) => router.push({ pathname: '/study', params: { deck: id } });
   const progressOf = (entry: { learned: number; total: number }) =>
@@ -94,7 +104,9 @@ export function LibraryScreen() {
   return (
     <Screen
       title={department?.name ?? t('flashcards.library.title')}
-      headerLeft={<BackButton />}
+      headerLeft={backButton}
+      headerAction={inTab ? <CreateMenu /> : undefined}
+      inTab={inTab}
       footer={
         department ? (
           <View style={styles.footer}>
@@ -116,12 +128,19 @@ export function LibraryScreen() {
       }
     >
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {inTab && lessons.total > 0 ? (
+          <ListRow
+            title={t('flashcards.lessons.title')}
+            subtitle={t('flashcards.lessons.todaySubtitle', { unread: lessons.unread, total: lessons.total })}
+            onPress={() => router.push('/lessons')}
+          />
+        ) : null}
         {department === null
           ? departments.map((entry) => (
               <ListRow
                 key={entry.id}
                 title={entry.name}
-                onPress={() => router.push({ pathname: '/library', params: { id: entry.id } })}
+                onPress={() => router.push({ pathname: '/departments/[id]', params: { id: entry.id } })}
               />
             ))
           : null}
@@ -145,9 +164,11 @@ export function LibraryScreen() {
               <ListRow
                 key={book.deck.id}
                 title={book.deck.name}
-                subtitle={`${progressOf(book)} · ${
-                  book.deck.on_desk === 1 ? t('flashcards.library.onDesk') : t('flashcards.library.inShelf')
-                }`}
+                subtitle={[
+                  progressOf(book),
+                  ...(book.finished ? [t('flashcards.book.finished')] : []),
+                  t(`flashcards.library.state.${bookStateOf(book.deck)}`),
+                ].join(' · ')}
                 onPress={() => openDeck(book.deck.id)}
               />
             ))}

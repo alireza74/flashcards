@@ -185,6 +185,23 @@ export async function setDeckFlag(
   await saveRow(ctx.db, 'decks', { ...row, [flag]: value }, ctx.now());
 }
 
+/**
+ * State of a book (Navigation building block 3): learning = on the desk and open, paused = on the desk and
+ * closed (is_open 0 on the book), shelf = not on the desk (is_open set back to 1). Both flags in one write.
+ */
+export async function setBookState(
+  ctx: DataContext,
+  id: string,
+  state: 'learning' | 'paused' | 'shelf',
+): Promise<void> {
+  const row = await ctx.db.getFirstAsync<LocalRow>('SELECT * FROM decks WHERE id = ? AND deleted_at IS NULL', [id]);
+  if (!row) throw new Error('deck not found');
+  const onDesk = state === 'shelf' ? 0 : 1;
+  const isOpen = state === 'paused' ? 0 : 1;
+  if (row.on_desk === onDesk && row.is_open === isOpen) return;
+  await saveRow(ctx.db, 'decks', { ...row, on_desk: onDesk, is_open: isOpen }, ctx.now());
+}
+
 /** Deck mit allen Unterdecks, Notizen und Karten als geloescht markieren. */
 export async function deleteDeckTree(ctx: DataContext, id: string): Promise<void> {
   const deckIds = await getDeckTreeIds(ctx.db, id);

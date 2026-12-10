@@ -54,7 +54,8 @@ export type MenuItem = {
   confirmLabel?: string;
 };
 
-export function MoreMenu({ items }: { items: MenuItem[] }) {
+/** Menu behind a header icon; defaults to "..." (icon/label set it to e.g. "+" for a create menu). */
+export function MoreMenu({ items, icon = 'more', label }: { items: MenuItem[]; icon?: IconName; label?: string }) {
   const { t } = useTranslation();
   const palette = usePalette();
   const [open, setOpen] = useState(false);
@@ -67,7 +68,7 @@ export function MoreMenu({ items }: { items: MenuItem[] }) {
 
   return (
     <>
-      <IconButton icon="more" label={t('common.more')} onPress={() => setOpen(true)} />
+      <IconButton icon={icon} label={label ?? t('common.more')} onPress={() => setOpen(true)} />
       <Modal transparent visible={open} animationType="fade" onRequestClose={close}>
         <Pressable style={styles.backdrop} onPress={close} aria-label={t('common.cancel')}>
           <View style={[styles.menu, { backgroundColor: palette.background, borderColor: palette.border }]}>
