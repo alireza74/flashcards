@@ -21,13 +21,11 @@ import { radius, spacing, usePalette } from '@/shared/ui/theme';
 
 import { useBoxColors } from '../components/box-bar';
 import { ProgressRing } from '../components/progress-ring';
-import { BOX_FILTERS } from '../data/card-browser';
 import type { DataContext } from '../data/context';
 import { getDeck } from '../data/decks';
 import { LEVELS, type Level } from '../data/notes';
 import { localQueryKey, useDataContext, useLocalQuery } from '../data/use-local-data';
 import {
-  GAME_HISTORIES,
   GAMES,
   getGame,
   pickGameQuestions,
@@ -45,6 +43,17 @@ const ALL = 'all';
 const COUNTS = ['10', '20', '50', ALL] as const;
 type CountChoice = (typeof COUNTS)[number];
 type LevelChoice = Level | typeof ALL;
+
+// One choice instead of two combinable filters (learning state x game history), so no contradictory mix.
+const SELECTIONS = {
+  mixed: { scope: 'all', history: 'all' },
+  unplayed: { scope: 'all', history: 'unplayed' },
+  wrong: { scope: 'all', history: 'wrong' },
+  learned: { scope: 'learned', history: 'all' },
+  new: { scope: 'new', history: 'all' },
+} as const satisfies Record<string, { scope: TestScope; history: GameHistory }>;
+type Selection = keyof typeof SELECTIONS;
+const SELECTION_KEYS = Object.keys(SELECTIONS) as Selection[];
 
 const RIGHT_DELAY_MS = 300;
 const WRONG_DELAY_MS = 800;
@@ -66,9 +75,9 @@ export function GameScreen() {
   const [phase, setPhase] = useState<Phase>({ kind: 'setup', message: null });
   const [gameId, setGameId] = useState<GameId>('articles');
   const [count, setCount] = useState<CountChoice>('20');
-  const [scope, setScope] = useState<TestScope>('learned');
+  const [selection, setSelection] = useState<Selection>('mixed');
   const [level, setLevel] = useState<LevelChoice>(ALL);
-  const [history, setHistory] = useState<GameHistory>('all');
+  const { scope, history } = SELECTIONS[selection];
 
   const options: Omit<GameOptions, 'deckId'> = {
     count: count === ALL ? null : Number(count),
@@ -170,26 +179,13 @@ export function GameScreen() {
             label: value === ALL ? t('flashcards.browse.all') : value,
           }))}
         />
-        <ChipSelect<TestScope>
-          label={t('flashcards.test.scope')}
-          value={scope}
-          onChange={setScope}
-          options={[
-            { value: 'learned', label: t('flashcards.test.scopeLearned') },
-            { value: 'all', label: t('flashcards.browse.all') },
-            ...BOX_FILTERS.map((value) => ({
-              value,
-              label: t(`flashcards.box.${value}`),
-            })),
-          ]}
-        />
-        <ChipSelect<GameHistory>
-          label={t('flashcards.games.history')}
-          value={history}
-          onChange={setHistory}
-          options={GAME_HISTORIES.map((value) => ({
+        <ChipSelect<Selection>
+          label={t('flashcards.games.selection')}
+          value={selection}
+          onChange={setSelection}
+          options={SELECTION_KEYS.map((value) => ({
             value,
-            label: t(`flashcards.games.histories.${value}`),
+            label: t(`flashcards.games.selections.${value}`),
           }))}
         />
         <ChipSelect<LevelChoice>

@@ -568,12 +568,13 @@ export const en: Translations = {
         name: 'Articles',
         hint: 'Noun without its article, choose der, die or das. Plural-only nouns and nouns with several articles (der/die See) are left out.',
       },
-      history: 'Game history',
-      histories: {
-        all: 'All mixed',
+      selection: 'Which cards?',
+      selections: {
+        mixed: 'All mixed',
         unplayed: 'Not played yet',
-        played: 'Already played',
         wrong: 'Last answer wrong',
+        learned: 'Only already learned',
+        new: 'Only new',
       },
       matching: 'Matching cards: {{count}}',
       effect: 'Right answers do not change the schedule. Wrong ones count as “Again” right away.',

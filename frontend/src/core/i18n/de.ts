@@ -570,12 +570,13 @@ export const de = {
         name: 'Artikel',
         hint: 'Nomen ohne Artikel, wähle der, die oder das. Nur-Plural-Wörter und Wörter mit mehreren Artikeln (der/die See) kommen nicht vor.',
       },
-      history: 'Spielverlauf',
-      histories: {
-        all: 'Alle gemischt',
+      selection: 'Welche Karten?',
+      selections: {
+        mixed: 'Alle gemischt',
         unplayed: 'Noch nicht gespielt',
-        played: 'Schon gespielt',
         wrong: 'Zuletzt falsch',
+        learned: 'Nur schon gelernte',
+        new: 'Nur neue',
       },
       matching: 'Passende Karten: {{count}}',
       effect: 'Richtige Antworten ändern keine Termine. Falsche zählen beim Lernen sofort als „Nochmal“.',
