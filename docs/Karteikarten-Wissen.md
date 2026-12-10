@@ -455,6 +455,16 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   verschiedenen Artikeln ueber alle Vokabeln: weiter auslassen. Abgleich mit den Dateien: alte und neue
   Fassung ergeben dieselben 1187 Fragen. `splitArticle`/`isPluralOnly` ersetzt durch `nounOf`. Tests gruen
   (212); nicht im Browser geprueft, nicht committet.
+  Baustein 4 gebaut 10.12.2026 (nach Rollout Web + db push, laut Alireza laeuft alles): `npm run words:convert`
+  (`scripts/convert-cloud-words.ts`, Plan `send/cloud-vocabulary-convert.ts`). Liest alle Vokabel-Notizen der
+  Organisation; nur lang de, ohne Anki-Altbestand (Entscheidung Alireza); uebersprungen, wenn article, word_class
+  oder sense1_translation gefuellt. Neue Felder per `convertLegacyVocabulary` zu den alten dazu; meaning, example,
+  dedupe_key bleiben. Pruefung: `vocabularyQuestion(neue Felder)` = altes Wort, sonst unveraendert + Liste.
+  Unklar = verlustfrei + Liste `wortschatz/quelle/cloud-umwandlung-liste.md`. Probelauf Standard; `--write`
+  schreibt erst die Sicherung (`~/.karteikarten/sicherung/words-convert-<Zeit>.json`, alte + neue Felder),
+  dann je Notiz fields + updated_at = jetzt (Abgleich holt es). `--restore <Datei>` setzt nur Notizen zurueck,
+  deren Felder noch genau den geschriebenen entsprechen. Vorher Handy und Browser abgleichen. Tests gruen (265),
+  tsc sauber; Probelauf/Schreiben macht Alireza, nicht committet.
 - 10.12.2026 - Lokales Testkonto fest: `backend/supabase/seed.sql` legt einen bestaetigten Nutzer an
   (Adresse und Passwort oben in der Datei), laeuft bei `npx supabase db reset` automatisch; ohne Reset:
   `Get-Content supabase\seed.sql | docker exec -i supabase_db_flashcards psql -U postgres -d postgres`.

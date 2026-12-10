@@ -91,6 +91,12 @@ Beispiel:            (optional, meist leer)
   und `wortschatz/gesendet/` (nicht `loeschen/`); nicht ablesbare Wortart bleibt leer, unklare Karten werden
   verlustfrei umgewandelt (nicht zuordenbarer Text im Zusatz) und stehen in der Liste. Regeln:
   `frontend/src/features/flashcards/study/vocabulary-convert.ts`. Rueckgaengig: `git checkout -- wortschatz`.
+- Vokabeln in der Cloud umwandeln (gleiche Regeln): erst Handy und Browser einmal abgleichen, dann
+  `npm run words:convert` (Probelauf: Zahlen, Liste `wortschatz/quelle/cloud-umwandlung-liste.md`), dann
+  `npm run words:convert -- --write`. Nur Sprache de ausserhalb von "Anki-Altbestand"; Notizen mit Artikel,
+  Wortart oder Uebersetzung 1 bleiben; "Bedeutung (alt)", Beispielsatz und Duplikat-Schluessel bleiben. Vorher
+  Sicherung der alten Felder unter `~/.karteikarten/sicherung/`; zurueck mit
+  `npm run words:convert -- --restore <Sicherung>` (nur Notizen, die seitdem nicht geaendert wurden).
 
 - Notiztyp Vokabel (Felder siehe oben; altes Format: Wort/Bedeutung (alt)/Beispielsatz), `notes.level`,
   `notes.lang`, Schlagwoerter als Tags.

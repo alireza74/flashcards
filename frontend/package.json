@@ -80,6 +80,7 @@
     "words:send": "tsx scripts/send-cards.ts --inbox wortschatz",
     "words:export": "tsx scripts/export-words.ts",
     "words:convert-files": "tsx scripts/convert-word-files.ts",
+    "words:convert": "tsx scripts/convert-cloud-words.ts",
     "cards:check": "tsx scripts/check-cards.ts",
     "cards:delete": "tsx scripts/delete-cards.ts"
   },
