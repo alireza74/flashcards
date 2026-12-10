@@ -350,6 +350,14 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   danach auf beiden Geraeten abgleichen. Nicht rueckgaengig in der App (nur in der Datenbank `deleted_at`
   leeren). Lernverlauf (`review_logs`) bleibt. Geloescht 10.12.2026 im Browser (Buch nicht mehr in der
   Bibliothek; Wortschatz B2-C2 zeigt 2163 Karten). Abgleich auf dem Handy noch zu pruefen.
+  Neue B2-C2-Woerter K16-20 geschrieben 10.12.2026 (Freigabe Alireza): 16 Dateien in `wortschatz/` mit neuen
+  Abschnitten (16-2 Schule bis 16-5 Weiterbildung, 17-4 Methoden und Experimente, 17-5 Wissenschaftsbetrieb,
+  17-6 Naturwissenschaften, 18-4 Internet und Daten, 18-5 Programmierung und Systeme, 18-6 Erfindungen und
+  Innovation, 19-2 Journalismus, 19-3 Soziale Medien, 19-4 Werbung und PR, 20-6 Bahnreisen, 20-7 Flugreisen,
+  20-8 Urlaub und Unterkunft), 404 Karten (K16 98, K17 79, K18 72, K19 86, K20 69), neues Feldformat (Nomen 327,
+  Verb 51, Adjektiv 22, Wendung 4). Parser ohne Fehler; keine Duplikate gegen `wortschatz/gesendet/` (13 dort
+  vorhandene Woerter entfernt) und untereinander. Gesendet 10.12.2026 (Dateien in `wortschatz/gesendet/`).
+  Naechster Block: K21-25 mit neuen Woertern auffuellen.
   Wunsch Alireza 10.12.2026 (offen, Plan noch nicht freigegeben): Vokabel-Rueckseite heute eine Zeile je
   Bedeutung ("- Formen: Persisch *Beispiel*"), Sternchen werden nicht kursiv, Persisch/Deutsch gemischt in
   einer Zeile springt. Gewuenscht vorausschauend: Karte aus Feldern (jetzt Formen, persische Uebersetzung,
