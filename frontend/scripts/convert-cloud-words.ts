@@ -162,6 +162,8 @@ async function main() {
       .join(', '),
     '',
   ].join('\n');
+  // nothing to convert (e.g. second run): keep the list of the run that converted
+  if (plan.convert.length + plan.failed.length === 0) return;
   writeFileSync(LIST_FILE, list, 'utf8');
   console.log(`Liste: ${path.relative(process.cwd(), LIST_FILE)}`);
 

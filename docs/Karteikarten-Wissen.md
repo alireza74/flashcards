@@ -464,7 +464,10 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   schreibt erst die Sicherung (`~/.karteikarten/sicherung/words-convert-<Zeit>.json`, alte + neue Felder),
   dann je Notiz fields + updated_at = jetzt (Abgleich holt es). `--restore <Datei>` setzt nur Notizen zurueck,
   deren Felder noch genau den geschriebenen entsprechen. Vorher Handy und Browser abgleichen. Tests gruen (265),
-  tsc sauber; Probelauf/Schreiben macht Alireza, nicht committet.
+  tsc sauber; commit fc871a1. Ausgefuehrt 10.12.2026 von Alireza auf .env.cloud: 2168 umgewandelt (noun 1201,
+  verb 191, phrase 79, leer 697), unklar 12, nicht umgewandelt 0, Anki-Altbestand 0; Sicherung
+  `~/.karteikarten/sicherung/words-convert-2026-12-10T16-34-34-616Z.json`. Ein Lauf ohne Umwandlung laesst die
+  Liste jetzt stehen (zweiter Lauf hatte sie geleert; aus der Sicherung wiederhergestellt).
 - 10.12.2026 - Lokales Testkonto fest: `backend/supabase/seed.sql` legt einen bestaetigten Nutzer an
   (Adresse und Passwort oben in der Datei), laeuft bei `npx supabase db reset` automatisch; ohne Reset:
   `Get-Content supabase\seed.sql | docker exec -i supabase_db_flashcards psql -U postgres -d postgres`.
