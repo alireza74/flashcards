@@ -368,6 +368,15 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   Duplikate gegen `wortschatz/gesendet/` (43 dort vorhandene Woerter entfernt, viele aus K06 Werkzeug) und
   untereinander. Gesendet 10.12.2026 (Dateien in `wortschatz/gesendet/`).
   Naechster Block: K26-30 mit neuen Woertern auffuellen.
+  Buch Redewendungen geschrieben 10.12.2026 (Freigabe Alireza): 10 Dateien `wortschatz/redewendungen-01-...`
+  bis `-10-...`, Bereich `Deutsch > Redewendungen > <Thema>` (vorhandenes Buch, dort 10 alte Karten; words:send
+  ueberspringt vorhandene), 217 Karten, je Thema 21-23: Aerger und Streit, Erfolg und Misserfolg, Geld und
+  Besitz, Zeit und Eile, Arbeit und Fleiss, Gefuehle, Reden und Schweigen, Denken und Verstehen, Menschen und
+  Beziehungen, Wahrheit/Luege/Taeuschung. Format: art vokabel, Wort = ganze Wendung, Wortart Wendung, Formen
+  bei unregelmaessigem Verb, Stil, Niveau B2-C2, Bedeutung Persisch + Beispiel (persische Entsprechung nur bei
+  festem Gegenstueck, z. B. "zire be Kerman bordan"). Entscheidung Alireza: Wendungen, die schon im Wortschatz
+  B2-C2 stehen, nicht noch einmal aufnehmen (geprueft, "pleite sein" deshalb entfernt). Parser ohne Fehler.
+  Gesendet 10.12.2026 (Dateien in `wortschatz/gesendet/`).
   Wunsch Alireza 10.12.2026 (offen, Plan noch nicht freigegeben): Vokabel-Rueckseite heute eine Zeile je
   Bedeutung ("- Formen: Persisch *Beispiel*"), Sternchen werden nicht kursiv, Persisch/Deutsch gemischt in
   einer Zeile springt. Gewuenscht vorausschauend: Karte aus Feldern (jetzt Formen, persische Uebersetzung,
