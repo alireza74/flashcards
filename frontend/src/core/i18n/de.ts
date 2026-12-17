@@ -107,6 +107,7 @@ export const de = {
     sectionSecurity: 'Sicherheit',
     sectionCards: 'Karten',
     cardSettings: 'Lerneinstellungen und Vokabelkarten',
+    help: 'So funktioniert die App',
     changePassword: 'Passwort ändern',
     sectionPrivacy: 'Datenschutz',
     sectionLegal: 'Rechtliches',
@@ -210,6 +211,121 @@ export const de = {
   },
   // Karteikarten (Fachanwendung)
   flashcards: {
+    shelf: {
+      title: 'Ablage',
+      put: 'Ablegen',
+      putTitle: 'Karte ablegen',
+      putHint: 'Die Karte kommt aus dem Lernen und liegt in der Ablage, bis du sie zurückholst. Ihr Lernstand bleibt erhalten.',
+      shelvedHint: 'Abgelegt. Du findest die Karte in der Bibliothek unter „Ablage“.',
+      bin: {
+        1: 'Komplett unnötig',
+        2: 'Könnte sinnvoll sein',
+        3: 'Sinnvoll',
+      },
+      binTab: {
+        1: 'Unnötig',
+        2: 'Vielleicht',
+        3: 'Sinnvoll',
+      },
+      binShort: '{{name}} ({{count}})',
+      binLabel: 'Fach',
+      intro: 'Karten in der Ablage kommen nicht ins Lernen. Ihr Lernstand bleibt erhalten.',
+      librarySubtitle: 'Karten außerhalb des Lernens: {{count}}',
+      empty: 'Dieses Fach ist leer.',
+      review: 'Durchsehen ({{count}})',
+      noTitle: '(ohne Text)',
+      restore: 'Zurück ins Lernen',
+      moveTo: 'In ein anderes Fach legen:',
+      changeBin: 'Fach ändern',
+      previous: 'Zurück',
+      next: 'Weiter',
+      position: 'Karte {{index}} von {{total}}',
+      reviewDone: 'Letzte Karte. Angesehene Karten rücken im Fach ans Ende.',
+      restoredHint: 'Wieder im Lernen.',
+      movedHint: 'Liegt jetzt in „{{bin}}“.',
+    },
+    help: {
+      title: 'So funktioniert die App',
+      intro: 'Das Wichtigste in sieben Punkten.',
+      whatsNew: 'Neuigkeiten ansehen',
+      items: {
+        library: {
+          title: 'Bibliothek',
+          text: 'Alles ist geordnet wie in einer Bibliothek: Abteilung, Regal, Buch, Kapitel, Abschnitt. Die Karten stehen in den Büchern.',
+        },
+        desk: {
+          title: 'Schreibtisch',
+          text: 'Bücher, die du gerade lernst, liegen auf dem Schreibtisch. Dort siehst du, was heute dran ist, und startest mit „Alles lernen“.',
+        },
+        study: {
+          title: 'Lernen',
+          text: 'Antwort aufdecken und ehrlich bewerten. Die App plant danach, wann die Karte wiederkommt: Gewusstes später, Vergessenes bald.',
+        },
+        lessons: {
+          title: 'Lektionen',
+          text: 'Zu manchen Abschnitten gibt es eine Lektion. Erst lesen und das Quiz lösen, dann kommen ihre Karten ins Lernen.',
+        },
+        practice: {
+          title: 'Markieren und Üben',
+          text: 'Mit der Fahne markierst du eine Karte beim Lernen. Test und Spiele findest du auf der Buchseite unter „Üben“, im Test auch das Fehlerheft.',
+        },
+        shelf: {
+          title: 'Ablage',
+          text: 'Eine Karte, die du nicht lernen willst, legst du beim Lernen ab statt sie zu löschen. Sie liegt in einem von drei Fächern, bis du sie zurückholst.',
+        },
+        sync: {
+          title: 'Offline und Abgleich',
+          text: 'Alles liegt auf dem Gerät, du lernst auch ohne Netz. Mit Netz gleicht die App mit deinem Konto ab. Einstellungen und Export findest du im Profil.',
+        },
+      },
+    },
+    whatsNew: {
+      title: 'Neu in der App',
+      intro: 'Das hat sich mit dem Update geändert:',
+      close: 'Verstanden',
+      items: {
+        desk: {
+          title: 'Aufgeräumter Schreibtisch',
+          text: 'Je Buch die nächste Lektion und ein Start-Knopf, dazu deine Lernserie und was seit einer Pause liegen geblieben ist.',
+        },
+        bookSettings: {
+          title: 'Buch-Einstellungen',
+          text: 'Zielquote, Lernschritte und Antwortknöpfe stellst du am Buch ein, mit Vorschau auf die nächsten 7 Tage.',
+        },
+        marks: {
+          title: 'Markieren und Fehlerheft',
+          text: 'Markiere Karten beim Lernen mit der Fahne. Im Test übst du gezielt, was du heute oder in den letzten 7 Tagen falsch hattest.',
+        },
+        articles: {
+          title: 'Artikel-Karten',
+          text: 'Zu jedem passenden Nomen gibt es eine eigene Karte für den Artikel.',
+        },
+        leech: {
+          title: 'Hartnäckige Karten',
+          text: 'Vergisst du eine Karte oft, sagt dir die App Bescheid; bei Vokabeln notierst du gleich eine Eselsbrücke.',
+        },
+        catchUp: {
+          title: 'Aufholmodus',
+          text: 'Bei großem Rückstand verteilst du die überfälligen Wiederholungen auf 7 Tage.',
+        },
+        sync: {
+          title: 'Gleich auf allen Geräten',
+          text: 'Lerneinstellungen gelten jetzt auf allen Geräten. Nicht gesendete Änderungen kannst du erneut senden.',
+        },
+        export: {
+          title: 'Export',
+          text: 'Karten und Lernhistorie lassen sich als Tabelle (CSV) exportieren.',
+        },
+        shelf: {
+          title: 'Ablage',
+          text: 'Karten, die du nicht lernen willst, legst du ab statt sie zu löschen.',
+        },
+        help: {
+          title: 'Hilfe',
+          text: 'Im Profil erklärt „So funktioniert die App“ das Wichtigste.',
+        },
+      },
+    },
     create: {
       open: 'Neu anlegen',
       card: 'Neue Karte',

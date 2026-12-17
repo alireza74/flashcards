@@ -28,7 +28,10 @@ import type { DataContext } from '../data/context';
 import { getDeckTreeIds } from '../data/decks';
 import { localQueryKey, useDataContext, useLocalQuery } from '../data/use-local-data';
 import { parseDeskOrder } from '../data/desk-order';
-import { EXPLAIN_TAG, MARKED_TAG, parseTags, setNoteMarked } from '../data/notes';
+import { setNoteMarked } from '../data/notes';
+import { loadCardContent } from '../data/card-content';
+import { shelveCard, type ShelfBin } from '../data/shelf';
+import { ShelfBinSheet } from '../components/shelf-bin-sheet';
 import {
   loadStudyCards,
   StudySession,
@@ -36,18 +39,15 @@ import {
   type StudyFilter,
   type StudyLoad,
 } from '../study/queue';
-import { intervalLabel, renderTemplate } from '../study/render';
+import { intervalLabel } from '../study/render';
 import { answerCard, schedulerConfigOf, undoAnswer, type AnswerRecord } from '../study/review';
 import { previewDue, type Rating } from '../study/scheduler';
 import { startOfNextStudyDay } from '../study/study-day';
-import { readVocabulary } from '../study/vocabulary-fields';
-import { nounOf } from '../study/games/article-game';
-import { ARTICLE_TEMPLATE_ORD } from '../db/system-note-types';
 import { RichText } from '../components/rich-text';
 import { VocabularyBack, VocabularyFront } from '../components/vocabulary-card';
 import { loadHiddenCardParts } from '../data/card-part-settings';
 import { loadStudySettings } from '../data/study-settings';
-import { visibleFields, type HiddenCardParts } from '../study/card-parts';
+import type { HiddenCardParts } from '../study/card-parts';
 import { beginSyncPause, requestSync } from '../sync/sync-triggers';
 import { isLeechWarning } from '../study/leech';
 
@@ -110,6 +110,8 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
   // marks changed in this session, by note id (the card query does not reload for a tag change)
   const [marks, setMarks] = useState<Record<string, boolean>>({});
   const [markHint, setMarkHint] = useState(false);
+  const [shelfOpen, setShelfOpen] = useState(false);
+  const [shelvedHint, setShelvedHint] = useState(false);
   const [hiddenParts, setHiddenParts] = useState<HiddenCardParts>({});
   useEffect(() => {
     let active = true;
@@ -135,43 +137,10 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
   const view = useLocalQuery(
     ['study-card', current?.id, current?.reps, current?.state, JSON.stringify(hiddenParts)],
     async (db) => {
-      const row = await db.getFirstAsync<{
-        fields: string;
-        tags: string | null;
-        level: string | null;
-        type_key: string | null;
-        template_ord: number;
-        front_template: string;
-        back_template: string;
-      }>(
-        `SELECT n.fields, n.tags, n.level, nt.key AS type_key, c.template_ord, t.front_template, t.back_template
-         FROM cards c
-         JOIN notes n ON n.id = c.note_id
-         JOIN note_types nt ON nt.id = n.note_type_id
-         JOIN card_templates t ON t.note_type_id = n.note_type_id AND t.ord = c.template_ord
-         WHERE c.id = ?`,
-        [current!.id],
-      );
-      const fields = JSON.parse(row?.fields ?? '{}') as Record<string, string>;
-      const typeKey = row?.type_key ?? null;
-      const shown = visibleFields(fields, typeKey, hiddenParts);
+      const content = await loadCardContent(db, current!.id, hiddenParts);
       const now = Date.now();
-      const tags = parseTags(row?.tags);
-      // article card (improvement 14): noun in front, article + noun on the back; old notes split on the fly
-      const article =
-        typeKey === 'vocabulary' && row?.template_ord === ARTICLE_TEMPLATE_ORD ? nounOf(fields) : null;
       return {
-        marked: tags.includes(MARKED_TAG),
-        explain: tags.includes(EXPLAIN_TAG),
-        article: article !== null,
-        // vocabulary word in front: built from its parts; the reverse direction keeps the template
-        vocabulary:
-          typeKey === 'vocabulary' && row?.template_ord === 0
-            ? { view: readVocabulary(fields), level: row.level, example: fields.example ?? '' }
-            : null,
-        typeKey,
-        front: article ? article.noun : renderTemplate(row?.front_template ?? '', shown),
-        back: article ? `${article.article} ${article.noun}` : renderTemplate(row?.back_template ?? '', shown),
+        ...content,
         due: await previewDue(configFor(current!), current!.id, current!, now),
         now,
       };
@@ -195,6 +164,7 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
     setMessage(null);
     setLeech(null);
     setMarkHint(false);
+    setShelvedHint(false);
     try {
       const now = Date.now();
       const record = await answerCard(ctx.db, {
@@ -245,6 +215,29 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
       setMarkHint(next);
     } catch (error) {
       reportError(error, { context: { source: 'flashcards study mark' } });
+      setMessage(t('common.error'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Shelf (data/shelf.ts): the card leaves studying at once and lies in the chosen bin until taken back.
+  async function shelve(bin: ShelfBin) {
+    if (!current || busy) return;
+    setShelfOpen(false);
+    setBusy(true);
+    setMessage(null);
+    setLeech(null);
+    setMarkHint(false);
+    try {
+      await shelveCard(ctx, current.id, bin);
+      session.remove(current.id);
+      setShelvedHint(true);
+      setCurrent(session.next(Date.now()));
+      setRevealed(false);
+      setShownAt(Date.now());
+    } catch (error) {
+      reportError(error, { context: { source: 'flashcards study shelve' } });
       setMessage(t('common.error'));
     } finally {
       setBusy(false);
@@ -306,6 +299,12 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
         onPress={() => void toggleMark()}
         active={marked}
         disabled={!current || busy || !view.data}
+      />
+      <IconButton
+        icon="archive"
+        label={t('flashcards.shelf.put')}
+        onPress={() => setShelfOpen(true)}
+        disabled={!current || busy}
       />
       <IconButton
         icon="edit"
@@ -408,6 +407,7 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
       </Pressable>
 
       {markHint ? <FormMessage tone="info" text={t('flashcards.study.markedHint')} /> : null}
+      {shelvedHint ? <FormMessage tone="info" text={t('flashcards.shelf.shelvedHint')} /> : null}
       {leech ? (
         <View style={styles.leech}>
           <FormMessage tone="info" text={t('flashcards.study.leech', { count: leech.lapses })} />
@@ -428,6 +428,13 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
         </View>
       ) : null}
       {message ? <FormMessage tone="error" text={message} /> : null}
+      <ShelfBinSheet
+        visible={shelfOpen}
+        title={t('flashcards.shelf.putTitle')}
+        hint={t('flashcards.shelf.putHint')}
+        onPick={(bin) => void shelve(bin)}
+        onClose={() => setShelfOpen(false)}
+      />
     </Screen>
   );
 }

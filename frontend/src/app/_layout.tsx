@@ -26,6 +26,7 @@ import { useMonitoring } from '@/core/monitoring/use-monitoring';
 import { OnboardingScreen } from '@/core/onboarding/onboarding-screen';
 import { useOnboarding } from '@/core/onboarding/use-onboarding';
 import { useSyncProfileLanguage } from '@/core/profile/use-sync-profile-language';
+import { useWhatsNewOnStart, WhatsNewSheet } from '@/features/flashcards/components/whats-new';
 import { SyncTriggers } from '@/features/flashcards/sync/sync-triggers';
 
 // Splash-Screen stehen lassen, bis Sitzung und Sprache geladen sind (kein Flackern).
@@ -67,6 +68,7 @@ function RootNavigator() {
   const [languageReady, setLanguageReady] = useState(false);
   const { updateRequired } = useMinVersionCheck();
   const onboarding = useOnboarding();
+  const whatsNew = useWhatsNewOnStart();
   const signedIn = session !== null;
 
   useSyncProfileLanguage();
@@ -108,6 +110,8 @@ function RootNavigator() {
       <UpdatePrompt />
       {/* Karteikarten: Offline-Abgleich automatisch starten (zeichnet nichts) */}
       <SyncTriggers />
+      {/* Karteikarten: einmal nach einem Update "Neu in der App" (data/whats-new.ts) */}
+      <WhatsNewSheet visible={whatsNew.visible && signedIn && !isPasswordRecovery} onClose={whatsNew.close} />
       <Stack screenOptions={{ headerShown: false }}>
         {/* nicht angemeldet */}
         <Stack.Protected guard={!signedIn} redirectTo={home}>
@@ -142,6 +146,9 @@ function RootNavigator() {
           <Stack.Screen name="lessons/index" />
           <Stack.Screen name="lessons/[id]" />
           <Stack.Screen name="departments/[id]" />
+          <Stack.Screen name="shelf/index" />
+          <Stack.Screen name="shelf/[bin]" />
+          <Stack.Screen name="help" />
         </Stack.Protected>
 
         {/* immer erreichbar (Store-Pflicht: Datenschutzerklaerung auch ohne Konto) */}

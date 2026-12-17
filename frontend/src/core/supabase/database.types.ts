@@ -160,6 +160,8 @@ export type Database = {
           stability: number;
           stability_fast: number;
           state: number;
+          shelf_bin: number | null;
+          shelf_seen_at: string | null;
           suspended: boolean;
           template_ord: number;
           updated_at: string;
@@ -184,6 +186,8 @@ export type Database = {
           stability?: number;
           stability_fast?: number;
           state?: number;
+          shelf_bin?: number | null;
+          shelf_seen_at?: string | null;
           suspended?: boolean;
           template_ord: number;
           updated_at?: string;
@@ -207,6 +211,8 @@ export type Database = {
           stability?: number;
           stability_fast?: number;
           state?: number;
+          shelf_bin?: number | null;
+          shelf_seen_at?: string | null;
           suspended?: boolean;
           template_ord?: number;
           updated_at?: string;

@@ -365,6 +365,13 @@ CREATE TABLE study_settings (
 );
 `;
 
+// Migration 15 (17.12.2026): card shelf (like Anki "suspend"). A shelved card has suspended = 1 and a bin 1-3;
+// shelf_seen_at orders the bin. Server migration 20261217120000_card_shelf.sql.
+const MIGRATION_15 = `
+ALTER TABLE cards ADD COLUMN shelf_bin INTEGER CHECK (shelf_bin BETWEEN 1 AND 3);
+ALTER TABLE cards ADD COLUMN shelf_seen_at INTEGER;
+`;
+
 /** Migrationen in Reihenfolge; Index + 1 = Versionsnummer in PRAGMA user_version. */
 export const LOCAL_DB_MIGRATIONS: readonly string[] = [
   MIGRATION_1,
@@ -381,6 +388,7 @@ export const LOCAL_DB_MIGRATIONS: readonly string[] = [
   MIGRATION_12,
   MIGRATION_13,
   MIGRATION_14,
+  MIGRATION_15,
 ];
 
 /** Versionsnummern der Migrationen, die mit ausgeschalteten Fremdschluesseln laufen (Tabelle neu anlegen). */

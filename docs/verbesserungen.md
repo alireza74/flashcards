@@ -614,3 +614,42 @@ ab 30 ueberfaelligen Wiederholungen, CSV mit Semikolon, kein Anki-Format.
   `block7.test.ts` Migrationszahl mindestens 13.
 - Pruefung: `npx tsc --noEmit` ok, `npx expo lint` ok, `npx jest` 41 Suiten / 313 Tests ok.
 - Offen danach: Punkt 6 (spaeter), nebenbei 12, 25.
+
+## Stand Block 10 (17.12.2026, umgesetzt, nicht committet, am Geraet noch nicht geprueft)
+
+Neue Wuensche von Alireza: Neuigkeiten nach dem Update, Hilfe, Ablage. Plan von Alireza bestaetigt (17.12.2026).
+Kleine Gestaltung selbst entschieden: Ablage in der Bibliothek (Zeile nur bei Karten > 0), beim Durchsehen
+Vorder- und Rueckseite zusammen, englisch "Archive" und persisch "بایگانی"/"خانه" (Regal heisst dort schon
+Shelf/قفسه).
+
+- Ablage (wie Anki "Suspend"): abgelegte Karte = `cards.suspended = 1` (alle Lern-, Zaehl- und Statistikabfragen
+  filtern das schon) plus neue Spalten `shelf_bin` (1 komplett unnoetig, 2 koennte sinnvoll sein, 3 sinnvoll) und
+  `shelf_seen_at` (Reihenfolge im Fach, aelteste zuerst). Server
+  `backend/supabase/migrations/20261217120000_card_shelf.sql`, App Migration 15 (`db/schema.ts`),
+  `sync/table-specs.ts`, `core/supabase/database.types.ts`; Abgleich ueber `saveRow` wie jede Kartenaenderung.
+  Rollout: erst Server-Migration, dann App. Ausgesetzte Karte ohne Fach (aeltere App) zaehlt als Fach 2.
+  Lernstand (FSRS) bleibt beim Ablegen und Zurueckholen unveraendert; eine ueberfaellige Karte ist danach sofort
+  faellig. Kein Eintrag in `review_logs`.
+- Daten: `data/shelf.ts` (`shelveCard`, `setShelfBin`, `unshelveCard`, `markShelfSeen`, `countShelf`, `listShelf`).
+  `data/card-content.ts` (`loadCardContent`) aus `study-screen.tsx` herausgezogen, gemeinsam fuer Lernen und Ablage.
+- Lernen: Kopfzeile Symbol "Ablegen" (neues Icon `archive`, `shared/ui/icons.tsx`; beim Abgleich mit base-app
+  beachten) -> Blatt mit drei Faechern (`components/shelf-bin-sheet.tsx`). Karte verlaesst sofort die Sitzung
+  (`StudySession.remove`, `study/queue.ts`), Hinweis "Abgelegt ...".
+- Ablage-Seite `/shelf` (`screens/shelf-screen.tsx`), Bibliothek-Zeile "Ablage": Faecher mit Anzahl, Liste je Fach,
+  Tippen = Blatt "Zurueck ins Lernen" / anderes Fach. Durchsehen `/shelf/<bin>` (`screens/shelf-review-screen.tsx`):
+  Reihenfolge beim Oeffnen fest, "Zurueck"/"Weiter", je gezeigter Karte `shelf_seen_at = jetzt` (rueckt ans Ende),
+  "Fach aendern", "Zurueck ins Lernen". Abgleich pausiert waehrend des Durchsehens, danach einmal.
+- Neuigkeiten: `data/whats-new.ts` (eigene Nummer `WHATS_NEW_RELEASE = 1`, weil EAS-Updates die App-Version nicht
+  aendern; Merker `whats-new-seen` in AsyncStorage), `components/whats-new.tsx`. Pruefung beim App-Start im
+  Wurzel-Layout (`app/_layout.tsx`), Blatt erscheint angemeldet einmal; Neuinstallation (Einfuehrung nicht fertig)
+  speichert sofort als gesehen. `core/onboarding/use-onboarding.ts` exportiert dafuer `ONBOARDING_STORAGE_KEY`
+  (beim Abgleich mit base-app beachten). Naechstes Mal: Nummer hochzaehlen, `WHATS_NEW_ITEMS` und Texte ersetzen.
+- Hilfe `/help` (`screens/help-screen.tsx`): sieben Karten mit Symbol, Titel, ein bis zwei Saetzen (Bibliothek,
+  Schreibtisch, Lernen, Lektionen, Markieren und Ueben, Ablage, Offline und Abgleich), unten "Neuigkeiten ansehen".
+  Profil > Karten: Knopf "So funktioniert die App" (`core/profile/profile-screen.tsx`).
+- i18n de/en/fa: `profile.help`, `flashcards.shelf.*`, `flashcards.help.*`, `flashcards.whatsNew.*`.
+- Routen-Typen: `.expo/types/router.d.ts` (nicht im Repo) von Hand um `/shelf`, `/shelf/[bin]`, `/help` ergaenzt;
+  der Dev-Server erzeugt die Datei beim naechsten Start neu.
+- Tests: neue Datei `data/block10.test.ts`; `test-helpers/rows.ts` um die zwei Spalten ergaenzt.
+- Pruefung: `npx tsc --noEmit` ok, `npx expo lint` ok, `npx jest` 42 Suiten / 321 Tests ok.
+- Nachtrag 17.12.2026: Absturz beim Oeffnen eines Buches (Web, `reading '0'` in DeckScreen) behoben, Ursache aus Block 5 (React Compiler liest `forecastSteps![0]` beim Darstellen). `screens/deck-screen.tsx`, Eintrag in Karteikarten-Wissen.md Abschnitt 8. tsc, eslint, jest 321 ok.

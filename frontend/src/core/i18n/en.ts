@@ -108,6 +108,7 @@ export const en: Translations = {
     sectionSecurity: 'Security',
     sectionCards: 'Cards',
     cardSettings: 'Learning settings and vocabulary cards',
+    help: 'How the app works',
     changePassword: 'Change password',
     sectionPrivacy: 'Privacy',
     sectionLegal: 'Legal',
@@ -208,6 +209,121 @@ export const en: Translations = {
     noMailApp: 'No mail app found. Please write to {{email}}.',
   },
   flashcards: {
+    shelf: {
+      title: 'Archive',
+      put: 'Archive',
+      putTitle: 'Archive card',
+      putHint: 'The card leaves studying and stays in the archive until you take it back. Its learning progress is kept.',
+      shelvedHint: 'Archived. You find the card in the library under "Archive".',
+      bin: {
+        1: 'Not needed at all',
+        2: 'Could be useful',
+        3: 'Useful',
+      },
+      binTab: {
+        1: 'Not needed',
+        2: 'Maybe',
+        3: 'Useful',
+      },
+      binShort: '{{name}} ({{count}})',
+      binLabel: 'Bin',
+      intro: 'Cards in the archive are not studied. Their learning progress is kept.',
+      librarySubtitle: 'Cards outside studying: {{count}}',
+      empty: 'This bin is empty.',
+      review: 'Look through ({{count}})',
+      noTitle: '(no text)',
+      restore: 'Back to studying',
+      moveTo: 'Move to another bin:',
+      changeBin: 'Change bin',
+      previous: 'Back',
+      next: 'Next',
+      position: 'Card {{index}} of {{total}}',
+      reviewDone: 'Last card. Cards you have looked at move to the end of the bin.',
+      restoredHint: 'Back in studying.',
+      movedHint: 'Now in "{{bin}}".',
+    },
+    help: {
+      title: 'How the app works',
+      intro: 'The essentials in seven points.',
+      whatsNew: "See what's new",
+      items: {
+        library: {
+          title: 'Library',
+          text: 'Everything is sorted like a library: department, shelf, book, chapter, section. The cards live in the books.',
+        },
+        desk: {
+          title: 'Desk',
+          text: 'Books you are studying lie on the desk. There you see what is due today and start with "Study everything".',
+        },
+        study: {
+          title: 'Studying',
+          text: 'Reveal the answer and rate yourself honestly. The app then plans when the card comes back: known ones later, forgotten ones soon.',
+        },
+        lessons: {
+          title: 'Lessons',
+          text: 'Some sections have a lesson. Read it and solve the quiz first, then its cards join your studying.',
+        },
+        practice: {
+          title: 'Marking and practice',
+          text: 'Use the flag to mark a card while studying. Test and games are on the book page under "Practice"; the test also has the mistakes notebook.',
+        },
+        shelf: {
+          title: 'Archive',
+          text: 'A card you do not want to study goes to the archive instead of being deleted. It stays in one of three bins until you take it back.',
+        },
+        sync: {
+          title: 'Offline and sync',
+          text: 'Everything is stored on the device, so you can study without a connection. Online, the app syncs with your account. Settings and export are in your profile.',
+        },
+      },
+    },
+    whatsNew: {
+      title: 'New in the app',
+      intro: 'This changed with the update:',
+      close: 'Got it',
+      items: {
+        desk: {
+          title: 'Tidier desk',
+          text: 'Each book shows its next lesson and a start button, plus your study streak and what piled up during a pause.',
+        },
+        bookSettings: {
+          title: 'Book settings',
+          text: 'Set target retention, learning steps and answer buttons on the book, with a preview of the next 7 days.',
+        },
+        marks: {
+          title: 'Marking and mistakes notebook',
+          text: 'Mark cards with the flag while studying. In the test you practise what you got wrong today or in the last 7 days.',
+        },
+        articles: {
+          title: 'Article cards',
+          text: 'Each suitable noun gets its own card for the article.',
+        },
+        leech: {
+          title: 'Stubborn cards',
+          text: 'If you often forget a card, the app tells you; for vocabulary you can add a memory aid right away.',
+        },
+        catchUp: {
+          title: 'Catch-up mode',
+          text: 'With a large backlog you spread the overdue reviews over 7 days.',
+        },
+        sync: {
+          title: 'Same on all devices',
+          text: 'Learning settings now apply on all your devices. Changes that failed to send can be sent again.',
+        },
+        export: {
+          title: 'Export',
+          text: 'Cards and review history can be exported as a table (CSV).',
+        },
+        shelf: {
+          title: 'Archive',
+          text: 'Cards you do not want to study go to the archive instead of being deleted.',
+        },
+        help: {
+          title: 'Help',
+          text: 'In your profile, "How the app works" explains the essentials.',
+        },
+      },
+    },
     create: {
       open: 'Create',
       card: 'New card',

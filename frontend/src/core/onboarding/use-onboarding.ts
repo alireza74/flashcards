@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react';
 
 import { onboardingPages } from '@/config/onboarding';
 
-const STORAGE_KEY = 'onboarding-done-v1';
+/** exported for the "what's new" note (features/flashcards/data/whats-new.ts): no note on a fresh install */
+export const ONBOARDING_STORAGE_KEY = 'onboarding-done-v1';
+const STORAGE_KEY = ONBOARDING_STORAGE_KEY;
 
 export function useOnboarding() {
   const enabled = onboardingPages.length > 0;

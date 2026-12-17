@@ -129,6 +129,8 @@ export const TABLE_COLUMNS: Record<SyncedTable, Columns> = {
     reps: 'number',
     lapses: 'number',
     suspended: 'bool',
+    shelf_bin: 'number',
+    shelf_seen_at: 'time',
     fsrs_model: 'text',
     ...SYNC_COLUMNS,
   },

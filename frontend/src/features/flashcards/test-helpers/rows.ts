@@ -81,6 +81,8 @@ export function cardRow(id: string, organizationId: string, noteId: string, deck
     reps: 0,
     lapses: 0,
     suspended: 0,
+    shelf_bin: null,
+    shelf_seen_at: null,
     fsrs_model: 'fsrs-7',
     created_at: null,
     updated_at: null,

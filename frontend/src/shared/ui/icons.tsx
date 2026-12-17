@@ -3,7 +3,7 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 
 export type IconName = 'back' | 'more' | 'edit' | 'copy' | 'plus' | 'check' | 'close' | 'trash' | 'search' | 'undo'
-  | 'desk' | 'library' | 'stats' | 'profile' | 'play' | 'flag';
+  | 'desk' | 'library' | 'stats' | 'profile' | 'play' | 'flag' | 'archive';
 
 type IconProps = { name: IconName; color: string; size?: number };
 
@@ -32,6 +32,7 @@ export function Icon({ name, color, size = 22 }: IconProps) {
         </>
       ) : null}
       {name === 'flag' ? <Path d="M6 21 V4 M6 4 H17 L14.5 8.5 L17 13 H6" {...stroke} /> : null}
+      {name === 'archive' ? <Path d="M3 4 H21 V8 H3 Z M5 8 V20 H19 V8 M10 12 H14" {...stroke} /> : null}
       {name === 'play' ? <Path d="M8 5 L19 12 L8 19 Z" {...stroke} /> : null}
       {name === 'plus' ? <Path d="M12 5 V19 M5 12 H19" {...stroke} /> : null}
       {name === 'check' ? <Path d="M5 12 L10 17 L19 7" {...stroke} /> : null}

@@ -155,22 +155,23 @@ export function DeckScreen() {
   const setOpen = useLocalMutation((ctx, on: boolean) => setDeckFlag(ctx, id, 'is_open', on));
   const setState = useLocalMutation((ctx, state: BookState) => setBookState(ctx, id, state));
   const saveSettings = useLocalMutation((ctx, values: BookSettings) => setBookSettings(ctx, id, values));
-  // expected answers of the next 7 days (improvement 32); recomputed only when the learning options change
-  const forecastSteps = settings ? [parseSteps(settings.learningSteps), parseSteps(settings.relearningSteps)] : null;
+  // expected answers of the next 7 days (improvement 32); recomputed only when the learning options change.
+  // Plain variables only: the React Compiler reads the values a callback uses already while rendering (as
+  // memo dependencies), so "settings!.x" or "steps![0]" in the callback crashed while settings was still null.
+  const retentionPercent = settings?.retentionPercent ?? null;
+  const learningSteps = settings ? parseSteps(settings.learningSteps) : null;
+  const relearningSteps = settings ? parseSteps(settings.relearningSteps) : null;
+  const forecastReady = retentionPercent !== null && learningSteps !== null && relearningSteps !== null;
   const forecast = useLocalQuery(
-    ['reviewForecast', id, settings?.retentionPercent, forecastSteps],
+    ['reviewForecast', id, retentionPercent, learningSteps, relearningSteps],
     (db) =>
       getReviewForecastBase(
         db,
         id,
-        {
-          retentionPercent: settings!.retentionPercent,
-          learningSteps: forecastSteps![0]!,
-          relearningSteps: forecastSteps![1]!,
-        },
+        { retentionPercent: retentionPercent ?? 0, learningSteps: learningSteps ?? [], relearningSteps: relearningSteps ?? [] },
         Date.now(),
       ),
-    sheet === 'settings' && forecastSteps !== null && forecastSteps[0] !== null && forecastSteps[1] !== null,
+    sheet === 'settings' && forecastReady,
   );
 
   if (details.isPending) {

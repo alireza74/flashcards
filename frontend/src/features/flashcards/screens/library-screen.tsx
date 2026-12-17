@@ -25,6 +25,7 @@ import { bookStateOf, getOutline, loadOutlineData, unsortedTopDecks } from '../d
 import { CreateMenu } from '../components/create-menu';
 import { createDeck, getDeck, listAllDecks, type Deck } from '../data/decks';
 import { countUnreadLessons } from '../data/lessons';
+import { countShelf } from '../data/shelf';
 import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 
 /** Parent of the deck to create: a shelf in the department or a book in a shelf. */
@@ -43,8 +44,10 @@ export function LibraryScreen() {
     // a level with only one entry is skipped
     const departmentId = params.id ?? (departments.length === 1 ? departments[0].id : null);
     const lessons = await countUnreadLessons(db);
+    const shelfCounts = await countShelf(db);
+    const shelved = shelfCounts[1] + shelfCounts[2] + shelfCounts[3];
     if (departmentId === null)
-      return { department: null, departments, unsorted: unsortedTopDecks(decks), shelves: [], lessons };
+      return { department: null, departments, unsorted: unsortedTopDecks(decks), shelves: [], lessons, shelved };
 
     const department = await getDeck(db, departmentId);
     const outline = department ? await getOutline(db, department.id, await loadOutlineData(db, decks)) : [];
@@ -54,7 +57,7 @@ export function LibraryScreen() {
         shelf,
         books: outline.filter((entry) => entry.depth === 1 && entry.deck.parent_id === shelf.deck.id),
       }));
-    return { department, departments, unsorted: params.id ? [] : unsortedTopDecks(decks), shelves, lessons };
+    return { department, departments, unsorted: params.id ? [] : unsortedTopDecks(decks), shelves, lessons, shelved };
   });
 
   const create = useLocalMutation((ctx, input: { parent: Deck; name: string }) =>
@@ -84,7 +87,7 @@ export function LibraryScreen() {
     );
   }
 
-  const { department, departments, unsorted, shelves, lessons } = library.data;
+  const { department, departments, unsorted, shelves, lessons, shelved } = library.data;
   const openDeck = (id: string) => router.push({ pathname: '/decks/[id]', params: { id } });
   const study = (id: string) => router.push({ pathname: '/study', params: { deck: id } });
   const progressOf = (entry: { learned: number; total: number }) =>
@@ -133,6 +136,13 @@ export function LibraryScreen() {
             title={t('flashcards.lessons.title')}
             subtitle={t('flashcards.lessons.todaySubtitle', { unread: lessons.unread, total: lessons.total })}
             onPress={() => router.push('/lessons')}
+          />
+        ) : null}
+        {inTab && shelved > 0 ? (
+          <ListRow
+            title={t('flashcards.shelf.title')}
+            subtitle={t('flashcards.shelf.librarySubtitle', { count: shelved })}
+            onPress={() => router.push('/shelf')}
           />
         ) : null}
         {department === null

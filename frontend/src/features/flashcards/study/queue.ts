@@ -555,6 +555,12 @@ export class StudySession {
     this.queue.unshift(card);
   }
 
+  /** Card put on the shelf (data/shelf.ts): it does not come back in this session. */
+  remove(cardId: string): void {
+    this.learning = this.learning.filter((c) => c.id !== cardId);
+    this.queue = this.queue.filter((c) => c.id !== cardId);
+  }
+
   private take(card: StudyCard): StudyCard {
     this.learning = this.learning.filter((c) => c !== card);
     return card;
