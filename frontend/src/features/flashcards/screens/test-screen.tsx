@@ -39,7 +39,7 @@ import {
   type TestOptions,
   type TestScope,
 } from '../study/test-mode';
-import { requestSync } from '../sync/sync-triggers';
+import { beginSyncPause, requestSync } from '../sync/sync-triggers';
 
 const ALL = 'all';
 const COUNTS = ['10', '20', '50', ALL] as const;
@@ -68,8 +68,10 @@ export function TestScreen() {
 
   // Beim Verlassen: Anzeige neu laden und Testantworten senden
   useEffect(() => {
+    const endSyncPause = beginSyncPause();
     return () => {
       void queryClient.invalidateQueries({ queryKey: localQueryKey(session?.user.id) });
+      endSyncPause();
       requestSync();
     };
   }, [queryClient, session?.user.id]);

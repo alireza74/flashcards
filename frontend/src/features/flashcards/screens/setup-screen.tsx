@@ -1,68 +1,98 @@
-// Einrichtung "Was moechtest du lernen?" - aus der Wahl entsteht die Gliederung (data/areas.ts).
+// Setup "Was moechtest du lernen?" (empty app, improvement 35): department, shelf (existing or new) and book name.
+// The book is created on the desk (data/areas.ts createSetupBook), then its page opens.
 
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet } from 'react-native';
 
+import { AppText } from '@/shared/ui/app-text';
 import { BackButton } from '@/shared/ui/header-buttons';
 import { Button } from '@/shared/ui/button';
 import { ChipSelect } from '@/shared/ui/chip-select';
 import { FormMessage } from '@/shared/ui/form-message';
 import { Screen } from '@/shared/ui/screen';
+import { ErrorState, LoadingState } from '@/shared/ui/states';
 import { TextField } from '@/shared/ui/text-field';
 import { spacing } from '@/shared/ui/theme';
 
-import { AREA_LANGUAGES, createArea, LANGUAGE_SUBDECKS, type AreaKind } from '../data/areas';
-import { useLocalMutation } from '../data/use-local-data';
+import { createSetupBook } from '../data/areas';
+import { listAllDecks } from '../data/decks';
+import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 
-const SUBJECTS = ['math', 'physics', 'chemistry', 'biology', 'history'] as const;
-const OTHER = 'other';
-
-type LanguageChoice = (typeof AREA_LANGUAGES)[number] | typeof OTHER;
-type SubjectChoice = (typeof SUBJECTS)[number] | typeof OTHER;
+/** Fixed departments for a library without departments (same order as the server migration of 08.12.2026). */
+const FIXED_DEPARTMENTS = ['languages', 'work', 'science', 'other'] as const;
+const NEW_SHELF = 'new';
+const FIXED_PREFIX = 'fixed:';
 
 export function SetupScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const [kind, setKind] = useState<AreaKind>('language');
-  const [language, setLanguage] = useState<LanguageChoice>('en');
-  const [subject, setSubject] = useState<SubjectChoice>('math');
-  const [name, setName] = useState('');
+  const [department, setDepartment] = useState<string | null>(null);
+  const [shelf, setShelf] = useState<string | null>(null);
+  const [shelfName, setShelfName] = useState('');
+  const [bookName, setBookName] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const create = useLocalMutation(createArea);
+  const library = useLocalQuery(['setup'], async (db) => {
+    const decks = await listAllDecks(db);
+    const departments = decks
+      .filter((deck) => deck.parent_id === null && deck.tier === 'department')
+      .sort((a, b) => a.position - b.position);
+    const shelves = decks.filter((deck) => deck.tier === 'shelf').sort((a, b) => a.position - b.position);
+    return { departments, shelves };
+  });
+  const create = useLocalMutation(createSetupBook);
 
-  const needsName =
-    kind === 'exam' ||
-    kind === 'free' ||
-    (kind === 'language' && language === OTHER) ||
-    (kind === 'subject' && subject === OTHER);
-
-  function areaName(): string {
-    if (needsName) return name.trim();
-    if (kind === 'language') return t(`flashcards.languages.${language as (typeof AREA_LANGUAGES)[number]}`);
-    return t(`flashcards.setup.subjects.${subject as (typeof SUBJECTS)[number]}`);
+  if (library.isPending) {
+    return (
+      <Screen headerLeft={router.canGoBack() ? <BackButton /> : undefined}>
+        <LoadingState />
+      </Screen>
+    );
+  }
+  if (library.isError) {
+    return (
+      <Screen headerLeft={router.canGoBack() ? <BackButton /> : undefined}>
+        <ErrorState message={t('common.error')} onRetry={() => library.refetch()} error={library.error} />
+      </Screen>
+    );
   }
 
+  const { departments, shelves } = library.data;
+  const departmentOptions =
+    departments.length > 0
+      ? departments.map((deck) => ({ value: deck.id, label: deck.name }))
+      : FIXED_DEPARTMENTS.map((key, index) => ({
+          value: `${FIXED_PREFIX}${index}`,
+          label: t(`flashcards.setup.departments.${key}`),
+        }));
+  const chosenDepartment = department ?? departmentOptions[0].value;
+  const shelfOptions = shelves.filter((deck) => deck.parent_id === chosenDepartment);
+  const chosenShelf =
+    shelf !== null && (shelf === NEW_SHELF || shelfOptions.some((deck) => deck.id === shelf))
+      ? shelf
+      : (shelfOptions[0]?.id ?? NEW_SHELF);
+
   function submit() {
-    const finalName = areaName();
-    if (!finalName) {
+    const book = bookName.trim();
+    const newShelf = shelfName.trim();
+    if (!book || (chosenShelf === NEW_SHELF && !newShelf)) {
       setError(t('flashcards.setup.nameRequired'));
       return;
     }
     setError(null);
-    const subdeckNames = Object.fromEntries(LANGUAGE_SUBDECKS.map((k) => [k, t(`flashcards.deckKinds.${k}`)]));
     create.mutate(
       {
-        kind,
-        name: finalName,
-        lang: kind === 'language' && language !== OTHER ? language : null,
-        subdeckNames,
-        defaultConfigName: t('flashcards.setup.defaultConfig'),
+        department: chosenDepartment.startsWith(FIXED_PREFIX)
+          ? { index: Number(chosenDepartment.slice(FIXED_PREFIX.length)) }
+          : { id: chosenDepartment },
+        departmentNames: FIXED_DEPARTMENTS.map((key) => t(`flashcards.setup.departments.${key}`)),
+        shelf: chosenShelf === NEW_SHELF ? { name: newShelf } : { id: chosenShelf },
+        bookName: book,
       },
       {
-        onSuccess: (rootId) => router.replace({ pathname: '/decks/[id]', params: { id: rootId } }),
+        onSuccess: (bookId) => router.replace({ pathname: '/decks/[id]', params: { id: bookId } }),
       },
     );
   }
@@ -73,57 +103,46 @@ export function SetupScreen() {
       headerLeft={router.canGoBack() ? <BackButton /> : undefined}
       footer={<Button title={t('flashcards.setup.create')} onPress={submit} loading={create.isPending} />}
     >
-      <ScrollView contentContainerStyle={styles.content}>
-        <ChipSelect<AreaKind>
-          label={t('flashcards.setup.kind')}
-          value={kind}
-          onChange={setKind}
-          options={(['language', 'subject', 'exam', 'free'] as const).map((value) => ({
-            value,
-            label: t(`flashcards.setup.kinds.${value}`),
-          }))}
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <AppText tone="secondary">{t('flashcards.setup.intro')}</AppText>
+
+        <ChipSelect<string>
+          label={t('flashcards.setup.department')}
+          value={chosenDepartment}
+          onChange={(value) => {
+            setDepartment(value);
+            setShelf(null);
+          }}
+          options={departmentOptions}
         />
 
-        {kind === 'language' ? (
-          <ChipSelect<LanguageChoice>
-            label={t('flashcards.setup.chooseLanguage')}
-            value={language}
-            onChange={setLanguage}
-            options={[
-              ...AREA_LANGUAGES.map((code) => ({
-                value: code,
-                label: t(`flashcards.languages.${code}`),
-              })),
-              { value: OTHER, label: t('flashcards.setup.other') },
-            ]}
-          />
-        ) : null}
+        <ChipSelect<string>
+          label={t('flashcards.setup.shelf')}
+          value={chosenShelf}
+          onChange={setShelf}
+          options={[
+            ...shelfOptions.map((deck) => ({ value: deck.id, label: deck.name })),
+            { value: NEW_SHELF, label: t('flashcards.setup.newShelf') },
+          ]}
+        />
 
-        {kind === 'subject' ? (
-          <ChipSelect<SubjectChoice>
-            label={t('flashcards.setup.chooseSubject')}
-            value={subject}
-            onChange={setSubject}
-            options={[
-              ...SUBJECTS.map((key) => ({
-                value: key,
-                label: t(`flashcards.setup.subjects.${key}`),
-              })),
-              { value: OTHER, label: t('flashcards.setup.other') },
-            ]}
-          />
-        ) : null}
-
-        {needsName ? (
+        {chosenShelf === NEW_SHELF ? (
           <TextField
-            label={t('flashcards.setup.name')}
-            placeholder={t('flashcards.setup.namePlaceholder')}
-            value={name}
-            onChangeText={setName}
+            label={t('flashcards.setup.shelfName')}
+            placeholder={t('flashcards.setup.shelfPlaceholder')}
+            value={shelfName}
+            onChangeText={setShelfName}
             maxLength={100}
-            autoFocus
           />
         ) : null}
+
+        <TextField
+          label={t('flashcards.setup.bookName')}
+          placeholder={t('flashcards.setup.bookPlaceholder')}
+          value={bookName}
+          onChangeText={setBookName}
+          maxLength={100}
+        />
 
         {error ? <FormMessage tone="error" text={error} /> : null}
         {create.isError ? <FormMessage tone="error" text={t('common.error')} /> : null}

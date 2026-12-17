@@ -103,11 +103,11 @@ export type OutlineEntry = {
   /** paused because this deck or a deck between it and the root is closed */
   paused: boolean;
   /** lesson of the section (at most one per section) */
-  lesson: { id: string; read: boolean } | null;
+  lesson: { id: string; title: string; read: boolean } | null;
 };
 
 type CardCountRow = { deck_id: string; total: number; learned: number; fresh: number };
-type LessonRow = { id: string; deck_id: string; read_at: number | null };
+type LessonRow = { id: string; deck_id: string; title: string; read_at: number | null };
 
 /** Outline below rootId (depth first, sorted by position), with progress per entry. */
 export async function getOutline(db: LocalDb, rootId: string): Promise<OutlineEntry[]> {
@@ -118,7 +118,7 @@ export async function getOutline(db: LocalDb, rootId: string): Promise<OutlineEn
     [],
   );
   const lessons = await db.getAllAsync<LessonRow>(
-    'SELECT id, deck_id, read_at FROM lessons WHERE deleted_at IS NULL',
+    'SELECT id, deck_id, title, read_at FROM lessons WHERE deleted_at IS NULL',
     [],
   );
   return buildOutline(rootId, decks, counts, lessons);
@@ -155,7 +155,7 @@ export function buildOutline(
         directNew: own?.fresh ?? 0,
         finished: false,
         paused,
-        lesson: lesson ? { id: lesson.id, read: lesson.read_at !== null } : null,
+        lesson: lesson ? { id: lesson.id, title: lesson.title, read: lesson.read_at !== null } : null,
       };
       entries.push(entry);
       const firstChild = entries.length;
@@ -179,6 +179,15 @@ export function buildOutline(
 export function bookmarkOf(outline: OutlineEntry[], order: NewCardOrder): OutlineEntry | null {
   if (order === 'mixed') return null;
   return outline.find((entry) => entry.directNew > 0 && !entry.paused) ?? null;
+}
+
+/**
+ * Next lesson of a book (desk, improvement 36): the first unread lesson in outline order outside paused
+ * chapters and sections. Its cards stay locked until it is read (study/lesson-lock.ts).
+ */
+export function nextLessonOf(outline: OutlineEntry[]): { id: string; title: string } | null {
+  const entry = outline.find((item) => item.lesson !== null && !item.lesson.read && !item.paused);
+  return entry?.lesson ? { id: entry.lesson.id, title: entry.lesson.title } : null;
 }
 
 /** Progress of the whole outline root (e.g. a book): finished when all its cards were learned at least once. */
@@ -283,6 +292,19 @@ export async function getBookSettings(db: LocalDb, book: Deck): Promise<BookSett
   };
 }
 
+/** True when a note below the deck (deck itself included) has a level; only then the level filter makes sense. */
+export async function hasLevelNotes(db: LocalDb, deckId: string): Promise<boolean> {
+  const row = await db.getFirstAsync<{ found: number }>(
+    `WITH RECURSIVE tree(id) AS (
+       SELECT ? UNION ALL SELECT d.id FROM decks d JOIN tree ON d.parent_id = tree.id WHERE d.deleted_at IS NULL
+     )
+     SELECT 1 AS found FROM notes WHERE deleted_at IS NULL AND level IS NOT NULL
+       AND deck_id IN (SELECT id FROM tree) LIMIT 1`,
+    [deckId],
+  );
+  return Boolean(row);
+}
+
 /** Stored text of a level filter: null when all levels are chosen, otherwise JSON in the order of LEVELS. */
 export function levelFilterText(levels: string[] | null): string | null {
   if (levels === null) return null;
@@ -294,6 +316,7 @@ export function levelFilterText(levels: string[] | null): string | null {
 export async function setBookSettings(ctx: DataContext, bookId: string, settings: BookSettings): Promise<void> {
   await setDeckConfig(ctx, bookId, {
     new_per_day: Math.min(MAX_PER_DAY, Math.max(0, Math.round(settings.newPerDay))),
+    reviews_per_day: Math.min(MAX_PER_DAY, Math.max(0, Math.round(settings.reviewsPerDay))),
     new_card_order: settings.newCardOrder,
     level_filter: levelFilterText(settings.levelFilter),
   });

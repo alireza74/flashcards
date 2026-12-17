@@ -23,6 +23,7 @@ import {
   getOutline,
   levelFilterText,
   listDesk,
+  nextLessonOf,
   setBookSettings,
   unsortedTopDecks,
 } from './bookshelf';
@@ -167,7 +168,8 @@ describe('Bibliothek Oberflaeche', () => {
       ['P001', 1, 1, 1, true],
       ['P002', 1, 0, 1, false],
     ]);
-    expect(outline[1].lesson).toEqual({ id: 'lesson-1', read: false });
+    expect(outline[1].lesson).toEqual({ id: 'lesson-1', title: 'Lektion P001', read: false });
+    expect(nextLessonOf(outline)).toEqual({ id: 'lesson-1', title: 'Lektion P001' });
     expect(bookmarkOf(outline, 'sequential')?.deck.id).toBe(second);
     expect(bookmarkOf(outline, 'mixed')).toBeNull();
 

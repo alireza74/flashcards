@@ -89,7 +89,9 @@ export function LessonScreen() {
       <Button
         title={t('flashcards.lessons.studyCount', { count: studyCount })}
         disabled={studyCount === 0}
-        onPress={() => router.push({ pathname: '/study', params: { lesson: lesson.id } })}
+        // deck = section of the lesson: same start deck as the count above, so desk and pause rules
+        // do not empty the session
+        onPress={() => router.push({ pathname: '/study', params: { deck: lesson.deckId, lesson: lesson.id } })}
       />
     </View>
   ) : (

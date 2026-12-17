@@ -1,5 +1,5 @@
 // Statistik (tab /stats, one deck /deck-stats?deck=<id>): Ueberblick, Niveaus, Serie und Aktivitaet, Vorschau, Gedaechtnis.
-// Oben Wechsel zwischen "Alle" und den Bereichen. Berechnung: data/statistics.ts.
+// Oben Wechsel zwischen "Alle", den Buechern in "Lerne ich gerade" und Bereichen ohne Bibliothek. Berechnung: data/statistics.ts.
 
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -18,7 +18,8 @@ import { BoxBar, useBoxColors } from '../components/box-bar';
 import { DayBars } from '../components/day-bars';
 import { LevelBars } from '../components/level-bars';
 import { ProgressRing } from '../components/progress-ring';
-import { getDeckTreeIds, listChildDecks } from '../data/decks';
+import { listDesk, unsortedTopDecks } from '../data/bookshelf';
+import { getDeckTreeIds, listAllDecks } from '../data/decks';
 import { getStatistics, type Statistics, type WeekDay } from '../data/statistics';
 import { getDeckCounts, getTodayCounts, getTodayProgress } from '../data/stats';
 import { useLocalQuery } from '../data/use-local-data';
@@ -31,7 +32,11 @@ export function StatsScreen() {
   const [scope, setScope] = useState<string>(params.deck ?? ALL);
   const deckId = scope === ALL ? null : scope;
 
-  const areas = useLocalQuery(['stats-areas'], (db) => listChildDecks(db, null));
+  // Scopes: books being learned (desk order), then top decks outside the library
+  const areas = useLocalQuery(['stats-scopes'], async (db) => {
+    const desk = await listDesk(db);
+    return [...desk.groups.flatMap((group) => group.books), ...unsortedTopDecks(await listAllDecks(db))];
+  });
   const stats = useLocalQuery(['stats', scope], async (db) => {
     const now = Date.now();
     const counts = deckId ? await getDeckCounts(db, deckId, now) : await getTodayCounts(db, now);
@@ -45,7 +50,7 @@ export function StatsScreen() {
     return getStatistics(db, deckId, now, progress.status === 'done');
   });
 
-  // Auswahl: Alle + Bereiche; kommt man von einem Unterdeck, steht es zusaetzlich zur Wahl
+  // Auswahl: Alle + Buecher + Bereiche; kommt man von einem Unterdeck, steht es zusaetzlich zur Wahl
   const scopeOptions = [
     { value: ALL, label: t('flashcards.browse.all') },
     ...(areas.data ?? []).map((d) => ({ value: d.id, label: d.name })),

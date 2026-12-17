@@ -5,9 +5,9 @@
 
 import { SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
 import { createMigratedTestDb, type TestDb } from '../test-helpers/node-local-db';
-import { createArea } from './areas';
+import { createArea, createSetupBook } from './areas';
 import type { DataContext } from './context';
-import { createDeck, deleteDeckTree, getDeckPath, listChildDecks } from './decks';
+import { createDeck, deleteDeckTree, getDeck, getDeckPath, listChildDecks } from './decks';
 import { createNote, findDuplicates, listNotes, normalizeDedupeKey, updateNote } from './notes';
 import { getDeckCounts, getTodayCounts } from './stats';
 
@@ -43,6 +43,40 @@ async function englishArea(ctx: DataContext) {
 }
 
 describe('Einrichtung', () => {
+  it('legt ohne Abteilungen die festen Abteilungen, ein Regal und ein Buch auf dem Schreibtisch an', async () => {
+    const ctx = await context();
+    const bookId = await createSetupBook(ctx, {
+      department: { index: 0 },
+      departmentNames: ['Sprachen', 'Beruf und IT', 'Naturwissenschaften', 'Sonstiges'],
+      shelf: { name: 'Englisch' },
+      bookName: 'Grundwortschatz',
+    });
+    const departments = await listChildDecks(ctx.db, null);
+    expect(departments.map((d) => [d.name, d.tier])).toEqual([
+      ['Sprachen', 'department'],
+      ['Beruf und IT', 'department'],
+      ['Naturwissenschaften', 'department'],
+      ['Sonstiges', 'department'],
+    ]);
+    const book = await getDeck(ctx.db, bookId);
+    expect([book?.tier, book?.on_desk, book?.is_open]).toEqual(['book', 1, 1]);
+    expect(await getDeckPath(ctx.db, bookId)).toEqual(['Sprachen', 'Englisch', 'Grundwortschatz']);
+
+    // second book in the existing shelf: no new departments
+    const shelfId = book!.parent_id!;
+    const second = await createSetupBook(ctx, {
+      department: { id: departments[0].id },
+      departmentNames: [],
+      shelf: { id: shelfId },
+      bookName: 'Redewendungen',
+    });
+    expect((await getDeck(ctx.db, second))?.parent_id).toBe(shelfId);
+    expect(await listChildDecks(ctx.db, null)).toHaveLength(4);
+    await expect(
+      createSetupBook(ctx, { department: { index: 0 }, departmentNames: ['X'], shelf: { name: 'Y' }, bookName: 'Z' }),
+    ).rejects.toThrow('departments exist already');
+  });
+
   it('Sprache legt Bereich mit drei Unterdecks und Standard-Lernoptionen an', async () => {
     const ctx = await context();
     const { rootId } = await englishArea(ctx);

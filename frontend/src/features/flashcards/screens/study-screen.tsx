@@ -41,7 +41,7 @@ import { RichText } from '../components/rich-text';
 import { VocabularyBack, VocabularyFront } from '../components/vocabulary-card';
 import { loadHiddenCardParts } from '../data/card-part-settings';
 import { visibleFields, type HiddenCardParts } from '../study/card-parts';
-import { requestSync } from '../sync/sync-triggers';
+import { beginSyncPause, requestSync } from '../sync/sync-triggers';
 
 export function StudyScreen() {
   const { t } = useTranslation();
@@ -157,8 +157,10 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
 
   // Beim Verlassen: Anzeige neu laden und abgleichen
   useEffect(() => {
+    const endSyncPause = beginSyncPause();
     return () => {
       void queryClient.invalidateQueries({ queryKey: localQueryKey(auth?.user.id) });
+      endSyncPause();
       requestSync();
     };
   }, [queryClient, auth?.user.id]);

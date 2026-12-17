@@ -377,6 +377,20 @@ Abteilungen fest vorgegeben, eigene nicht anlegbar (Alireza 08.12.2026); Regale 
   festem Gegenstueck, z. B. "zire be Kerman bordan"). Entscheidung Alireza: Wendungen, die schon im Wortschatz
   B2-C2 stehen, nicht noch einmal aufnehmen (geprueft, "pleite sein" deshalb entfernt). Parser ohne Fehler.
   Gesendet 10.12.2026 (Dateien in `wortschatz/gesendet/`).
+  Neue B2-C2-Woerter K26-30 geschrieben 11.12.2026 (Freigabe Alireza): 22 Dateien in `wortschatz/` mit neuen
+  Abschnitten (26-4 Malerei und Bildhauerei, 26-5 Dichtung und Erzaehlkunst, 26-6 Musik, 26-7 Film und
+  Fotografie, 26-8 Kulturbetrieb und Kritik, 27-3 Glaube und Kirche, 27-4 Weltreligionen und Rituale, 27-5
+  Ethik und Moral, 27-6 Erkenntnis und Denkrichtungen, 27-7 Spiritualitaet und Esoterik, 28-2 Antike und
+  Mittelalter, 28-3 Neuzeit und Revolutionen, 28-4 Kolonialismus und Weltkriege, 28-5 Diktatur und Widerstand,
+  28-6 Geschichtsforschung und Erinnerung, 29-4 Streitkraefte und Dienst, 29-5 Waffen und Ausruestung, 29-6
+  Diplomatie und Konflikt, 29-7 Zivilschutz und Rettung, 30-4 Gericht und Prozess, 30-5 Wirtschafts- und
+  Internetkriminalitaet, 30-6 Strafvollzug und Vorbeugung), 401 Karten (K26 78, K27 85, K28 91, K29 80, K30 67;
+  Kapitel danach je ca. 100), Nomen 323, Adjektiv 41, Verb 37. Parser ohne Fehler, alle mit Vokabelfeldern;
+  keine Duplikate gegen `wortschatz/gesendet/` (63 dort vorhandene Woerter entfernt, viele aus 13-2 Gericht,
+  14-3 Internationale Politik, 15-4 Werte und Normen; auch andere Bedeutungen wie Widerstand/Elektrik,
+  Verteidiger/Ballsport, Zelle/Biologie, hacken/Kochen) und untereinander (Objektiv/objektiv bewusst beide).
+  Noch nicht gesendet.
+  Naechster Block: K31-36 mit neuen Woertern auffuellen.
   Wunsch Alireza 10.12.2026 (offen, Plan noch nicht freigegeben): Vokabel-Rueckseite heute eine Zeile je
   Bedeutung ("- Formen: Persisch *Beispiel*"), Sternchen werden nicht kursiv, Persisch/Deutsch gemischt in
   einer Zeile springt. Gewuenscht vorausschauend: Karte aus Feldern (jetzt Formen, persische Uebersetzung,
@@ -829,3 +843,6 @@ Fehlerseite (`shared/ui/states.tsx`) zeigt unter der Meldung die technische Ursa
   und "Weiterlernen", Zustand in der Bibliothek; Buchseite "Weiter bei", Kapitel eingeklappt mit "x von y
   Abschnitten fertig", fertige Abschnitte gefaltet. Kapitel-Knopf heisst Pausieren/Fortsetzen. Keine Migration.
   Jest 269 gruen (+3), tsc/lint ohne Befund. Am Geraet nicht geprueft, persische Texte ungeprueft, nicht committet.
+- 15.12.2026 - Verbesserungsliste erstellt (Code-Sichtung): `docs/verbesserungen.md` (13 Punkte mit Belegen),
+  Kurzfassung zur Analyse `docs/verbesserungen-zusammenfassung.md`. Nichts umgesetzt; Punkt 2 (Spiel/Test
+  verbraucht Neu-Limit) braucht Entscheidung a/b/c. Naechster Schritt: Freigabe eines Punktes, Plan, Umsetzung.

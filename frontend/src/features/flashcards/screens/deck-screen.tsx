@@ -15,6 +15,9 @@
 // Navigation building block 4 (outline as a path): row "Weiter bei <Abschnitt>" on top (bookmark, opens the
 // section); chapters folded with "x von y Abschnitten fertig", only the chapter with the bookmark open; finished
 // sections folded ("n fertige anzeigen"). Folding is view state only, not stored.
+// Page per level (improvement 39, 17.12.2026): section = lesson, pause, card box, button "Karten"; chapter = pause,
+// contents, button "Karten"; book = continue at, button row, contents, the rest (state, card box, book settings,
+// card count) under the foldable "Verwalten". Decks outside book/chapter/section keep the full page.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -44,6 +47,7 @@ import {
   getBookSettings,
   getOutline,
   groupOutline,
+  hasLevelNotes,
   setBookSettings,
   type BookSettings,
   type BookState,
@@ -69,6 +73,7 @@ import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 type SheetMode = 'rename' | 'subdeck' | 'settings' | null;
 
 const NEW_STEP = 5;
+const REVIEW_STEP = 50;
 
 export function DeckScreen() {
   const { t } = useTranslation();
@@ -80,6 +85,7 @@ export function DeckScreen() {
   // folding of the outline (view only): chapter id -> open; group id ('' = top level) -> finished shown
   const [openChapters, setOpenChapters] = useState<Record<string, boolean>>({});
   const [shownFinished, setShownFinished] = useState<Record<string, boolean>>({});
+  const [manageOpen, setManageOpen] = useState(false);
 
   const details = useLocalQuery(['deck', id], async (db) => {
     const deck = await getDeck(db, id);
@@ -109,6 +115,9 @@ export function DeckScreen() {
       children,
       outline,
       bookSettings,
+      // level filter only for books with level notes (languages), or when a filter is already set
+      showLevelFilter:
+        bookSettings !== null && (bookSettings.levelFilter !== null || (await hasLevelNotes(db, id))),
       bookmark: outline && bookSettings ? bookmarkOf(outline, bookSettings.newCardOrder) : null,
       lesson,
       hasVocabulary: await hasVocabularyCards(db, id),
@@ -149,15 +158,35 @@ export function DeckScreen() {
     );
   }
 
-  const { deck, path, counts, children, noteCount, outline, bookSettings, bookmark, lesson, hasVocabulary } =
-    details.data;
+  const {
+    deck,
+    path,
+    counts,
+    children,
+    noteCount,
+    outline,
+    bookSettings,
+    showLevelFilter,
+    bookmark,
+    lesson,
+    hasVocabulary,
+  } = details.data;
   const isBook = deck.tier === 'book';
+  // Name of a new child: book -> chapter, chapter/section -> section, outside the library -> subdeck
+  const childLabels =
+    deck.tier === 'book'
+      ? { add: t('flashcards.deck.addChapter'), name: t('flashcards.deck.chapterName') }
+      : deck.tier === 'chapter' || deck.tier === 'section'
+        ? { add: t('flashcards.deck.addSection'), name: t('flashcards.deck.sectionName') }
+        : { add: t('flashcards.deck.addSubdeck'), name: t('flashcards.deck.subdeckName') };
   const bookState = bookStateOf(deck);
   const finished = outline ? bookProgress(outline).finished : false;
   const groups = outline ? groupOutline(outline, bookmark?.deck.id ?? null) : [];
   const hasChapters = groups.some((group) => group.children.length > 0);
   const openDeck = (deckId: string) => router.push({ pathname: '/decks/[id]', params: { id: deckId } });
   const canClose = deck.tier === 'chapter' || deck.tier === 'section';
+  // area without library level, shelf or department: the old full page
+  const outsideBook = !isBook && !canClose;
 
   const modes = [
     {
@@ -185,6 +214,8 @@ export function DeckScreen() {
       onPress: () => router.push({ pathname: '/browse', params: { deck: id } }),
     },
   ];
+  // chapter and section: only "Karten"; test, games and statistics on the book
+  const visibleModes = canClose ? modes.filter((mode) => mode.key === 'cards') : modes;
   const openPensum = () => router.push({ pathname: '/pensum', params: { deck: id } });
 
   function openSheet(mode: SheetMode) {
@@ -205,12 +236,21 @@ export function DeckScreen() {
     if (sheet === 'subdeck') addSubdeck.mutate(name, options);
   }
 
+  const boxBar = (
+    <BoxBar counts={counts} onSelect={(box) => router.push({ pathname: '/browse', params: { deck: id, box } })} />
+  );
+  const cardCount = (
+    <AppText variant="caption" tone="secondary">
+      {t('flashcards.deck.cardCount', { count: noteCount })}
+    </AppText>
+  );
+
   const sheetTitle =
     sheet === 'rename'
       ? t('flashcards.deck.rename')
       : sheet === 'settings'
         ? t('flashcards.book.settings')
-        : t('flashcards.deck.addSubdeck');
+        : childLabels.add;
 
   return (
     <Screen
@@ -226,7 +266,7 @@ export function DeckScreen() {
             },
             {
               key: 'subdeck',
-              label: t('flashcards.deck.addSubdeck'),
+              label: childLabels.add,
               onPress: () => openSheet('subdeck'),
             },
             {
@@ -275,29 +315,12 @@ export function DeckScreen() {
         ) : null}
 
         <View style={styles.modes}>
-          {modes.map((mode) => (
+          {visibleModes.map((mode) => (
             <View key={mode.key} style={styles.mode}>
               <Button variant="secondary" title={mode.label} onPress={mode.onPress} />
             </View>
           ))}
         </View>
-
-        {isBook ? (
-          <View style={styles.section}>
-            <SegmentedControl
-              label={t('flashcards.book.stateLabel')}
-              options={(['learning', 'paused', 'shelf'] as const).map((value) => ({
-                value,
-                label: t(`flashcards.library.state.${value}`),
-              }))}
-              value={bookState}
-              onChange={(state) => setState.mutate(state)}
-              disabled={setState.isPending}
-            />
-            <AppText tone="secondary">{t(`flashcards.book.stateHint.${bookState}`)}</AppText>
-            {finished ? <AppText tone="secondary">{t('flashcards.book.finishedHint')}</AppText> : null}
-          </View>
-        ) : null}
 
         {canClose ? (
           <View style={styles.section}>
@@ -319,7 +342,7 @@ export function DeckScreen() {
           />
         ) : null}
 
-        <BoxBar counts={counts} onSelect={(box) => router.push({ pathname: '/browse', params: { deck: id, box } })} />
+        {deck.tier === 'section' || outsideBook ? boxBar : null}
 
         {outline && outline.length > 0 ? (
           <View style={styles.section}>
@@ -391,24 +414,58 @@ export function DeckScreen() {
           </View>
         ) : null}
 
-        {bookSettings ? (
-          <ListRow
-            title={t('flashcards.book.settings')}
-            subtitle={t('flashcards.book.settingsSubtitle', {
-              count: bookSettings.newPerDay,
-              order:
-                bookSettings.newCardOrder === 'mixed'
-                  ? t('flashcards.book.orderMixed')
-                  : t('flashcards.book.orderSequential'),
-            })}
-            onPress={() => openSheet('settings')}
-          />
-        ) : (
-          <ListRow title={t('flashcards.deck.pensum')} onPress={openPensum} />
-        )}
-        <AppText variant="caption" tone="secondary">
-          {t('flashcards.deck.cardCount', { count: noteCount })}
-        </AppText>
+        {isBook ? (
+          <View style={styles.section}>
+            <Pressable
+              role="button"
+              aria-expanded={manageOpen}
+              onPress={() => setManageOpen(!manageOpen)}
+              style={styles.manageHeader}
+            >
+              <AppText variant="heading" style={styles.manageTitle}>
+                {t('flashcards.book.manage')}
+              </AppText>
+              <AppText tone="secondary">{manageOpen ? '▾' : '▸'}</AppText>
+            </Pressable>
+            {manageOpen ? (
+              <>
+                <SegmentedControl
+                  label={t('flashcards.book.stateLabel')}
+                  options={(['learning', 'paused', 'shelf'] as const).map((value) => ({
+                    value,
+                    label: t(`flashcards.library.state.${value}`),
+                  }))}
+                  value={bookState}
+                  onChange={(state) => setState.mutate(state)}
+                  disabled={setState.isPending}
+                />
+                <AppText tone="secondary">{t(`flashcards.book.stateHint.${bookState}`)}</AppText>
+                {finished ? <AppText tone="secondary">{t('flashcards.book.finishedHint')}</AppText> : null}
+                {boxBar}
+                {bookSettings ? (
+                  <ListRow
+                    title={t('flashcards.book.settings')}
+                    subtitle={t('flashcards.book.settingsSubtitle', {
+                      count: bookSettings.newPerDay,
+                      order:
+                        bookSettings.newCardOrder === 'mixed'
+                          ? t('flashcards.book.orderMixed')
+                          : t('flashcards.book.orderSequential'),
+                    })}
+                    onPress={() => openSheet('settings')}
+                  />
+                ) : null}
+                {cardCount}
+              </>
+            ) : null}
+          </View>
+        ) : null}
+        {outsideBook ? (
+          <>
+            <ListRow title={t('flashcards.deck.pensum')} onPress={openPensum} />
+            {cardCount}
+          </>
+        ) : null}
       </ScrollView>
 
       <BottomSheet
@@ -435,6 +492,15 @@ export function DeckScreen() {
               decreaseLabel={t('flashcards.pensum.decrease')}
               increaseLabel={t('flashcards.pensum.increase')}
             />
+            <NumberStepper
+              label={t('flashcards.pensum.reviewsPerDay')}
+              value={settings.reviewsPerDay}
+              onChange={(reviewsPerDay) => setSettings({ ...settings, reviewsPerDay })}
+              step={REVIEW_STEP}
+              max={MAX_PER_DAY}
+              decreaseLabel={t('flashcards.pensum.decrease')}
+              increaseLabel={t('flashcards.pensum.increase')}
+            />
             <SegmentedControl
               label={t('flashcards.book.orderLabel')}
               options={[
@@ -444,26 +510,22 @@ export function DeckScreen() {
               value={settings.newCardOrder}
               onChange={(newCardOrder) => setSettings({ ...settings, newCardOrder })}
             />
-            <LevelFilterSelect
-              label={t('flashcards.book.levelLabel')}
-              value={settings.levelFilter}
-              onChange={(levelFilter) => setSettings({ ...settings, levelFilter })}
-            />
-            <AppText variant="caption" tone="secondary">
-              {t('flashcards.book.levelHint')}
-            </AppText>
-            <Button
-              variant="link"
-              title={t('flashcards.book.pensumDetails')}
-              onPress={() => {
-                setSheet(null);
-                openPensum();
-              }}
-            />
+            {showLevelFilter ? (
+              <>
+                <LevelFilterSelect
+                  label={t('flashcards.book.levelLabel')}
+                  value={settings.levelFilter}
+                  onChange={(levelFilter) => setSettings({ ...settings, levelFilter })}
+                />
+                <AppText variant="caption" tone="secondary">
+                  {t('flashcards.book.levelHint')}
+                </AppText>
+              </>
+            ) : null}
           </View>
         ) : (
           <TextField
-            label={sheet === 'rename' ? t('flashcards.deck.name') : t('flashcards.deck.subdeckName')}
+            label={sheet === 'rename' ? t('flashcards.deck.name') : childLabels.name}
             value={sheetName}
             onChangeText={setSheetName}
             maxLength={100}
@@ -583,4 +645,6 @@ const styles = StyleSheet.create({
   chapterOpen: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   pressed: { opacity: 0.7 },
   foldLink: { alignItems: 'flex-start' },
+  manageHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  manageTitle: { flex: 1 },
 });

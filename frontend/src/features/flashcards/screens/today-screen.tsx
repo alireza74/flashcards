@@ -24,7 +24,15 @@ import { spacing, usePalette } from '@/shared/ui/theme';
 
 import { CreateMenu } from '../components/create-menu';
 import { SyncNotice } from '../components/sync-notice';
-import { bookmarkOf, bookProgress, getBookSettings, getOutline, listDesk, unsortedTopDecks } from '../data/bookshelf';
+import {
+  bookmarkOf,
+  bookProgress,
+  getBookSettings,
+  getOutline,
+  listDesk,
+  nextLessonOf,
+  unsortedTopDecks,
+} from '../data/bookshelf';
 import { getDeckTreeIds, listAllDecks, setBookState, type Deck } from '../data/decks';
 import { loadDeskOrder } from '../data/desk-order';
 import { getDeckCounts, getTodayCounts, getTodayProgress, type DeckCounts, type TodayProgress } from '../data/stats';
@@ -36,7 +44,15 @@ import type { LocalDb } from '../db/local-db-types';
 import type { DeskOrder } from '../study/library-scope';
 import { useSyncStatus } from '../sync/sync-status';
 
-type DeckLine = { deck: Deck; counts: DeckCounts; progress: TodayProgress; bookmark: string | null; finished: boolean };
+type DeckLine = {
+  deck: Deck;
+  counts: DeckCounts;
+  progress: TodayProgress;
+  bookmark: string | null;
+  finished: boolean;
+  /** first unread lesson of the book (improvement 36) */
+  nextLesson: { id: string; title: string } | null;
+};
 
 /** Counts and ring of one deck; the day-done mark feeds the 7-day bar of its statistics. */
 async function deckLine(db: LocalDb, deck: Deck, now: number, withBookmark: boolean): Promise<DeckLine> {
@@ -45,13 +61,15 @@ async function deckLine(db: LocalDb, deck: Deck, now: number, withBookmark: bool
   if (progress.status === 'done') await markDayDone(db, now, deck.id);
   let bookmark: string | null = null;
   let finished = false;
+  let nextLesson: DeckLine['nextLesson'] = null;
   if (withBookmark) {
     const settings = await getBookSettings(db, deck);
     const outline = await getOutline(db, deck.id);
     bookmark = bookmarkOf(outline, settings.newCardOrder)?.deck.name ?? null;
     finished = bookProgress(outline).finished;
+    nextLesson = nextLessonOf(outline);
   }
-  return { deck, counts, progress, bookmark, finished };
+  return { deck, counts, progress, bookmark, finished, nextLesson };
 }
 
 export function TodayScreen() {
@@ -226,6 +244,14 @@ export function TodayScreen() {
                   subtitle={subtitleOf(book)}
                   onPress={() => router.push({ pathname: '/decks/[id]', params: { id: book.deck.id } })}
                 />
+                {book.nextLesson ? (
+                  <ListRow
+                    title={t('flashcards.desk.nextLesson', { title: book.nextLesson.title })}
+                    onPress={() =>
+                      router.push({ pathname: '/lessons/[id]', params: { id: book.nextLesson!.id } })
+                    }
+                  />
+                ) : null}
                 <View style={styles.bookAction}>
                   <Button
                     variant="link"

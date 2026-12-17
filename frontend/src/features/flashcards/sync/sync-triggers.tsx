@@ -17,8 +17,24 @@ import { resetSyncStatus, useSyncStatus } from './sync-status';
 
 const FOREGROUND_MIN_INTERVAL_MS = 30_000;
 
+// Open study, test and game sessions. While one is open, no sync starts (undo only works while the
+// answer is still in the outbox); the session requests a sync itself when it ends.
+let openSessions = 0;
+
+/** Marks a session as open; call the returned function when it ends (then call requestSync()). */
+export function beginSyncPause(): () => void {
+  openSessions += 1;
+  let ended = false;
+  return () => {
+    if (ended) return;
+    ended = true;
+    openSessions -= 1;
+  };
+}
+
 /** Abgleich anstossen, Ergebnis nicht abwarten (Fehler stehen im Sync-Status). */
 export function requestSync(): void {
+  if (openSessions > 0) return;
   void syncNow();
 }
 

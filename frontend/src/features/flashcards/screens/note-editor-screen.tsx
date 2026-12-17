@@ -27,7 +27,7 @@ import { spacing } from '@/shared/ui/theme';
 
 import { VocabularyNoteFields } from '../components/vocabulary-note-fields';
 import { SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
-import { getDeck, getDeckPath, type Deck } from '../data/decks';
+import { getDeck, type Deck } from '../data/decks';
 import {
   createNote,
   deleteNote,
@@ -66,19 +66,22 @@ export function NoteEditorScreen() {
   const editingId = params.noteId;
 
   const existing = useLocalQuery(['note', editingId], (db) => getNote(db, editingId!), editingId !== undefined);
-  const decks = useLocalQuery(['all-decks'], async (db): Promise<DeckOption[]> => {
-    const rows = await db.getAllAsync<{ id: string }>(
-      'SELECT id FROM decks WHERE deleted_at IS NULL ORDER BY created_at',
+  // Targets: book, chapter, section and areas without library level (not department or shelf: a card there
+  // lies in no book), in outline order (position, then creation time on every level)
+  const decks = useLocalQuery(['card-target-decks'], (db) =>
+    db.getAllAsync<DeckOption>(
+      `WITH RECURSIVE tree(id, tier, path, sort_key) AS (
+         SELECT id, tier, name, printf('%010d.%015d', position, created_at)
+           FROM decks WHERE parent_id IS NULL AND deleted_at IS NULL
+         UNION ALL
+         SELECT d.id, d.tier, tree.path || ' › ' || d.name,
+                tree.sort_key || '/' || printf('%010d.%015d', d.position, d.created_at)
+           FROM decks d JOIN tree ON d.parent_id = tree.id WHERE d.deleted_at IS NULL
+       )
+       SELECT id, path FROM tree WHERE tier IS NULL OR tier IN ('book', 'chapter', 'section') ORDER BY sort_key`,
       [],
-    );
-    const result: DeckOption[] = [];
-    for (const row of rows)
-      result.push({
-        id: row.id,
-        path: (await getDeckPath(db, row.id)).join(' › '),
-      });
-    return result;
-  });
+    ),
+  );
 
   const title = editingId ? t('flashcards.note.editTitle') : t('flashcards.note.newTitle');
 
@@ -89,7 +92,11 @@ export function NoteEditorScreen() {
       </Screen>
     );
   }
-  if ((editingId && !existing.data) || !decks.data || decks.data.length === 0) {
+  if (
+    (editingId && !existing.data) ||
+    !decks.data ||
+    (!editingId && !params.deck && decks.data.length === 0)
+  ) {
     return (
       <Screen title={title} headerLeft={<BackButton />}>
         <ErrorState message={t('flashcards.note.notFound')} onRetry={() => void existing.refetch()} />
@@ -98,7 +105,7 @@ export function NoteEditorScreen() {
   }
 
   const note = existing.data ?? null;
-  const initialDeckId = note?.deck_id ?? params.deck ?? decks.data[0].id;
+  const initialDeckId = note?.deck_id ?? params.deck ?? decks.data[0]?.id ?? '';
   return (
     <NoteForm
       key={note?.id ?? 'new'}
