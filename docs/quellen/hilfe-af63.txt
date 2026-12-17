@@ -1,0 +1,100 @@
+ 
+ Billing the Freight Cost in TM to a Customer in SD Billing the Freight Cost in TM to a Customer in SD
+ When you sell your products to a customer you may also take the responsibility of
+delivering these products to that customer. For this you incur costs for transportation, for
+example, through a carrier. You can pass on these costs to your customer.
+ You use integration of sales orders and deliveries to facilitate transportation planning and
+execution in Transportation Management 
+( TM ). The TM component creates or
+updates freight units directly for sales orders or deliveries. You plan transportation
+for these freight units by creating freight orders that you then subcontract to the
+carrier. The freight order determines the freight costs to be paid to the carrier. You
+configure TM to distribute the freight costs in the freight order according to delivery
+items. You can then add the distributed costs for each delivery item to the final amount
+in the billing document that you send to your customer. 
+ This involves integration of the following processes:
+ Freight orders in TM 
+ Pricing in SD
+ Billing in SD
+ Example
+ As the seller of a product, you have a freight order that combines two deliveries for your
+customer. The freight order contains the following information:
+ Item Hierarchy
+ Item
+ Gross Weight (KG)
+ Tare Weight (KG)
+ Delivery Reference
+ Product 1
+ 20
+ 2,250
+ 0
+ Outbound delivery 81000100/10
+ Product 2
+ 50
+ 2,750
+ 0
+ Outbound delivery 81000900/10
+ You have the following charges in your freight order:
+ Charge
+ Resolution Base
+ Amount (USD)
+ Base freight
+ Root
+ 1,000
+ Fuel surcharge
+ Root
+ 250
+ Packaging
+ Product (for product 1)
+ 50
+ Packaging
+ Product (for product 2)
+ 100
+ Total Charges 
+ 1,400 
+ You can distribute costs in the freight order to the level of each delivery item,
+based on the gross weight of each delivery item, as follows:
+ Distribution Item/Charge Type
+ Amount (USD)
+ Details
+ Outbound delivery 81000100/10 (2,250
+KG) 
+ 612.50 
+ Base freight
+ 450
+ 1000*2,250/(2,250+2750)
+ Fuel surcharge
+ 112.50
+ 250*2,250/(2,250+2750)
+ Packaging
+ 50
+ Assigned directly for product 1
+ Outbound Delivery 81000900/10 (2,750
+KG) 
+ 787.50 
+ Base freight
+ 550
+ 1000*2,750/(2,250+2750)
+ Fuel surcharge
+ 137.50
+ 250*2,750/(2,250+2750)
+ Packaging
+ 100
+ Assigned directly for product 2
+ If you enable the SD billing process for your delivery items, the system takes the
+distributed cost from TM into account when
+it creates the billing document for the delivery items in SD. You create a billing
+document for the outbound deliveries 81000100/10 and 81000900/10 in SD. The system
+uses the freight cost of 612.50 USD and 787.50 USD for each of the delivery items
+respectively in the SD billing document.
+ Note 
+ You must integrate SD with an internal TM 
+component to be able to include the freight cost in the billing
+document for all deliveries of products. 
+ You can only include the freight cost in a billing document when you
+have one freight order document for the delivery and the freight
+order has only one currency in which you calculate the cost.
+ Related Information
+ Billing of Freight Costs - Integration with Transportation Management 
+ Cost Distribution for Shippers 
+ 

@@ -1,0 +1,33 @@
+# Notiz P073 Sonderkosten 2 (11.12.2026)
+
+Quelle: A = S4TM3 U3 L3 "Understanding Special Charges" (`s4tm3-u3-l3.txt`, Z. 126-262: Calculation Methods, Clipping, Break-Weight, Event-Based Charges).
+Teil 1 = P072. U20 510 spaeter in der Sitzung geprueft (siehe unten).
+
+1. Calculation Methods: Kosten nach einer bestimmten Logik berechnen, z. B. Break-Weight oder Deficit Weight. Je Charge Type im Kalkulationsblatt festgelegt; das System wendet sie bei der Berechnung dieser Kostenart an. Calculation Method Types erlauben auch kundeneigene Logik oder Sonderformeln. (A)
+2. Customizing: Transportation Management -> Basic Functions -> Charge Calculation -> Enhancements to Charge Calculation Engine -> Define Calculation Methods. (A)
+3. Kalkulationsblatt anlegen/bearbeiten in Fiori: Charge Management -> Create/Edit Calculation Sheet. (A)
+4. Clipping: auf Reiter Basic Data der Kostenzeile (z. B. Charge Type BASE) Calculation Method Type Clipping; Ratentabelle zur BASE-Zeile. Das System rechnet Skalenstufe fuer Stufe durch und summiert die Ergebnisse. Fuer Clipping muss eine Skalenposition einen relativen Berechnungstyp haben. (A)
+5. Clipping-Beispiel: Stufen bis 5 t USD 50 absolut, bis 7 t USD 14/t, bis 10 t USD 13/t, bis 15 t USD 12/t. Ladung 12 t: 50 + 2*14 (28) + 3*13 (39) + 2*12 (24) = USD 141. Ohne Clipping: 12 t in Stufe "bis 15 t" zu USD 12/t = USD 144. (A)
+6. Break-Weight: das System vergleicht die naechste Rate mit der aktuellen und nimmt die guenstigere. (A)
+7. Weitere uebliche Methoden: Clipping, Deficit Weight Rating, Most Expensive Main Carriage, interne Kostenberechnung, externe Systeme. (A)
+8. SAP EM und SAP GTT mit TM: Visibility-Szenarien fuer FO, FB, FU. Expected Event = vordefinierter Prozessmeilenstein, Unexpected Event = nicht vorgesehen. Eingang ueber TM direkt oder ueber EM. (A)
+9. Standardereignisse EM-TM: Regeln (z. B. Abfahrtsdatum, Ladedauer) geben Loading Begin, Loading End, Departure ein Plandatum; Meldezeitpunkt = Istdatum. Regular, Early, Late Events. Unexpected Events haben kein Plandatum, nur ein Istdatum, und koennen mit einem Expected Event verknuepft werden (Stau mit 2 h Verzoegerung -> Ankunftsdatum). (A)
+10. Ereignisse koennen ueber den Belegfluss weitergegeben werden (Unloading Start der FO erzeugt Unloading Start der FU). Ereignisse koennen die Bezahlung des Carriers beeinflussen (ueber FO und FB). (A)
+11. Formel: Delay = Actual Date/Time - Planned Date/Time (oder Estimated Date/Time) - Grace Days. Actual aus SAP EM bei Meldung; Planned aus SAP EM; Estimated, wenn keine EM-Integration (Ereignis direkt in TM ohne Plandatum angelegt). Grace Days (Free Days) in den Stammdaten des Charge Managements. Kosten in FO und/oder FB nach Anzahl Verzugstage. (A)
+12. Schritt 1 Berechnungsbasen: ACTUAL_DATE, DELAY, ESTD_DATE, GRACE_DAYS, PLANNED_DATE. Customizing: Transportation Management -> Basic Functions -> Charge Calculation -> Data Source Binding -> Define Calculation Bases. (A)
+13. Feldzuordnung/Hilfsklasse: ACTUAL_DATE -> Feld ACTUAL_DATE, `/SCMTMS/CL_TCC_CB_CONV_TS`; ESTD_DATE -> ESTIMATED_DATE, `/SCMTMS/CL_TCC_CB_CONV_TS`; PLANNED_DATE -> EXP_END_DATE, `/SCMTMS/CL_TCC_CB_CONV_TS`; DELAY -> keins, `/SCMTMS/CL_TCC_CB_DELAY`; GRACE_DAYS -> keins, `/SCMTMS/CL_TCC_CB_REL_CBASE`. ACTUAL/ESTD/PLANNED kommen aus EM; DELAY und GRACE_DAYS nicht aus EM, aber noetig fuer den genauen Verzug. (A Z. 195-212)
+14. Fuer DELAY muss die Related Calculation Base GRACE_DAYS gepflegt sein (Dialogstruktur Related Calculation Base im Customizing der Berechnungsbasis DELAY). (A)
+15. Schritt 2 Event Profile: Customizing Transportation Management -> Basic Functions -> Charge Calculation -> Basic Settings -> Define Event Profiles. Attribute: Charge Type (im Kalkulationsblatt verwendet); Event, Event Reason, Event Status; Referenced Event, Reference Event Reason, Referenced Event Status (welcher von mehreren gemeldeten Delays zaehlt, z. B. bezogen auf Loading Begin oder Unloading End); Business Document. (A)
+16. Business-Document-Optionen: Forwarding Order Charge Calculation, Freight Order Charge Calculation, Forwarding Order Internal Charge Calculation, Freight Order Internal Charge Calculation. (A Z. 226-230)
+17. Schritt 3: Event Profile der Belegart zuordnen: Define Forwarding Order Types, Define Freight Booking Types, Define Freight Order Types. (A Z. 231-239)
+18. Kalkulationsblatt: neue Zeile mit dem Charge Type aus dem Event Profile; Herkunft des Betrags (Festbetrag, Ratentabelle, Rate Table Determination Condition ...); Berechnungsbasis fuer Delay mit Hilfsklasse `/SCMTMS/CL_TCC_CB_DELAY`; Preiseinheit und Mengeneinheit (z. B. Preiseinheit 1, ME DAY -> Betrag * Verzugstage). Reiter Related Calculation Base: GRACE_DAYS, Quantity (freie Tage/Stunden/Minuten), Unit of Measure. (A)
+19. Ablauf: Actual und Planned aus EM fuer das Ereignis im Event Profile -> Differenz = Verzug ohne Grace Days -> minus Grace Days = berechnungsrelevanter Verzug -> mal Ratenbetrag. Festbetrag pro Verzugstag oder Betrag aus Ratentabelle. (A)
+
+Nicht aufgenommen: Feldzuordnungen GRACE_DAYS/DELAY (im Kurs "—").
+
+U20 Mandant 510 (11.12.2026, nachgetragen):
+20. Domaene `/SCMTMS/TCM_CALC_METHOD_CODE` (Calculation Method Type, CHAR 1), Festwerte: leer Standard, 1 Break-Weight, 2 Clipping, 3 Deficit Weight Rating, 5 Other (Extension), 6 External System, 9 Internal Charge Calculation, A Air Freight: Standard Rating, B Air Freight: Break-Weight Rating (SCR/GCR), C Fuel Surcharge Calculation.
+21. Tabelle `/SCMTMS/C_CALMCL` (Code + Name -> Klasse), Auszug: leer -> `/SCMTMS/CL_TCC_CALC_STND`; 1 -> `/SCMTMS/CL_TCC_CALC_BRKWEIGHT` (1/CONSIDER_MINIMUM -> ..._BRKWEIGHT2); 2 -> `/SCMTMS/CL_TCC_CALC_CLIPPING` (2/CLIPPING_V2 -> `/SCMTMS/CL_TCC_CALC_CLIP_V2`); 3 -> `/SCMTMS/CL_TCC_CALC_DWR`; 6/CALL_SMC3 -> `/SCMTMS/CL_TCC_GET_RATE_SMC3`; 9 -> `/SCMTMS/CL_TCC_CALC_COSTS`; C/FUEL_SURCHARGE -> `/SCMTMS/CL_TCC_CALC_FUEL_SUR`. Gelesen ueber `/SCMTMS/CL_CUST_TCC_CALC_METH` (SELECT auf `/SCMTMS/C_CALMCL`, Texte `/SCMTMS/C_CALMCT`).
+22. `/SCMTMS/C_CBASE` (Berechnungsbasen): ACTUAL_DATE (ASS_FIELD ACTUAL_DATE, Helper `/SCMTMS/CL_TCC_CB_CONV_TS`, SCALE_BASE DATE), ESTD_DATE (ESTIMATED_DATE, CONV_TS, DATE), PLANNED_DATE (EXP_END_DATE, CONV_TS, DATE), GRACE_DAYS (kein Feld, `/SCMTMS/CL_TCC_CB_REL_CBASE`, SCALE_BASE DAYS). `DELAY` ist in Mandant 510 NICHT angelegt. Related Calculation Bases `/SCMTMS/C_RCBASE`: leer.
+23. Klassen `/SCMTMS/CL_TCC_CB_DELAY` ("Calculation base helper for Delay"), `/SCMTMS/CL_TCC_CB_REL_CBASE`, `/SCMTMS/CL_TCC_CB_CONV_TS` ("Convert TimeStamp to Date") existieren, Paket `/SCMTMS/FE_TCC_ENGINE`.
+24. Event Profiles: Tabelle `/SCMTMS/C_EVTPRF`, in 510 ein Eintrag `TEST`.

@@ -1,0 +1,20 @@
+FCL Freight Bookings (2025.002)
+
+FCL Freight BookingsFCL Freight Bookings
+ Use
+You can create FCL freight bookings in the following ways:
+ Creating them from an FCL forwarding order (FCL = Full Container Load)
+Creating them for the consolidation of LCL forwarding orders (LCL = Less Than Container Load)
+ The scenario described here relates to sea traffic.
+ Features
+Creation from an FCL Forwarding Order
+ In this scenario, the customer has already requested FCL, that is, the forwarding order is an FCL forwarding order that has the shipping type FCL. You create the FCL freight booking directly from the FCL forwarding order by creating a new freight booking for the main carriage transportation stage or by choosing an existing freight booking. The carrier confirms the FCL freight booking and may already communicate certain details, such as the container ID. In addition, the carrier informs you about changed container categories, for example. Container categories are defined by linking equipment types (such as CN) and equipment groups (such as 20G0). If you now change this data in the FCL freight booking, the system automatically adopts the data in the freight units belonging to the freight booking and in all relevant documents. The changed data is displayed in the FCL forwarding order along with the original data. If you then change the original data in the FCL forwarding order, it is no longer adopted in the follow-on documents (freight booking, freight unit, and freight order).
+ Creation for Consolidation of LCL Forwarding Orders
+ In this scenario, you consolidate multiple LCL forwarding orders (forwarding orders that have shipping type LCL) into one FCL freight booking. You create the FCL freight booking in one of the following ways:
+ In the transportation cockpit; you also assign freight units there.
+On the user interface for creating freight bookings, you assign freight units on the Items tab page (sea transportation) or the Capacity and Cargo tab page (air transportation).
+From the LCL forwarding order; you create an FCL freight booking on the Actual Route tab page by choosing Freight Document  Create. For more information, see Direct Creation of Freight Documents and Selection of Schedules.
+ Note
+The Items tab page replaces the Cargo Management tab page in the ocean freight booking. You can personalize your user interface in such a way that the system displays the old Cargo Management tab page.
+ Depending on the movement type of the FCL freight booking, you can create freight orders for pick-up and delivery (see Pick-up and Delivery Freight Orders).
+ If you have created the container, you can create a freight order from the sea freight booking for this container for the consolidated on-carriage (see Buyer's Consolidation).

@@ -1,0 +1,99 @@
+Advanced Shipping and Receiving (2025.002)
+
+Advanced Shipping and ReceivingAdvanced Shipping and Receiving
+Advanced Shipping and Receiving is an integrated, end-to-end process that allows users
+to send, receive, and transport products. It supports mixed and multi-warehouse scenarios
+within one freight order. It helps you, to coordinate the process steps from arrival of
+trucks at the gate to the final goods receipt in the warehouse. A truck that has posted
+arrival at a checkpoint can carry out both loading and unloading activities at a location,
+or it can deliver goods at several warehouses at the same location. The process is also
+supported for rail freight orders.
+Advanced Shipping and Receiving simplifies communication between the Transportation Management (TM), Extended
+Warehouse Management (EWM), Stock Room Management (STRM), Inventory Management and
+Physical Inventory (MM-IM), and Logistics Execution (LE) application components. You
+need Materials Management (MM) and Sales and Distribution (SD) to create
+transportation requirements.
+Communication is
+simplified by using a harmonized data model, by applying the EDIFACT standard to EDI
+messages, and by providing dedicated apps and expanding existing apps and RF
+transactions for shipping and receiving processes. Information moves freely between
+the components and allows users to gain insights into the status of the products
+during the process.
+Storage Location
+The freight order can contain both EWM-managed and
+IM-managed storage locations, for example at a production location, and the two
+storage locations can share a loading point. 
+In Advanced Shipping and Receiving you can integrate TM with the following warehouse
+management applications in the same system:
+Lean Warehouse Management
+You can use a very simple warehouse where
+inventory management takes place solely at storage location level. You
+need to create a place holder warehouse that ensures the document flow
+in TM.
+Stock Room Management
+You can use Stock Room Management for small
+warehouse operations and for warehouse operations with low
+complexity.
+Extended Warehouse Management
+You can use EWM for a
+flexible, automated support for processing various goods movements and
+for managing stocks in your warehouse complex.
+Integration Based on Freight Order
+The Advanced Shipping and Receiving process is based on the freight
+order and does not use the EWM transportation unit (TU) or the
+EWM
+vehicle.
+Both integration processes, integration based on the freight order or integration based on
+the EWM
+transportation unit, can run in parallel. For warehouse-driven outbound
+processes, you start in EWM.
+For information about restrictions, see SAP Note 3289977 .
+For information about the integration of TM with EWM
+based on the EWM TU and about possible system
+combinations, see Integration with Extended Warehouse Management and
+Integration Based on EWM Transportation Units. This integration is
+based on two objects: the TU on EWM-side and the freight order on TM-side.
+Consignment Orders
+In the Advanced Shipping and Receiving process you can use consignment orders to
+group transportation requirements based on certain criteria, such as the same
+source and destination location, the same delivery date/time, and the same
+business partner. You can create consignment orders using inbound messages as
+well as manually.
+For more information, see Consignment Order.
+Detailed Organization of Loading and Unloading
+Activities
+It is possible to deliver goods to or pick up goods from several warehouses at the same
+location.
+If you have a large warehouse with multiple loading or unloading points and several doors, and you use more than one application component for warehousing, you can
+organize your loading and unloading activities in detail, and decide which door, loading or unloading point can be used by which application
+component. A loading point or unloading point is defined in master data as a location and represents a group of doors where goods are delivered or
+picked up. This allows greater control over where trucks load or unload cargo.
+For more information, see Delivering Goods to Several Warehouses Within a Location
+and Assignment of STRM Doors to EWM Doors or Loading Points.
+Integration with decentralized Extended Warehouse Management
+Decentralized EWM and TM enables you to
+conduct transportation logistics solely on the basis of an outbound delivery.
+Decentralized EWM
+and TM is embedded
+in SAP S/4HANA. The
+arrangement requires integration between TM and EWM, and EWM integration with
+an ERP system in turn. You have the options of carrying out the outbound delivery
+process as either transport-driven or warehouse-driven.
+Customizing is required. For more information, see Advanced SR for Decentralized EWM and TM.
+More Information
+For a setup guide, see SAP note 3225241 .
+For best practice scenarios, see SAP note 3512117 .
+For a detailed end-to-end example process, see End-to-End Process (E2E) for Advanced Shipping and Receiving.
+For an overview about available features, see Overview of Features in Advanced Shipping and Receiving.
+For information about prerequisites, see Prerequisites for Advanced Shipping and Receiving.
+For information about logistics integration (such as, integration of orders,
+deliveries or scheduling agreements), see Logistics Integration.
+For information about EWM-specific topics in the Advanced Shipping and
+Receiving process, see Advanced Shipping and Receiving for Embedded EWM.
+For information about decentralized EWM-specific
+topics in the Advanced Shipping and Receiving process,
+see Advanced Shipping and Receiving for Decentralized EWM and TM
+For information about LE-specific topics in the Advanced Shipping and
+Receiving process, see Integration with Advanced Shipping and Receiving.
+For information about master data replication, see Master Data Replication.
+For more information about the freight booking process with Advanced Shipping and Receiving, see Ocean Freight Bookings for Shippers (Outbound) and Air Freight Bookings for Shippers (Outbound).

@@ -1,0 +1,85 @@
+ Understanding Strategic Freight Procurement 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Charges and Settlement in SAP S/4HANA Transportation Management / 
+ Understanding Strategic Freight Procurement 
+ ... / Home / Browse / Courses / Exploring Charges and Settlement in SAP S/4HANA Transportation Management / Understanding Strategic Freight Procurement 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Understanding Strategic Freight Procurement
+ Objective
+ After completing this lesson, you will be able to understand the Strategic Freight Procurement Process.
+ Strategic Freight Procurement Process
+ Strategic freight procurement (SFP) is tailored to support (mainly shippers) with the procurement of long-term transportation services for logistics service providers (LSPs) or carriers. However, LSPs can also use this scenario to procure transportation services from carriers while offering transportation services to clients.
+ Process Steps
+ The SFP process is divided into four steps that are depicted in the following figure:
+ Prepare RFQ: The shipper prepares the required procurement. There is no interaction with the carrier. Historic transportation is analyzed and used as a forecast for the next period. Once the need for procurement is determined, it is divided by the shipper into different scenarios according to the trade lane, commodity code, or transportation mode.
+ It is not necessary to use the SAP TM system for the first stage of the preparation work. You can use the legacy systems to analyze historic data, forecast transport volumes, and classify procurement needs.
+ The final task of the first step is the creation of a central document for the SFP process, the freight agreement master RFQ. All of the procurement needs and classifications are entered into the master RFQ.
+ Submit RFQ: The interaction with the carrier is started. The carriers assigned to the SFP process are added to the master RFQ. If necessary, the target business shares are assigned among them. If the optional approval is selected within the purchasing organization, the individual RFQs are created and sent for each carrier.
+ Evaluate responses and optimize: Once the carriers have responded to the RFQ, the responses are evaluated and compared. SAP TM supports the comparison by creating ranking lists and suggesting the optimal business shares. You can start negotiation rounds with the carriers at this stage.
+ Generate agreements: The optimal business shares and carriers can be awarded once they are selected for the next period. Freight agreements are generated by one-click freight agreement creation when the carriers are awarded in the SFP process. A freight agreement acts as the contract signed between the shipper and the carrier.
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

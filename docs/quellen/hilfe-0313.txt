@@ -1,0 +1,26 @@
+Selection Profile (2025.002)
+
+Selection ProfileSelection Profile
+Definition
+A user-specific grouping of business documents (that is, forwarding orders, freight units, and freight orders) that is taken into account during transportation planning.
+Use
+The system takes into account the settings that you make in the selection profile during manual planning, during VSR optimization, during planning in the background, and during carrier selection.
+Note
+You can define an authorization check for the change and usage requirements of each selection profile. You can configure the relevant settings using authorization object T_PRFSELID.
+Structure
+In the selection profile and in the assigned selection attributes, you define which business documents the system is to take into account as well as the maximum number of documents. You can assign the following selection attributes to a selection profile:
+Time-related selection attributes
+Here you define the demand horizon, for example (see Demand Horizon).
+Geographical selection attributes
+Here you define source and destination locations, for example.
+Additional selection attributes
+Here you define additional attributes for database queries (see Additional Selection Attributes).
+You can use your selection profile as follows:
+As a selection profile for freight units
+The system uses the profile to select freight units.
+As a selection for freight orders and freight bookings
+The system uses the profile to select existing freight orders and freight bookings that are to be taken into account in planning.
+This means that the selection of business documents made by the system depends on where and how you use your selection profile. For example, if, when calling the transportation cockpit, you specify your selection profile as a selection profile for freight units in your profile and layout set (see Use of Profile and Layout Sets), the system selects freight units. However, if you specify your selection profile as a selection profile for freight orders and freight bookings, the system selects freight orders and freight bookings.
+Note
+To define selection profiles, open the Create Selection Profile app on the launchpad.
+Note that the selection criteria in the geographical and additional selection attributes have an effect on performance.

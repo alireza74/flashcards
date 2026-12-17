@@ -1,0 +1,21 @@
+Tendering (2025.002)
+
+TenderingTendering
+Use
+You can use this function to perform tendering separately in the background, in other words, independently of carrier selection. This can be advantageous for reasons of performance and memory consumption. Moreover, you can use this function to control whether you want to only start tendering in the background and then publish it manually, or whether you want to start and publish the tendering in the background.
+If you want to execute tendering together with carrier selection in the background, you can use the relevant function for carrier selection. For more information, see Selection of Carriers.
+Integration
+For more information about the integration of this function into the overall background processing, see Background Processing.
+Prerequisites
+You have a set of freight orders stored in the system.
+The prerequisites for automatic tendering have been fulfilled. For more information, see Freight Tendering.
+You have optionally defined a selection profile. For more information see Selection Profile.
+Features
+You have the following options:
+Start Tendering
+When you start tendering, all released freight orders are given the status In Tendering. You can also define that the tendering plan is created and started automatically. When you start tendering manually, you have to manually set up and start the tendering plan after executing this function.
+Stop Active Tenderings
+You can define that freight orders that are already in the tendering process are canceled.
+Activities
+To use this function, you must run the program /SCMTMS/TOR_TENDERING_BATCH.
+The system processes the selected steps for the selected freight requests and saves the results.

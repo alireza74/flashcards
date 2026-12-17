@@ -1,0 +1,16 @@
+# Notiz T044 Enhancement Object anlegen
+
+EG = Enhancement Guide TM 9.x 3.3.2-3.3.3 (eg.txt Z. 1738-1858). U20 = Mandant 510, 10.12.2026.
+
+1. EG 3.3.2: Erster Schritt zum Erweitern eines Standard-TM-BO: Enhancement Object anlegen; zugeordnetes BO = Super Business Object. Kein Ersatz, keine Kopie, Container; zur Laufzeit Standard plus Erweiterungen. Korrekturen und Anpassungen des Standard-BO (Code, Metamodell) sind immer vorhanden.
+2. EG Schritte: (1) /BOBF/CUST_UI, BO wählen (Beispiel /SCMTMS/TOR); (2) Rechtsklick > Create Enhancement; (3) Wizard; (4) Continue; (5) Felder: Enhancement Name (z. B. ENH_TOR), Description (z. B. Enhancement Object for TOR BO), Namespace (z. B. Z, Kundennamensraum; steht vorn im technischen Namen), Prefix (optional, zwischen Namespace und Name; im Beispiel leer); (6) Vorschlag Technical Name ZENH_TOR, Constants Interface ZIF_ENH_TOR_C, beide änderbar; (7) festlegen (ja/nein), ob die Erweiterung weiter erweitert werden darf; (8) Back jederzeit, Complete legt an.
+3. EG 3.3.3 Implementierungsklassen: manche Erweiterungen brauchen eine Klasse mit der Logik; Wizard legt sie mit passendem Interface an, implementieren muss man manuell. Name sollte Namenskonventionen folgen; Wizard schlägt BOPF-konformen Namen vor. Vorhandene Klassen möglich, wenn sie das BOPF-Interface implementieren (z. B. /BOBF/IF_FRW_ACTION, /BOBF/IF_FRW_VALIDATION). Vorhandene Klasse wird nicht überschrieben.
+4. EG: Name der Erweiterung soll mit Namespace bzw. Prefix des Enhancement Object beginnen (Beispiel "ZENH_"), zur klaren Trennung z. B. zwischen Partnern. System trägt das vor; sinnvollen Namen ergänzen.
+5. EG: Beim Abschließen werden nötige Objekte generiert; neue Erweiterung im Entity Browser; Konstanten-Interface des Enhancement Object wird neu generiert und enthält eine eindeutige Konstante. Dort nur Konstanten der eigenen Erweiterungen; Standard-Konstanten im Standard-Konstanten-Interface.
+6. EG: Jede Erweiterung kann wieder gelöscht werden; zu jedem Create-Wizard gibt es einen Delete-Wizard, der Vorbedingungen prüft.
+7. EG: Jedes Enhancement Object hat ein eigenes Konstanten-Interface; Elemente von Erweiterungsknoten stehen dort, nicht im Standard-Interface; im Code muss man sie darüber ansprechen.
+8. U20 /BOBF/OBM_BO: ZENH_TOR existiert, Super-BO /SCMTMS/TOR, EXTENSION X, angelegt 22.03.2020. /BOBF/OBM_OBJ: Konstanten-Interface ZIF_ENH_TOR_C, EXTENDIBLE leer.
+9. U20 ZIF_ENH_TOR_C: SC_BO_KEY, SC_BO_NAME 'ZENH_TOR'; SC_DETERMINATION u. a. ROOT ZTM_TOR_DEL_UPD, STOP YTM_DET_CUST_FIELDS, ZDET_STOP_SEQ, ITEM_TR DET_HRO_LOKATIONS_ID; SC_VALIDATION STOP ZENH_V_DEL_STOP, ZENH_V_LOAD_TIME_TO_TRANSTIME. Zusätzlich SC_NODE_ATTRIBUTE mit Attributnamen der Knoten (auch Standardattribute wie TOR_ID und Erweiterungsfelder wie ZZ_HRO_KUND_NUMBER).
+10. U20: Interfaces /BOBF/IF_FRW_ACTION ("Interface for an Action"), /BOBF/IF_FRW_VALIDATION, /BOBF/IF_FRW_DETERMINATION, /BOBF/IF_FRW_QUERY im Paket /BOBF/FRAMEWORK.
+
+Nicht aufgenommen: Inhalt Delete-Wizard (nur Satz im EG); warum SC_NODE_ATTRIBUTE auch Standardattribute enthält (nicht geklärt); Bedeutung Feld EXTENDIBLE leer bei ZENH_TOR für Schritt 7 (plausibel "nein", nicht am Wizard geprüft -> nur als Feldwert genannt); Prefix-Beispiele.

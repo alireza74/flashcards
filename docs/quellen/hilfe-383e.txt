@@ -1,0 +1,50 @@
+Consideration of Scheduling Constraints (2025.002)
+
+Consideration of Scheduling ConstraintsConsideration of Scheduling Constraints
+Use
+You can use this function to consider additional constraints during scheduling. This allows the system to extend the trip durations in transportation plans so that a driver can take their required breaks.Note
+The system considers scheduling constraints both during scheduling and during vehicle scheduling and routing (VSR) optimization. However, it does not consider scheduling constraints during scheduling if you are using the scheduling strategy Scheduling (Embedded).
+Example
+A truck would require two days for a trip from the east coast to the west coast of the United States. However, since the driver must take breaks along the way, a longer trip duration must be scheduled.
+Note
+No legal regulations are delivered with this function.
+The aim of this function is not to map legal regulations. It only allows the system to extend the trip durations in transportation plans that give the driver a sufficient buffer and allow them to take the required breaks.
+This function only applies for vehicle resources. Passive vehicle resources and schedules are not supported.
+Recommendation
+We recommend that you define driving and working constraint profiles instead of scheduling constraints. While the scheduling constraints can lead to longer travel or waiting times, which are hard to understand, the advantage of driving and working constraint profiles is that rests of a certain duration are scheduled without interruption and that these rests can be displayed on the user interface. Further, scheduling constraints are no longer supported by embedded scheduling. For more information, see Considering Driving Time and Working Hours Constraints.
+Prerequisites
+You have defined constraints for scheduling in Customizing. These constraints represent your rules. You combine several constraints in one set. You can assign this set to one or more means of transport. For more information, see Customizing for Transportation Management under Planning  General Settings  Define Scheduling Constraints.
+In the scheduling settings of your planning profile, you have indicated in the Consider Time Constraints field that scheduling constraints are to be considered. In your transportation cockpit session, you can overrule this setting in the Change Planning Settings dialog box.
+You have defined the duration of the activities:
+Transportation
+You define this duration in the transportation lane. To do so, on the SAP Easy Access screen, choose Transportation Management  Master Data  Transportation Network  Define Transportation Lane.
+Loading/Unloading
+You define this duration in the scheduling settings of your planning profile. Open the Edit Scheduling Settings app on the launchpad. For more information, see Loading and Unloading Durations.
+Coupling/Uncoupling
+You define this duration in Customizing. For more information, see Customizing for Transportation Management under Master Data  Resources  Define Coupling/Uncoupling Duration.
+Features
+Constraints
+Fixed constraint
+For fixed constraints, you define the exact start time of the rule.
+Example
+Example 1: You want to specify that a driver is not to work more than 10 hours per day. In Customizing, you first define an activity group "Work". You define work as driving, coupling, and uncoupling. You therefore assign the activity types "transport" and "coupling/uncoupling" to your activity group. If a transportation plan consists of more than 11 hours per day, the system extends it to the next day by adding an additional duration to an activity or pushing it between activities.
+Example 2: You want to specify that a driver may only spend a maximum of 8 hours behind the wheel. In this case, you define an activity group "steering" in Customizing and assign the activity type "transportation". If the transportation plan takes longer than 8 hours per day, the system extends it to the next day by adding an additional duration to an activity or pushing it between activities.
+Rolling constraint
+For rolling constraints, you do not define a start time of the rule. This means that the rule must be valid at any given time on the time axis.
+Example
+You specify that a truck may drive a maximum of 4 hours within 5 hours. However, you do not define when these 5 hours begin. This rule must therefore be valid for any 5-hour segment on the time axis. If an activity takes longer, the system also extends the transportation plan here.
+Note
+The fulfillment of scheduling constraints does not necessarily lead to a connected break per rule.
+For example, you have planned two freight units with two delivery locations. You have also defined a scheduling constraint that allows a maximum travel time of eight hours within 24 hours. If there are opening hours that lead to a wait time of one hour before delivery of the first goods, this hour can be reused as a break. Therefore, the trip from the start location to the first delivery location is extended by one hour. In addition, a break of 15 hours is added on the return trip from the second delivery location. This is sufficient to fulfill the constraint that requires a non-travel time of 16 hours within 24 hours.
+You can define multiple fixed and rolling constraints. The scheduled additional duration can be used to fulfill several constraints. If there is idle time between activities, this time is also used to adhere to rest periods.
+Example
+Example 1: You have defined two scheduling constraints:Constraint 1: A maximum of four hours and 30 minutes of working time is permitted within five hours.
+Constraint 2: A maximum of eight hours of working time is permitted within 24 hours.
+This results in a transportation plan in which 30 more minutes are scheduled after four and a half hours of travel. After another three and a half hours, an additional 15 hours and 30 minutes are scheduled.
+Example 2: You have specified in Customizing that a truck may drive a maximum of eight hours per day. Now the system is to schedule an activity with 10 hours. In this case, the system extends the transportation plan. This means it schedules eight hours on the first day, shifts an additional activity duration for the rest of the day, and schedules the remaining two hours on the following day.
+Example 3: In Customizing, you have specified that only eight hours may be planned for activities per day. The system is now to schedule two activities of a freight order, each of five hours. In this case, the system schedules the first activity on the first day. It schedules the second activity with three hours on the first day, and it moves the remaining two hours to the next day.
+You cannot tell in the system when exactly the additional duration was inserted. You can only see that the activities took longer than the durations that you defined.
+Consideration of Context
+The system considers the constraints for the scheduling per resource, not per freight order. Freight orders that are determined as context (and are not explicitly included in the scheduling or VSR optimization run) as well as fixed freight orders are ignored in any case during the determination of the new transportation plan.
+Example
+The system schedules two freight orders for one truck, each with six hours, one after the other. You have specified in Customizing that the truck may drive a maximum of eight hours per day. In this case, the system extends the second freight order, that is, it adds an additional duration. If the first freight order was determined as context, however, the system does not extend the second freight order.

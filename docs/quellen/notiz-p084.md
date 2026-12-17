@@ -1,0 +1,21 @@
+# Notiz P084 RFQ Master fuer Frachtvereinbarungen (11.12.2026)
+
+Quellen: `s4tm3-u6-l2.txt` (S4TM3 U6 L2 preparing-freight-agreement-rfq-master); Fiori-Pfad und Carrier-Regeln aus `s4tm3-u6-l3.txt` (U6 L3).
+
+1. SAP-Analytics-Werkzeuge koennen historische Transportmengen fuer die Bedarfsermittlung auswerten. (L2)
+2. TM-Analytics: Overview Pages (OVP) mit KPIs, je Bereich z. B. Freight Booking, Freight Order, Tendering, Business Share Analysis, Allocation Analysis. (L2)
+3. CDS-Views speisen die Overview Pages (eine oder mehrere je OVP). (L2)
+4. Je Fiori-ID des Analytics-Bereichs muss der OData-Service im Gateway aktiviert sein; Listen in der SAP-Hilfe unter "Analytics". (L2)
+5. Analyse/Prognose ist nicht mit dem Master RFQ verknuepft; Analytics fuer SFP nicht Pflicht. (L2)
+6. Master RFQ: alle Bedarfe und Klassifizierungen, beteiligte Frachtfuehrer; aehnelt einem Freight Agreement; enthaelt Gueltigkeitszeitraum des kuenftigen Agreements. (L2)
+7. Nach Zuordnung von Frachtfuehrern und Positionen Genehmigung durch den Leiter der Einkaufsorganisation; Approval-Workflow integriert; nach Genehmigung Einzel-RFQs je Frachtfuehrer. (L2)
+8. Anlegen auf 4 Wegen: aus bestehendem Freight Agreement (periodisch gleiche Trade Lanes), aus Vorlagen, neu, Kopie eines bestehenden RFQ. (L2)
+9. Versionierung: neue Version jederzeit, Kopie der aktuellen, Versionszaehler +1; Uebersicht im Reiter Versions; angezeigte/bearbeitete Version erscheint dort nicht. (L2)
+10. Verhandlungsrunden: Follow up > Create Negotiation Round; RFQ erneut an Frachtfuehrer; Zaehler in den allgemeinen Daten +1. (L2)
+11. Kopf: Valid-From/Valid-To = Gueltigkeit des kuenftigen Freight Agreements; RFQ Response Deadline = Antwortfrist; Carrier KPI Profile = welche KPIs im Carrier-Fact-Sheet. (L2)
+12. Master RFQ fuer mehrere Einkaufsorganisationen und Frachtfuehrer; Kennzeichen Incumbent fuer bisherige Frachtfuehrer. (L2)
+13. Positionen: Frachtfuehrer aus dem Kopf kopiert, auf Positionsebene loeschbar; Reiter Trade Lanes (Logik wie bei Freight Agreements); Reiter Capacities (verschiedene Dimensionen, Seefracht meist TEU); Reiter Commodity Code; Notes, Attachments. (L2)
+14. Capacity driver: Dimensionen fuer Kapazitaetsbedarf; sind Skalen der Rate Table als Capacity Driver markiert, wird der Bedarf fuer alle relevanten Kombinationen der Skalenpositionen angegeben. Capacity dimension: Dimension fuer die Bedarfseingabe je Position. (L2)
+15. Frachtfuehrer nur im Kopf hinzufuegbar, nicht auf einer einzelnen Position; auf Positionsebene nur loeschen. (L3)
+16. Aus Freight Agreement angelegt: dessen Frachtfuehrer als Incumbent markiert; fuer spaetere Optimizer-Bewertung vorzuziehen. (L3)
+17. Fiori: Contract Management > Create Freight Agreement RFQ Master. (L3)

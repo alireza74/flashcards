@@ -1,0 +1,417 @@
+Gantt Chart for Transportation Planning (2025.002)
+
+Gantt Chart for Transportation PlanningGantt Chart for Transportation Planning
+Use
+The Gantt chart provides a visual platform for performing transportation planning.
+With an intuitive and graphical user interface, the Gantt chart enables you to
+perform transportation planning visually, interactively, and more efficiently.
+Prerequisites
+You have defined the following for the Gantt chart:
+Color schemes and patterns
+Label schemes and tooltips
+Fields and field lists
+Hierarchies, views, and layouts
+For more information, see Customizing for Transportation
+Management under Basic Functions  Gantt Chart.
+Features
+The Gantt chart has the following features:
+Transparent availability of resources and drivers
+The chart panel presents you with an overview of the availability of vehicle
+resources, handling resources, and drivers over time. For example, different
+colors indicate whether a truck has a document assigned to it, or whether it
+is traveling, in downtime, or in non-working time. You can also check
+whether a handling resource is available or in downtime at a location and if
+a drivers is available or if he is absent. Not
+just handling resources, you can use the Operating Time Calendar hierarchy
+to visualize the operating time configured for a specific location. The
+Operating Time Calendar displays the non-working times and activities
+occurring in that location. These activities are: loading, unloading,
+prepare, and finalize. The hierarchy also displays the overlaps of loading
+activities.
+For more detailed information on how to enable operating times in Gantt
+Chart, see SAP Note 2671572 
+Visibility of utilization of resources
+You can display the level of consumed capacity of a vehicle resource at a
+specific point in time by choosing . The system displays the utilization curve of the selected vehicle
+resource in the chart panel. The tooltip along the utilization curve
+displays the loading utilization of a vehicle resource in terms of volume,
+weight, alternative quantity, or normalized
+quantity, depending on your
+settings in Customizing. The tooltip along the utilization line of a
+handling resource presents you with information on the available capacity,
+required capacity, and over-capacity of this handling resource at a specific
+point in time. By choosing , you can display loading or unloading activities that are planned
+for a handling resource at different times.
+Option to display or hide document separators in the Gantt chart
+The Gantt chart presents you with document separators indicating the precise
+document start and document end. Document separators are shown as square
+brackets (“[]”) with the left square bracket (“[”) representing
+the document start and the right square bracket (“]”) representing the
+document end.
+You can choose to display or hide document separators in the Gantt chart by
+selecting the corresponding checkbox in the legend area.
+Document separators apply to the following types of resources: 
+truck
+trailer
+driver
+locomotive
+railcar
+container
+For more detailed information on how to enable document separators, see SAP
+Note 2502946 
+Option to display or hide time windows in the
+Gantt chart
+The Gantt chart presents you with time windows indicating when
+goods are to be picked up and delivered. In the Gantt chart, time windows
+are shown as dotted lines and solid lines. You can choose to display the
+time windows by using the corresponding checkboxes in the legend
+area.
+For more detailed information on how to enable document
+separators, see SAP Note
+2502910 
+Option to display and solve warnings in the Gantt chart
+The Gantt chart presents you with warnings such as the Missing
+Stage warning or the Incorrect Driver
+Assignment warning that are indicated by a warning icon. You
+can solve a warning using the context menu. You can choose to display or
+hide this type of warning in the Gantt chart by selecting the respective
+checkboxes in the legend. The legend area
+also displays the number of warnings for each warning type. Moreover, the
+number is dynamically updated once a warning of a certain type is solved or generated.
+Besides of the legend area, the
+Number of Warnings column in the table area
+presents you the total number of warnings on each row in a real-time manner.
+You can also deselect a certain warning type in the legend area so that
+warnings of that type are not considered when calculating the total
+number.
+Insights into planning and execution status of documents and transportation
+activities
+If you transfer event-related data from Event Management to Transportation
+Management, you can gain real-time insights into the planning status and
+execution status of the documents and transportation activities in the chart
+panel. The statuses of documents and activities are presented in predefined
+colors and patterns, as described in the legend.
+Note that the Gantt chart automatically
+hides a legend item in the legend area if no corresponding documents or
+activities are shown in the chart
+area.
+Flexible and dynamic switch between different views
+You can switch between a single view and a dual view (with its horizontal and
+vertical versions). In the chart panel of each view, you have the option to
+switch between a document view and an activity view. The dropdown lists and
+the related pushbuttons in the toolbar enable you to switch dynamically
+between views and hierarchies that are pre-defined in Customizing. For
+example, in a horizontal dual view, you can choose to display freight orders
+in the upper view and trucks in the lower view, so that you can assign
+unplanned freight orders to trucks using drag and drop.
+View all objects with one click
+Bird Eye provides you with the capability to have a panoramic view of all
+objects with one simple click. With this feature turned on, the system
+intelligently adjusts the zoom rate so that all items are displayed on the
+chart without a need to move the horizontal scroll bar. 
+This feature can be implemented on all rows or just on visible rows, which
+can be configured in Gantt Chart Customizing. For more information, see SAP
+Note 2671506 
+You can also use the Bird Eye feature on a specific row using the
+Bird Eye on Row context menu. In this case, the
+zoom level will be adjusted to fit all objects on that row.
+Personalize table area appearance
+You can
+personalize the appearance of the table area with the following options:
+Display or hide a column
+Modify the column sequence
+Adjust the column width
+Moreover, you can save all personalization settings as a variant so
+that the table area is presented with the saved settings for the next time
+you load the Gantt chart.
+Configurable visualization of notifications
+You can define the color and height of a certain type of notifications in the
+Gantt chart. Moreover, you can configure when to display the following types
+of notifications by specifying a utilization range value of vehicle
+resources: 
+Empty run
+Low utilization
+Overcapacity
+Interactive planning in the Gantt chart
+Drag and drop
+You can use drag and drop to perform planning in the Gantt chart. For
+example, you can assign documents to resources, change the location
+sequence of a document, and perform reassignments by using drag and
+drop in the chart panel. 
+To use resources more efficiently, you can simultaneously drag
+multiple capacity documents and then drop them to another one. For
+example, if you drag two freight orders and drop them to another
+one, the freight units previously assigned to the orders being
+dragged will be assigned to the order where you drop them.
+Additionally, you can perform cross-type drag and drop. For example,
+you can drag two ocean freight bookings and drop them to an air
+freight booking if needed.
+You can perform drag and drop
+operations in the following modes:
+Assign and schedule based on drop time (default)
+In this mode, the start time and end time of the object you
+drag and drop is determined by the position where you drop
+it. If you drag a document and drop it very close to another
+one, the system will automatically move the document you
+dropped right after or right before the other document.
+Assign and schedule based on original time
+In this mode, you explicitly keep the original start time and
+end time of a freight unit or freight order when you drag
+and drop it to a resource. This mode makes sure that the
+schedule of the object you drag and drop remains intact
+while the default mode may cause a discrepancy in the
+timeline even if you try to avoid it.
+This mode is typically used in a scenario where you want to
+assign a scheduled order to a vehicle resource, such as a
+driver or a truck. In this scenario, you usually want to
+keep the schedule of the order.
+For more information on drag and drop options, see Activities.
+Attribute-based planning
+In attribute-based planning, loading and unloading activities are
+color-coded to differentiate one freight unit from another. For
+example, the loading activities for freight units carrying chemical
+products and those for freight units carrying foods are in different
+colors. This helps you efficiently group or split freight units
+based on their visual appearances and thus generate optimized
+transportation plans from a holistic view. 
+For more information about how to enable attribute-based planning,
+see SAP Note 2671540 .
+Hyperlink and context menu
+In the selection panel, the hyperlink allows you to navigate directly
+to the detailed screen of the selected item. In the chart panel, you
+can double-click a document or an activity of a document to go to
+the detailed screen of the document. Alternatively, you can use the
+Show Document or Show
+Resource context menu in the chart panel to display
+the details of a document or a resource. The context menu in the
+chart panel offers you options that provide easy navigation in a
+row, such as Jump to First and
+Jump to Last. There are also context
+menus that allow you to remove an assignment, split or merge freight
+unit stages, insert or remove a location, assign or unassign a
+driver, and solve warnings. Moreover, you
+can use the Assign Schedule context menu to
+plan a freight unit or a container unit. This feature enables you to
+assign a freight unit or container unit to a scheduled flight,
+voyage, road trip, or rail trip that you have found by search. This
+feature also plans loading and unloading activities for the freight
+unit or container unit. For example, in air freight bookings and
+ocean freight bookings, the loading time and the unloading time are
+set to the cutoff time and the available time in the
+schedule.
+Quick view
+Gantt Chart presents a quick view page for both objects in the table
+area and in the chart area if you hover the mouse over an object for
+about one second or more. The quick view page displays basic
+information on the object. Take the railcar unit as an example - the
+quick view page displays the following information:
+Source Location
+Destination Location
+Departure Date
+Arrival Date
+Resource Capacity
+Remaining Capacity
+Equipment Type
+Hyperlinks on the quick view page enable you to perform various
+operations depending on its type. For example:
+You can click the Location hyperlink to navigate to the
+details page of a location. 
+You can click the Show on Map hyperlink to display the
+object on the Map. 
+You can also click the Email hyperlink to launch an email
+program.
+For more information about how to configure quick view, see SAP Note
+2671529 .
+Selection of items in the Gantt chart
+In the chart panel, you can select two or more items using the
+CTRL key. You can also select all items in a row by
+choosing the Select All context menu. If you
+select one document or activity that appears more than once in
+multiple rows of the Gantt chart, the system automatically selects
+the same document or activity in all rows. In a dual view, selection
+in one view does not influence selection in the other view, and you
+can select items in both views at the same time.
+Editable fields for capacity documents
+You can edit certain fields for a capacity document directly in the
+table area of a Gantt chart without needing to open the capacity
+document. Further , depending on how you update the field, the Gantt
+chart dynamically updates the corresponding row in the chart area to
+reflect the change. For certain fields, you can also specify their
+value using search results.
+The following table lists the fields that can be edited directly in
+Gantt charts.
+Capacity Document 
+Editable Field
+ | Road freight order
+ | Departure date
+ | Departure time
+ | Arrival date
+ | Arrival time
+ | Carrier
+ | Means of Transport
+ | Vehicle
+ | Freight booking
+ | Departure date
+ | Departure time
+ | Carrier
+ | Means of Transport
+ | Airline code (air booking only)
+ | Flight number (air booking only)
+ | Voyage ID (ocean booking only)
+ | Train number (rail freight booking only)
+ | Vessel (ocean booking only)
+ | Availability date
+ | Availability time
+ | Cargo Cut off date
+ | Cargo Cut off time
+ | Trailer Unit / Container Unit / Railcar
+Unit
+ | Departure date
+ | Departure time
+ | Carrier
+ | Trailer/Railcar/Container
+ | Train number (railcar unit only)
+ | Equipment Type (container unit only)
+ | Equipment Group (container unit only)
+ | Means of Transport
+For more detailed information on how to enable editable fields for
+capacity documents, see SAP Note 2502783 
+Integration with the transportation cockpit
+The Gantt chart, integrated into the transportation cockpit, interacts well
+with other existing functions. For example, you can select one or more
+freight units in the freight unit list, and a resource in the Gantt chart,
+and then choose Plan Selected Items to assign the
+selected freight units to the resource. You can also update maps, generate
+transportation proposals, and run optimizer planning for the selected items
+in the Gantt chart and in the lists and hierarchies of the transportation
+cockpit.
+If you enable the Smart Add function, any capacity documents or requirement
+documents that have been selected in other UIBBs, for example the freight
+units list, in the Transportation Cockpit are automatically visualized in
+the Gantt chart. Furthermore, the Gantt chart also displays the objects
+related to those selected documents. For example, if a freight unit is
+selected in the freight units list, in addition to the freight unit itself,
+the Gantt chart also displays the freight order related to the freight unit
+and the vehicle resource assigned to the freight order. If the vehicle
+resource has other freight orders assigned, those freight orders are also
+displayed. This function also works in a multi-window environment.Note
+If you enable the Smart Add function, the Gantt chart does
+not show any shapes until you select one or more items in
+other UIBBs. This makes it very likely that the Gantt chart
+shows nothing when the cockpit is initially loaded as no
+items are selected in any UIBBs at that time.
+If you enable the Smart Add function, you can specify the
+selection behavior:
+Selection on the Gantt chart overrules the
+selection on the transportation cockpit by
+document or resource type only.
+Selection on the Gantt chart overrules the
+selection on the transportation cockpit
+completely.
+For more information about the Smart Add function, see SAP Note
+2671518 .
+Configurable visual appearance and layout
+You can define color schemes and patterns, field lists, hierarchies, views,
+and layouts for the Gantt chart. For more information, see Customizing for
+Transportation Management under Basic Functions  Gantt Chart.
+Activities
+You can perform the following planning operations in the activity view of the chart
+panel in the Gantt chart using drag and drop:
+You can assign an unplanned trailer unit stage to a road freight order by
+dragging the travel activity of the unplanned trailer unit stage and
+dropping it on the travel activity of the road freight order.
+You can change the location sequence including source or destination location
+of a document by dragging one travel activity and dropping it on another
+travel activity. Alternatively, you can change the location sequence of a
+document by dragging a loading or unloading activity and dropping it on a
+travel activity.
+You can reschedule a document by dragging any activity of the document and
+dropping it on the desired time in the chart panel.
+You can couple a truck and a trailer by dragging the travel activity of the
+trailer unit and dropping it on the travel activity of the road freight
+order.
+In a multi-pick scenario, you can change the sequence of loading locations in
+a document by dragging the loading activity at one location and dropping it
+on a travel activity.
+In a multi-drop scenario, you can change the sequence of unloading locations
+in a document by dragging the unloading activity at one location and
+dropping it on a travel activity.
+You can reassign freight units from one road freight order to another by
+dragging the loading or unloading activity of one road freight order and
+dropping it on a travel activity, loading activity, or unloading activity of
+another freight order.
+Note
+By dragging the loading or unloading activity of one road freight order,
+you remove all the loaded or unloaded freight units.
+You can move a location from one road freight order to another, including any
+freight units that are planned to be transported from or to this location.
+You do this by dragging the loading or unloading activity of one road
+freight order and dropping it on a travel activity, loading activity, or
+unloading activity of another freight order. The location and the freight
+units are then deleted from the original road freight order.
+You can reassign the resource of one or more documents by dragging one travel
+activity of the document and dropping it on the chart panel of another
+resource.
+Note
+In this case, you can drop the travel activity on the chart panel of a
+resource in the document view.
+You can create a trailer unit and couple it to an existing road freight order
+by dragging a travel activity of the road freight order and dropping it on
+the chart panel of the trailer.
+Note
+In this case, you can drop the travel activity on the chart panel of a
+resource in the document view.
+You can create a trailer unit and assign a freight unit by dragging a travel
+activity of the freight unit and dropping it on the chart panel of the
+trailer.
+You can create a freight order and assign a freight unit by dragging a travel
+activity of the freight unit and dropping it on the chart panel of the
+truck.
+You can reassign one or more freight units by dragging the travel activities
+of the freight units and dropping them on the chart panel of another
+document.
+You can assign one or more transportation stages of a road freight order to a
+driver by dragging the travel activity of the transportation stages and
+dropping them on the chart panel of a driver.
+Note
+This function is only available for drivers who are to be assigned to
+road freight orders per transportation stage.
+You can perform the following planning operations in the document view of the chart
+panel in the Gantt chart using drag and drop:
+You can assign an unplanned trailer unit stage to a road freight order by
+dragging the unplanned trailer unit stage and dropping it on the road
+freight order.
+You can reschedule a document by dragging that document and dropping it on
+the desired time in the chart panel.
+You can reassign the resource of one or more documents by dragging a document
+and dropping it on the chart panel of another resource.
+You can reschedule a document by dragging it and dropping it on another
+position in the chart panel of the same resource or driver.
+You can create a trailer unit and couple it to an existing road freight order
+by dragging a road freight order and dropping it on a trailer.
+You can create a trailer unit and assign a freight unit by dragging a freight
+unit and dropping it on the chart panel of the trailer.
+You can create a freight order and assign a freight unit by dragging a
+freight unit and dropping it on the chart panel of the truck.
+You can reassign one or more freight units by dragging the freight units and
+dropping them on the chart panel of another document.
+You can reassign the driver of one or more road freight orders by dragging
+the freight orders and dropping them on the chart panel of the new driver to
+be assigned to these freight orders.
+Note
+This function is only available for single drivers who are assigned to
+entire freight orders.
+You can create a road freight order with a driver already assigned to it by
+dragging freight units or trailer units and dropping them on the chart panel
+of the driver.
+Note
+This function is only available for drivers who are assigned to a
+particular truck by default.
+Additionally, in the context menu, you can insert locations to and remove locations
+from trailer units, freight orders, and freight units. You can also use default
+routes for the transport of trailer units and freight units. For more information on
+default routes, see Use
+of Default Routes in VSR Optimization.
+More Information
+Overview of the Gantt
+Chart Functions

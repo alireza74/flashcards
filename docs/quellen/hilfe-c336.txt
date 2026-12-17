@@ -1,0 +1,54 @@
+Tendering (2025.002)
+
+TenderingTendering
+ Use
+For a freight order, you can use this process to send out freight requests for quotation (freight
+RFQs) to one or more carriers, according to a tendering plan.
+ You can use a freight RFQ tendering process to send out one or more freight RFQs. You can send the freight RFQs manually, or enable the system to send them out automatically.
+ You can also use a direct tendering process to send a road freight order (road FO) or ocean
+freight booking (ocean FB) directly to a specified
+carrier without creating a freight RFQ. Carriers
+can confirm or reject the road FOs or ocean FBs.
+Unlike the freight RFQ process, the system
+generally awards a carrier if they don't reject
+the road FO or ocean FB within a given time
+limit.
+ Direct tendering can be created and started manually by the user, or automatically by the system.
+ Note
+You can use only the direct tendering process for ocean freight
+bookings.
+The related subcontracting process must not be in In
+Tendering status.
+For more information on statuses, see Statuses of Business Documents.
+ Prerequisites
+You've defined the specific settings for freight order or freight booking type and tendering in
+Customizing for Transportation Management.
+You've set up a consistent tendering plan.
+ Process
+To plan and publish a new automatic tendering process, on the Edit screen
+of a freight order or freight booking, choose the
+Subcontracting pushbutton,
+and select Automatic
+Tendering.
+Note
+When you start the tendering process, the subcontracting process is at In Tendering status.
+If you want to start the process manually, you must perform the following tasks:
+Identify the FO or FB that you want to tender.
+Enter the name of the tendering manager.
+If you select a tendering profile on the popup screen, the system uses it directly in the tendering plan.
+Set up one or more tendering steps in the tendering plan. You can define attributes in each tendering step, including the following attributes:
+Tendering type
+You want the carrier to formally respond
+Response time
+Absolute price limit
+Price details
+Visibility settings
+One or more carriers
+You can enable the system to propose suitable carriers, a price limit, and visibility settings. For more information, see Creation of a Tendering Plan.
+You can save the tendering plan as a tendering profile that you can use for tendering processes in the future.
+For your freight order, publish the first freight RFQ or all freight RFQs, depending on the
+tendering type you've selected for your tendering step.
+The tendering process runs automatically if you've performed the following tasks:
+Set up the system and Customizing settings for automatic processing
+The system determines a tendering profile automatically, according to your Customizing settings.
+Scheduled the /SCMTMS/TEND_CONT_PROCESS report to run regularly

@@ -1,0 +1,128 @@
+ Managing Charge Calculation Master Data 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Charges and Settlement in SAP S/4HANA Transportation Management / 
+ Managing Charge Calculation Master Data 
+ ... / Home / Browse / Courses / Exploring Charges and Settlement in SAP S/4HANA Transportation Management / Managing Charge Calculation Master Data 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Managing Charge Calculation Master Data
+ Objective
+ After completing this lesson, you will be able to describe the Charge Calculation Process and Master Data.
+ Charge Calculations
+ This course focuses on the following:
+ Master data for charge calculation
+ Charge calculation
+ Freight settlement processes
+ The focus of this course is on the buying side only. Charge calculation and settlement related to forwarding orders (the selling side) are not covered.
+ Transportation Charge Management Solution Overview
+ Examples of Possible Scenarios
+ A shipper sends a request to a carrier for a quotation to send a product from a distribution center to a customer.
+ An LSP receives a booking request to transport a container from one port to another.
+ A shipper sends a request to a carrier to move a product from the manufacturing plant to a distribution center.
+ A shipper sends a service request to a service provider to execute transport-related service tasks (value-added services), such as container cleaning and customs handling.
+ The charge is determined based on conditions in the business rules framework, charge calculation master data, and configuration items.
+ The calculated charge is sent back to the requesting document.
+ Charge calculation also provides information on the charge type, charge category, or subcategory so that the receiving accounting processes can determine the organizational unit, cost, or revenue receivers and the general ledger account.
+ The transportation charge calculation process determines the freight charge for a given transportation scenario.
+ Note
+ Scenarios related to LSPs are not detailed in this course.
+ Charge Requests
+ The calculated charge request can come from the following SAP TM documents:
+ Freight order
+ Freight booking
+ Service order
+ Dispute
+ Freight agreement RFQ
+ Forwarding quotation
+ Forwarding order
+ Forwarding settlement document
+ Freight settlement document
+ Master Data Structure
+ Charge Management Master Data
+ The system calculates transportation charges based on the following master data in Charge Management:
+ Scale template A scale template can be used to create the scale easily.
+ Scale A scale is a dimension of a rate table.
+ Rate table A rate is a price for a certain transportation service that is only valid for the period as defined by its validity. A rate is listed in a rate table. This is where the freight rates are maintained based on the scale specifications.
+ Charge types The charge type describes a specific charge. For example, Haul (Haulage), BAF (Bunker Adjustment Factor) or FSC (Fuel Surcharge).
+ Calculation sheet The charge calculation sheet is a hierarchical table used to calculate transportation charges. It combines the charge types permitted for a document and the sequence in which the system takes these charge types into account during the calculation.
+ Freight agreement A freight agreement describes the contractual relationship between the freight service provider (or customer) and the requesting organizational unit. It contains payment terms, limits, validity period, and valid calculation sheets. Information such as organizational unit, contracting parties, or conditions can be specified.
+ Business Example: Road-Sea-Road
+ In this scenario, a full container load is being sent via road-sea freight. In SAP SD, a sales order for the entire move is created. On save of the sales order the system automatically builds a freight unit for this move. The freight unit is then shown in the respective SAP TM planning area. The planner decides the routing for the container move, hence creating stages in the freight unit. Each stage of the freight unit is then planned separately:
+ Road-Sea Freight Example: Freight Unit Stages
+ Stage
+ Description
+ Precarriage
+ Truck move from shipper origin (Denver) to port (Newark)
+ Main carriage
+ Vessel move from POL (port of loading) (Newark) to POD (Port of Destination) (Rotterdam)
+ On-carriage
+ Truck move from port (Rotterdam) to customer unloading location (Cologne)
+ Two freight orders are created: one for the precarriage stage (Denver to Newark) and one for the on-carriage stage (Rotterdam to Cologne). The amount calculated for these stages is used to pay the carrier.
+ A freight booking is also created for the main carriage stage (Newark to Rotterdam). The amount calculated for this stage is used to pay the ocean carrier.
+ Example Calculation for the Freight Booking
+ This example demonstrates how the system calculates the charge for the transport of the container from Newark to Rotterdam via ocean freight based on the master data.
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

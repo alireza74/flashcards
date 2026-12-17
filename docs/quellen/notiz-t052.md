@@ -1,0 +1,21 @@
+# Notiz T052 Eigene Determination
+
+EG = Enhancement Guide TM 9.x 3.3.10 (eg.txt Z. 2299-2506, Aenderungshistorie Z. 298-303). U20 = Mandant 510, 10.12.2026.
+
+1. EG: Determination berechnet v. a. Daten, die aus anderen Attributen ableitbar sind; bestimmende und bestimmte Attribute im selben oder in verschiedenen Knoten. Auch Werte ohne Abhaengigkeit, die beim Anlegen/Aendern automatisch zu setzen sind, z. B. IDs.
+2. EG: Determination ist einem BO-Knoten zugeordnet, beschreibt interne aendernde Logik, laeuft automatisch, sobald die Triggerbedingung erfuellt ist; wann die Bedingung geprueft wird, haengt vom Muster ab. Aenderungen: Anlegen, Aendern, Loeschen oder Laden von Instanzen.
+3. EG: Bei mehreren faelligen Determinations zaehlen Abhaengigkeiten: Vorgaenger (predecessor) oder Nachfolger (successor).
+4. EG Muster A After Modify: Bedingung am Ende jedes Modify-Roundtrips (ein Modify-Core-Service-Aufruf) und nach jeder Action geprueft. Fuer sofortige Reaktion; bei zeitaufwendiger Logik ohne Sofortbedarf Before Save empfohlen. Beispiel: neues ITEM der Freight Order -> Gesamtmenge an der Root sofort neu.
+5. EG Muster B Before Save: Bedingung beim Sichern der Transaktion geprueft, ueber alle Aenderungen der Transaktion; scheitert das Sichern, kann sie mehrfach laufen; fuer zeitaufwendige Logik empfohlen. Beispiel: XML je geaenderter Rechnung einmal vor dem Sichern.
+6. EG Muster C After Loading: fuellt transiente Attribute persistenter Knoten; laeuft vor dem ersten Zugriff auf ein transientes Attribut und nach jeder Aenderung einer Instanz. Beispiel: Volumen eines Items aus Laenge, Breite, Hoehe, Menge.
+7. EG Muster D Before Retrieve: vor dem Zugriff auf den zugeordneten transienten Knoten; legt dessen Instanzen an/aendert/loescht sie; muss konsistenten Zustand sichern. Beispiel: Zahlungsoptionen als transienter Knoten am Forwarding Settlement.
+8. EG Muster E Create Properties: dynamische Properties zur Laufzeit; ueberschreibt statische Properties, sofern die Standard-Properties nicht final sind. Beispiel: nach Abrechnung der Forwarding Order UPDATE_ENABLED des ITEM auf False. EG-Text nennt "four supported patterns (A-D)", Aenderungshistorie nennt Create Properties als neues Muster (fuer per Enhancement Workbench angelegte Determinations).
+9. EG: Neue Determinations an erweiterbare Standardknoten und neue Unterknoten.
+10. EG Wizard: 1 Knoten, Kontextmenue "Create Determination" (Beispiel ZENH_ROOT_SUBNODE in ZENH_TOR); 2 Name ZENH_DEMO_DET_AM "Demo Enh. Determination After Modify"; 3 Klasse ZCL_ENH_D_DEMO_DET_AM, Interface /BOBF/IF_FRW_DETERMINATION; 4 Muster per Radiobutton; 5 Request Nodes (nur A und B), Create/Update/Delete wie bei Validation; 6 Transient Node (nur D); 7 Write Nodes: alle Knoten, die die Determination anlegt/aendert; sorgen fuer Schreibsperre vor der Ausfuehrung; 8 Abhaengigkeiten; Complete; Logik in der Klasse.
+11. EG: Enhancement-Determinations laufen erst nach allen Standard-Determinations. Abhaengigkeiten nur zwischen Enhancement-Determinations desselben Musters (nur A und B); Schritt erscheint nur, wenn mehrere desselben Musters existieren. Gegenrichtung setzt BOPF automatisch (Beispiel ZENH_DEMO_DEP_DET_AM als Vorgaenger).
+12. EG Hinweis: "so viel wie noetig, so wenig wie moeglich"; Determinations mit gleicher Triggerbedingung und gleichem Zeitpunkt in einer Determination buendeln, sonst Overhead/Laufzeit. Mehr in 3.4.
+13. U20 /BOBF/DET_LIST (Determinations), /BOBF/DET_CONF (Ausfuehrungszeitpunkte EXEC_TIME), /BOBF/DET_NET (Sequenz). DD07T /BOBF/DET_CAT: P Persistent, T Transient, A Admin Data, C Authority Check.
+14. U20 /BOBF/IF_CONF_C: SC_TIME_AFTER_MODIFY F, SC_TIME_BEFORE_SAVE H, SC_TIME_BEFORE_SAVE_NUMBERS L, SC_TIME_AFTER_LOADING A, SC_TIME_BEFORE_RETRIEVE B (weitere Werte vorhanden).
+15. U20 Beispiele (alle DET_CAT P, EXTENSION X): ZENH_TOR ZDET_STOP_SEQ (STOP, F, ZCL_TM_D_STOP_SEQ_NUM), YTM_DET_CUST_FIELDS (STOP, H), ZTM_TOR_DEL_UPD (ROOT, H, ZCL_TM_TOR_DLV_UPD), DET_HRO_LOKATIONS_ID (ITEM_TR, L); ZENH_TRQ ZENH_D_DET_PKG_TCO (F). /BOBF/DET_NET fuer ZENH_TOR/YENH_TOR leer.
+
+Nicht aufgenommen: Zuordnung DB-Werte zu Muster C/D/E nicht an Kundenbeispielen gezeigt (keine gefunden); Bedeutung EDIT_MODE, DET_PATTERN leer; weitere EXEC_TIME-Werte (C/D/E deprecated, G, I, J, K, M, N, P, Q); Inhalt der Beispiellogik; Abschnitt 3.4 Performance.

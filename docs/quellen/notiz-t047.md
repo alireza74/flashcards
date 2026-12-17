@@ -1,0 +1,19 @@
+# Notiz T047 Eigener Unterknoten
+
+EG = Enhancement Guide TM 9.x 3.3.5 (eg.txt Z. 1919-2053). U20 = Mandant 510, 10.12.2026.
+
+1. EG: Enhancement Workbench erlaubt zusaetzliche Knoten an einem BO; ein Wizard fuehrt durch die Schritte.
+2. EG Schritt 1: Enhancement Object oeffnen, Knoten waehlen, Kontextmenue "Create Subnode" startet den Wizard. Beispiel: Root der Freight Order in ZENH_TOR.
+3. EG Schritt 2: Knotenname und Beschreibung. Beispiel ZENH_ROOT_SUBNODE "Demo Enh. TOR Root Subnode". Name eindeutig im BO, soll mit dem Namensraum des Enhancement Object beginnen; ohne Namensraum mit dessen Praefix (Beispiel "ZENH_"). Zweck: klare Trennung der Knoten verschiedener Erweiterungen desselben BO. Praefix wird automatisch vorbelegt.
+4. EG Schritt 3: Flag "Node is extensible", wenn der Knoten selbst weiter erweitert werden soll (weitere Unterknoten, Actions, Determinations ...). Wenn gesetzt, kann man Namen fuer persistenten und transienten Extension Include angeben (Beispiel ZENH_INCL_P_TORSUBNODE, ZENH_INCL_T_TORSUBNODE). Je Include: per Doppelklick in DDIC-Editor, Extras > Enhancement Category "Can be enhanced (character-like or numeric)", Kurzbeschreibung, Dummy-Komponente (technisch noetig; ZENH_P_DUMMY bzw. ZENH_T_DUMMY, Typ DUMMY), sichern, aktivieren.
+5. EG Schritt 4: Persistent Structure und/oder Transient Structure (Beispiel ZENH_S_ROOT_SUBNODE_D, ZENH_S_ROOT_SUBNODE_DT); Enhancement Category wie oben; persistente Attribute in die persistente Struktur, am Ende den persistenten Extension Include einbinden; transiente Attribute (Inhalt zur Laufzeit per Determinations) in die transiente Struktur, am Ende den transienten Extension Include.
+6. EG Schritt 5: Datenbanktypen: Combined Structure, Combined Table Type, DB-Tabelle (Beispiel ZENH_S_ROOT_SUBNODE, ZENH_T_ROOT_SUBNODE, ZENH_D_ROOT_SUBN). Inhalt wird vom System generiert: Combined Structure = Attribute aus persistenter und transienter Struktur + BOBF-Schluesselattribute + Extension Includes; Tabellentyp und DB-Tabelle haben dieselbe Struktur.
+7. EG Schritt 6: "Complete": weitere noetige Objekte werden generiert; Unterknoten danach wie jeder andere Knoten nutzbar; wenn erweiterbar, Erweiterungen wie bei Standardknoten (Felder, Actions ...).
+8. EG: Nach Abschluss wird das Konstanten-Interface der Erweiterung neu generiert und enthaelt eine eindeutige Konstante fuer den Unterknoten (noetig fuer korrekten Datenzugriff).
+9. EG 3.3.1 (Z. 1715-1718): Combined Structure enthaelt KEY, PARENT_KEY (Schluessel der direkten Elternknoten-Instanz), ROOT_KEY.
+10. U20 /BOBF/OBM_BO: Enhancement Objects zu /SCMTMS/TOR u. a. ZENH_TOR, YENH_TOR, YTMOS_ENH_TOR, ZSCM_TOR, ZTM_TRAIN_TOR; von SAP: TOR_LMD, /ICR/TOR, /ILOS/TOR u. a.
+11. U20 /BOBF/OBM_NODE: Unter den geprueften Enhancement Objects (ZENH_TOR, YENH_TOR, YTMOS_ENH_TOR, ZSCM_TOR, ZTM_TRAIN_TOR, TOR_LMD, ZENH_TRQ, ZENH_HRO_TRQ) hat nur YENH_TOR eigene Knoten: Z_KEK_TEST (DATA_DATA_TYPE ZST_KEK_TEST, DATA_TYPE ZST_KEKTEST_TR, DATA_TABLE_TYPE ZTT_KEKTEST_TR, DATABASE_TABLE ZKEKTEST, EXT_INCL_NAME/_T leer, EXTENDIBLE leer, DATA_DATA_TYPE_T leer), dazu Z_KEK_TEST_PROPERTY (/BOBF/S_FRW_PROPERTY_D) und Z_KEK_TEST_MESSAGE (/BOBF/S_FRW_MESSAGE_D), beide ohne DB-Tabelle.
+12. U20 /BOBF/OBM_ASSOC (YENH_TOR): Assoziation Z_KEK_TEST von Knoten 80E0ED0A0C021DDE8CE07DB5DFAD0818 (= /SCMTMS/TOR ROOT) zu Z_KEK_TEST; von Z_KEK_TEST TO_PARENT und TO_ROOT auf TOR ROOT; Z_KEK_TEST -> PROPERTY und MESSAGE.
+13. U20 DD03L: ZKEKTEST = MANDT, DB_KEY, PARENT_KEY, .INCLUDE ZST_KEK_TEST (Feld TEST, CHAR10).
+
+Nicht aufgenommen: Konstanten-Interface von YENH_TOR (nicht geprueft); ob PROPERTY/MESSAGE-Knoten vom Wizard erzeugt werden (EG sagt nur "weitere noetige Objekte"); Motivation "mehrere Zeilen je Instanz" (nicht im EG 3.3.5); ob "Node is extensible" nachtraeglich setzbar ist (nicht im EG).

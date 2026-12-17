@@ -1,0 +1,20 @@
+Use of Default Routes in VSR Optimization (2025.002)
+
+Use of Default Routes in VSR OptimizationUse of Default Routes in VSR Optimization
+Use
+You use this function to consider default routes when you generate routes for the transport of freight units and transportation units in VSR optimization. In your optimizer settings, you can specify how default routes are to be used when you process freight units and transportation units in VSR optimization.Note
+This function is not supported for trailer units.
+ Prerequisites
+You have defined default routes (see Default Route).
+ You have selected the required checkboxes in Customizing for Transportation Management under Transportation Management  Master Data  Transportation Network  Define Default Route Types under Optimizer Settings.
+ In the optimizer settings of your planning profile, you have selected an option to consider default routes in VSR optimization. To do this, open the Edit Optimizer Settings app on the launchpad.
+ Features
+When you use default routes in VSR optimization, you have the following options:
+ Only consider default routes
+The VSR optimizer searches only for default routes as possible routes for the transport of your freight units and transportation units.
+Prefer default routes
+The VSR optimizer searches for default routes but also generates alternative routes as possible routes for the transport of your freight units and transportation units. If the VSR optimizer identifies a default route as a possible route, it automatically selects the default route without considering the planning costs of the alternative routes.
+Also consider default routes
+The VSR optimizer searches for default routes but also generates alternative routes as possible routes for the transport of your freight units and transportation units. The VSR optimizer then selects the route with the lowest planning costs.
+Do not consider default routes
+The VSR optimizer does not search for default routes as possible routes for the transport of your freight units and transportation units. If the VSR optimizer generates only routes based on transshipment locations, these routes may by chance correspond to one of your default routes.

@@ -1,0 +1,128 @@
+ Creating Freight Bookings 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Business Processes in SAP S/4HANA, Transportation Management / 
+ Creating Freight Bookings 
+ ... / Home / Browse / Courses / Exploring Business Processes in SAP S/4HANA, Transportation Management / Creating Freight Bookings 
+ Introducing Transportation Management Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz 
+ Defining Transportation Management Master Data Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz 
+ Developing Transportation Networks Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz 
+ Managing Transportation Capacities, Conditions and Incompatibilities Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz 
+ Creating Transportation Requirements Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz 
+ Planning Transportation Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz 
+ Monitoring Transportation Execution Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz 
+ Processing Transportation Cost and Charges Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Introducing Transportation Management Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz 
+ Defining Transportation Management Master Data Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz 
+ Developing Transportation Networks Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz 
+ Managing Transportation Capacities, Conditions and Incompatibilities Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz 
+ Creating Transportation Requirements Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz 
+ Planning Transportation Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz 
+ Monitoring Transportation Execution Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz 
+ Processing Transportation Cost and Charges Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Creating Freight Bookings
+ Objective
+ After completing this lesson, you will be able to create freight bookings and recognize how they differ from freight orders.
+ Ocean Freight Bookings
+ Ocean transport has been the largest freight carrier throughout recorded history. Although the importance of sea travel for passengers has decreased due to the rise of aviation (it is still popular for short trips and pleasure cruises), it remains important for transporting goods. Freight transport by water is cheaper than transport by air. Sea or ocean transport can be over any distance - by boat, ship, sailboat, or barge, over oceans and lakes, through canals, or along rivers. Virtually any material that can be moved by water. Despite these benefits, ocean transport is less practical when speedy delivery is paramount.
+ Regarding ocean transport, 'general cargo' refers to goods packaged in boxes, cases, pallets, and barrels. In the 1960s, a "containerization" revolution altered how cargo was moved overseas. When a cargo is carried in more than one mode, it is said to be intermodal or co-modal.
+ Intermodal freight transport involves the transportation of freight in an intermodal container or vehicle, using multiple modes of transport (rail, ship, and truck), without handling the freight itself when changing modes. The method reduces cargo handling, improves security, reduces damages and losses, and allows freight to be transported faster.
+ Planning an ocean freight movement differs from planning a domestic freight movement insofar as the resources are often more scarce and tend to operate on fixed schedules. Schedules in TM can mimic the departure days, times, and frequency of ocean-going vessels.
+ One step in the ocean-bound process that is different from the domestic scenario is the use of a booking. The freight booking is intended to reserve capacity on a vessel (or aircraft). The difference between a (ocean) freight booking and a freight order is that a freight booking is equivalent to buying an airplane ticket; that is, you book capacity; a freight order is equivalent to checking in baggage and having it put aboard the plane.
+ SOLAS – Convention for the Safety of Live at Sea
+ Starting July 1, 2016, the International Maritime Organization (IMO) will enforce the Safety of Life at Sea Convention (SOLAS) requirements to verify the gross mass of packed containers.
+ "A packed container will not be allowed to be loaded on board vessels to which the SOLAS Convention applies unless the Verified Gross Mass (VGM) of the container has been provided to the ship’s master or his representative and to the terminal or its representative sufficiently in advance to allow for the edition of the loading plan."
+ VGM must be auditable.
+ Definitions and Explanations:
+ VGM (Verified Gross Mass) = The total weight of a container, including the weight of goods, packing material, and container tare.
+ The following two methods are allowed to determine the VGM:
+ Weighing of the packed container
+ Sum of weighted packages and cargo items (including the mass of pallets, dunnage, and other packing and securing material to be packed in the container) plus tare mass of the container
+ The VGM must be included in the shipping instructions. The company that has to report the VGM data to the carrier/terminal depends on the scenario. The verified gross mass of a packed container should be provided to the next party taking custody of the container.
+ Several use cases/processes are supported in SAP TM.
+ Watch the simulation Create an ocean freight booking to learn about the content of an ocean freight booking and how to create one.
+ Exercise Start Exercise 
+ Air Freight Bookings
+ Like ocean freight bookings, air freight bookings can be created in TM as capacity reservations with airline carriers. During transportation planning, they can be used as capacities. Before being shipped, air freight may be consolidated in one of two ways: gateway consolidation and business unit consolidation.
+ Gateway Consolidation
+ In the gateway consolidation scenario, the gateway (freight forwarder) receives freight from several business units or stations. The gateway is responsible for flight planning, capacity management, (de)consolidation, MAWB (Master Air Waybill) creation, and communicating directly with the air carrier. The gateway is also responsible for transfers to/from the airport. The business units consume the gateway's booking capacity. A business unit issues a HAWB (House Air Waybill) to the MAWB maintained at the gateway. As the gateway receives cargo from different business units, multiple HAWBs (forwarding orders) may be issued to one MAWB (air freight booking).
+ Business Unit Consolidation
+ With business unit consolidation, the business units have direct customer relationships and are consolidating cargo from multiple shippers. This might also include cargo from other business units. The business unit is responsible for flight planning, capacity management, consolidation, MAWB creation, and communicating directly with the air carrier. No gateway is involved (for export or import) in this scenario. The MAWB is the airfreight booking in TM, and the HAWB represents a forwarding order. In this scenario, the business unit issues both the HAWB and MAWB. In an internal co-load scenario, a booking (air or ocean) arranged by a certain business unit (BU1) is used by a separate, independent business unit (BU2) to ship their forwarding orders. The cargo (forwarding orders) of BU2 is co-loaded on the air freight booking of BU1.
+ Watch the simulation Create an air freight booking to learn about the content of an air freight booking.
+ Exercise Start Exercise 
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

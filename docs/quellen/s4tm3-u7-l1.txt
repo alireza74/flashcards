@@ -1,0 +1,135 @@
+ Understanding the Embedded LSP Process 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Charges and Settlement in SAP S/4HANA Transportation Management / 
+ Understanding the Embedded LSP Process 
+ ... / Home / Browse / Courses / Exploring Charges and Settlement in SAP S/4HANA Transportation Management / Understanding the Embedded LSP Process 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Understanding the Embedded LSP Process
+ Objective
+ After completing this lesson, you will be able to describe the Embedded LSP Scenarios
+ Embedded LSP Business Scenarios
+ Companies are adopting various models to consolidate the transportation (and logistics) operations within a company to achieve various benefits.
+ Transportation and Logistics Consolidation Models
+ Strategic reasons Better visibility of transport costs across business units
+ Complete transportation demand visibility
+ Consolidation Higher volume of better rates
+ Centralized handling of goods and logistical operations
+ Standardization Tracking and tracing across companies
+ Document handling and design across companies
+ Embedded LSP Scenarios
+ In the embedded LSP business scenarios, some organizational units take care of the logistical activities of the group company. These units can either be separate business units, exclusively managing the transportation activity, or business units that take care of transportation for their own needs and those of other business units.
+ This leads to a scenario in which such embedded organizational units must take care of the settlement with carriers for outsourced transportation, as well as the settlement with internal business units, billing them for the transportation service provided.
+ You need support for external and internal financial reporting of all such relevant financial transactions to reflect on the financial statements, such as balance sheet and profit and loss statements, and other management accounting statements.
+ Models for Embedded LSP Scenarios
+ The main models for embedded LSP scenarios are outlined below:
+ Embedded LSP Scenarios: Models
+ Model 1 Exclusive logistics and transportation with own company code One organizational unit cares for the logistical activities of the group.
+ Model 2 Exclusive logistics and transportation with own company code and external orders One organizational unit cares for the logistical activities of the group and serves for external companies.
+ Model 3 One organizational unit has transportation services, additionally One organizational unit participates in the core business of the group and cares for the logistical activities of the group.
+ For the Embedded LSP models shown in the figure, the relevant terminology is as follows:
+ Group company: A financially and legally independent organizational center that is not tied to a geographical location and that is registered under business law. In this example, Super Animal Trading (SAT) is the group company.
+ Company Code: The smallest organizational unit for which a complete, self-contained set of accounts can be drawn up for the purposes of external reporting. In this example, SAT 1 (producing pigs), SAT 2 (producing cows), and SAT 3 (internal LSP) are covered under the group company SAT.
+ ECL stands for "Efficient Cargo Lines", a carrier doing business with SAT3 & 1.
+ EXT is an external company using SAT3 as carrier/ service provider in model 2.
+ Process Example Group Logistics Model 3
+ Company_C1, Company_C2, and Company_C3 belong to the same enterprise. Company_C1 manufactures products, but also provides transportation services for Company_C2 and Company_C3.
+ Company_C2 and Company_C3 act as internal shipper companies, buying transportation services from Company_C1. Company_C1 acts as a forwarding house. It buys transportation services from Logistics_Service_Provider_LSP, and sells transportation services to Company_C2 and Company_C3.
+ Transportation Management (TM) creates an order-based transportation requirement (OTR) or delivery-based transportation requirement (DTR) for each of the sales orders or deliveries that each company has in place with their respective customers in Sales and Distribution on an external S/4 HANA or SAP ERP system. Company_C1 then creates a freight order for the OTRs or DTRs, with itself as the purchasing organization in TM. It sends the freight order to Logistics_Service_Provider_LSP.
+ Logistics_Service_Provider_LSP collects the cargo at the warehouse and delivers the cargo to multiple destinations. The destination locations are geographically close together. Logistics_Service_Provider_LSP sends an invoice to Company_C1 for the freight order. Company_C1 pays Logistics_Service_Provider_LSP. Company_C1 uses the internal settlement process to recover the cost of providing the transportation service from Company_C2 and Company_C3.
+ In a group logistics scenario, Company_C1 can create and post internal settlement documents when the life cycle status of the freight order is In Execution.
+ To run a group logistics process, you must integrate orders based on orders created in Sales and Distribution (SD) or Materials Management (MM), and deliveries created in Logistics Execution (LE) from an external S/4 HANA or SAP ERP system with a TM component.
+ Embedded LSP Basic Settings in TM
+ The Customizing and master data settings that have to be set up and enabled in SAP TM have already been covered in previous lessons. The relevant internal settlement settings are described here:
+ Prerequisites and Configuration
+ Create the internal settlement document type.
+ Define the shipping type.
+ Define the transportation modes allowed for stage types.
+ Define the stage profile.
+ Define the order-based transportation requirement (OTR) type.
+ Define the freight settlement document type.
+ Define the freight order type.
+ Create settlement profiles for both forwarding and freight settlement.
+ Set up organizational data.
+ Assign the business partner to the organization.
+ Create the calculation profile.
+ Create cost distribution methods.
+ Create cost distribution profiles.
+ Assign the created settlement profiles, calculation profile, and distribution profile to the charges profile assigned to the organizational unit.
+ Internal settlement document types can be defined.
+ Configuration Steps
+ The steps for embedded LSP configuration are as follows:
+ Assign the settlement profile and calculation profile to the organization unit: In Customizing, choose Transportation Management → Basic Functions → Charge Calculation → Basic Settings → Define Charges Profiles .
+ Create the internal settlement document type: In Customizing, choose Transportation Management → Settlement → Forwarding Settlement → Define Forwarding Settlement Document Types .
+ Create an internal agreement: In the SAP Fiori launchpad, choose Contract Management → Create Internal Agreement .
+ Enable the freight order (FO) or freight booking (FB) type for cost distribution: In Customizing, choose Transportation Management → Freight Order Management → Define Freight Order Types .
+ Specify the purchasing organization of the freight order or freight booking that is executing the stage as a forwarding house: In transaction PPOME, choose your Purchase Organization → tab Org. Data → Field Org. Unit Function: Forwarding House .
+ These steps are common to setting up both intracompany and intercompany settlements.
+ By default, the SAP TM system creates an intercompany settlement document for organizations that belong to different company codes. If you want to use an intracompany settlement for a company organization, you must select the Intracompany Settlement checkbox in the Org. Data tab page of the relevant organization structure. You can access the structure using transaction PPOME .
+ Note
+ The further and detailed Forwarding Settlement integration settings to SAP SD, as well as the intercompany settlement process and the LSP-based Cost Distribution, are covered in the respective LSP-based TM courses.
+ Continue to quiz 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

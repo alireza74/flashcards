@@ -1,0 +1,108 @@
+ Configuring Charge Calculation 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Charges and Settlement in SAP S/4HANA Transportation Management / 
+ Configuring Charge Calculation 
+ ... / Home / Browse / Courses / Exploring Charges and Settlement in SAP S/4HANA Transportation Management / Configuring Charge Calculation 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Configuring Charge Calculation
+ Objective
+ After completing this lesson, you will be able to configure Charge Calculation.
+ Calculation and Charges Profiles
+ The calculation profile function provides a central location to define the settings that you want the system to use when calculating transportation charges.
+ The following are examples of settings that you can define in a calculation profile:
+ Specify the date type that the system uses as the basis for the rate, exchange rate, and agreement validity, and ultimately the charge calculation. (For example, the order date, the invoice date, or the expected end date of the main carriage.)
+ Specify the level at which the system calculates the charges, for example, at header level, item level, or stage level.
+ Specify the determination rule that the system uses to determine the agreement and the calculation sheet.
+ Specify a single rate, known as a through rate, for multiple stages of a transportation route.
+ Specify the default dimensional weight profile for the organizational unit and the condition that the system uses to determine the dimensional weight profile.
+ Specify the source of the data that the system uses for charge calculation and invoicing, for example, actual route, ordered route, or actual and ordered route.
+ In the Define Calculation Profiles Customizing activity, you define the settings that you want the system to use when calculating transportation charges.
+ In Customizing, choose Transportation Management → Basic Functions → Charge Calculation → Basic Settings → Define Calculation Profiles .
+ Charges Profile
+ You can enable charge calculation for a purchasing organization by assigning a Charges Profile to the Purchasing Organization (see the PPOCE transaction). The charges profile groups together the general settings for charge calculation, such as the calculation profile you want the system to use when calculating transportation charges, as well as the freight settlement profile for settling your charges, the cost distribution profile, and the local currency of your business documents.
+ Calculation Profile Assignment
+ You can create a charges profile in the Customizing activity Define Charges Profile . Here you can assign your calculation profile, which then gets automatically assigned to the organizational unit to which the charges profile gets assigned.
+ In Customizing, choose Transportation Management → Basic Functions → Charge Calculation → Basic Settings → Define Charges Profiles .
+ A purchasing calculation profile for your purchasing organization has to be maintained for charge calculation on the freight/buying side (freight order and freight booking).
+ If the organization is a forwarding house, both sales and purchase calculation profiles have to be maintained. The same profile can be used for both sales and purchase, depending on the scenario.
+ You can also assign a calculation profile to the following business partner roles:
+ Sold-to party
+ Ship-to party
+ Carrier
+ Vendor
+ To assign a calculation profile to business partner roles, in SAP Fiori Launchpad, choose Master Data → Define Business Partner . You can assign a calculation profile on the Vendor/ Transportation Purch. Org. Data tab page of the business partner role. You can also use the BP transaction.
+ Note
+ If you assign a calculation profile to an organizational unit and to a business partner role, the system only applies the calculation profile you assigned to the business partner role. You can also assign a calculation profile only to the organizational unit, but you cannot assign a calculation profile only to a business partner.
+ Calculation Settings in Freight Order Types
+ In the Customizing activity Define Freight Order Types , the following settings influence charge calculation:
+ Enable Charge Calculation : This must be selected to enable the system to calculate the charges. This setting does not influence manual freight charges, as they can be entered even when this setting is not selected. Also, the system also allows the quoted price of awarded freight quotations to be updated.
+ Calculate Charge After Each Save : When this save strategy is selected, the system performs the charge calculation after each save. If a mandatory charge type cannot be determined or is missing, the freight order cannot be saved.
+ In the freight order, additional settings, such as Track Changes and Default Charges View (ungrouped/ grouped view), can be maintained.
+ To define freight order types, in Customizing, choose Transportation Management → Freight Order Management → Freight Order → Define Freight Order Types .
+ Note: The described settings can also be applied in freight booking types and service order types.
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

@@ -1,0 +1,34 @@
+Incremental Planning (2025.002)
+
+Incremental PlanningIncremental Planning
+Use
+You can use this function to plan freight orders and freight bookings in automatic planning incrementally and to assign freight units to existing freight documents. This function is available for VSR optimization and the transportation proposal.
+ Prerequisites
+In the optimizer settings of your planning profile, you have specified which type of incremental planning you want to use. To do this, open the Edit Optimizer Settings app on the launchpad.
+ Features
+You can use incremental planning for the following automatic planning functions:
+ Transportation proposal
+You use this function to consider existing freight documents in the generation of transportation proposals for new freight units. The system adds the capacities and locations of the freight units that you want to assign to the existing freight documents. If the new locations do not fit in the location sequence of the existing freight document or if there is not enough capacity to assign the new freight units to the existing freight documents, the system creates a new freight document with the new freight units and a new location sequence.
+VSR optimization
+You use this function to specify whether the VSR optimizer can delete existing freight documents or only enhance them. You have the following options:
+VSR optimization without incremental planning
+The VSR optimizer does not plan incrementally. Instead, it deletes existing freight documents and automatically creates new ones.
+VSR optimization with incremental planning
+The VSR optimizer cannot delete existing freight documents. Instead, it adds the capacities and locations of the freight units that you want to assign to the existing freight documents. If the new locations do not fit in the location sequence of the existing freight document or if there is not enough capacity to assign the new freight units to the existing freight documents, the system creates new freight documents.
+Incremental planning without inserting new locations
+The system assigns freight units to existing freight documents only if there is enough capacity. Furthermore, the system assigns freight units to existing freight documents if the locations of the freight units fit into the existing location sequence. For example, a freight unit from A → C can be added to a freight order from A → B → C but not to a freight order from A → D or from B → A. You are not permitted to insert new locations into existing freight documents.
+Incremental planning without new capacity documents
+The system assigns freight units to existing capacity documents until the existing capacity has been reached. New capacity documents are not created. As a result, some freight units may remain unplanned.
+Incremental planning with changes to location sequence
+During incremental planning the system adjusts the existing location sequence in the capacity documents. Only the first and last locations cannot be changed.
+For example, you have a location sequence with four locations: location A in the west, location B in the southwest, location C in the northeast, and location D in the east. If you have planned the location sequence manually the locations could have the sequence A → C → B → D.
+Incremental Planning Without Changes to Location Sequence
+The VSR optimizer can now swap the locations B and C so that the sequence is A → B → C → D.
+Incremental Planning with Changes to Location Sequence
+Note, however, that the VSR optimizer must not change the location sequence in such a way that B or C is at the beginning or end of the sequence. This means, for example, that the following location sequences are not allowed:B → A → C → D
+A → C → D →B
+However, the VSR optimizer is allowed to insert a new location X at any point, such as X → A → C → B → D or A → C → B → X → D. The prerequisite for this is that you have not chosen incremental planning without inserting new locations.
+The VSR optimizer is not allowed to move the locations A and D.
+ Activities
+Select the freight units and freight documents to be planned in the transportation cockpit and choose Optimizer Planning. For more information about optimizer planning, see VSR Optimization.
+ Select the freight units and freight documents to be planned in the transportation cockpit and choose Transportation Proposals. For more information, see Generation of Transportation Proposals.

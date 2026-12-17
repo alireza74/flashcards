@@ -1,0 +1,125 @@
+Constraints and Costs Settings (2025.002)
+
+Constraints and Costs SettingsConstraints and Costs Settings
+Use
+You can define freight-unit-dependent and equipment-dependent costs and constraints. These costs do not refer to real costs. They can be used to influence the optimization run so that certain solutions are prioritized. By defining higher lateness costs than earliness costs, for example, you can indicate that delivering earlier than requested is the preferred solution (see VSR Optimization and Load Consolidation).
+ Features
+Requirement Document-Dependent Costs
+These are non-delivery costs as well as earliness costs and lateness costs that the system calculates for each requirement document used in the VSR optimization run.Note
+VSR optimization understands requirement documents to be freight units, container units, railcar units, and consignment orders.
+You can enter non-delivery costs, earliness costs, and lateness costs directly or by specifying a condition (see Condition) with the condition type /SCMTMS/FU_PNLT_COST.
+Equipment-Dependent Costs
+Fixed Costs
+These are costs that the system calculates once for each capacity (for example, vehicle type or schedule) used in the VSR optimization run.
+Note
+For schedules, the fixed costs are incurred per departure.
+Recommendation
+You can use fixed costs for each capacity document and optionally combine them with variable costs to estimate the effort required when using different equipment types.
+Example: You want to transport one freight unit that fits into two vehicle types. If you define fixed costs for each capacity document, you can influence the optimization result in such a way that the smaller vehicle type is selected.
+If you want to influence the optimization result so that as few vehicle resources are used as possible, we recommend that you define fixed costs for each vehicle resource.
+In VSR optimization, the costs are applied for each instance of a vehicle resource:The VSR optimizer adds the costs once for each single resource to which at least one freight order is assigned within the planning horizon. This means that these costs are not added again when another freight order is assigned.
+In the case of multiresources and equipment types, VSR optimization ignores these fixed costs because freight documents on multiresources and equipment types are independent of each other and the number of instances is usually unlimited.
+You can find an example in the input help.
+Dimension-Relevant Costs
+These are variable transportation costs per unit for the following dimensions:
+Time (duration)
+Distance
+Transported quantity per distance
+Intermediate stop
+These costs refer to the use of the dimensions of a capacity (including empty runs) during the VSR optimization run.
+These costs and constraints are described in detail in the following sections:
+Costs per duration
+The costs per duration define the time-dependent costs that are calculated per unit of measure
+for a specific means of transport during VSR optimization. You can also
+define a maximum duration of a freight order.
+You can also define the maximum duration between the first and last pick-up stop and the maximum duration between the first and last delivery stop that the VSR optimizer must consider when creating a freight order or a trailer unit using this means of transport. In this way, you can control that all pick-up or delivery stops are served within a certain time period, such as on the same day.
+Costs per distance
+The costs per distance define the distance-related costs that are calculated per unit of measure for a specific means of transport during VSR optimization. You can choose from various cost bases. You specify whether the system is to use the costs per distance from the planning costs in the planning profile (that is, from the Distance Costs per Unit of Measure field) or from the transportation lane. Alternatively, you can specify that the system takes into account the total of both values.
+If the system is to take into account the distance costs from the planning profile or from the planning profile and the transportation lane, you can define a maximum value and unit. The unit refers to both the costs and the maximum value. If you do not specify a unit, the system uses the unit Kilometer.
+Example
+You want to model a case where means of transport MT1 is to be used everywhere and with constant costs per distance. Means of transport MT2 is to be used primarily in region A, and it is to be used in region B for bottleneck situations.
+Therefore, choose Yes in the Consider Distance Costs from Constraints and Costs Settings field (calculation basis: planning costs) for MT1, and define distance-dependent costs per unit of measure. You choose No in the Dist. Costs from Transportation Lane field.
+For MT2, you choose No in the Consider Distance Costs from Constraints and Costs Settings (calculation basis: planning costs), and Yes in the Distance Costs from Transportation Lane field.
+In this case, the system adds the costs from the planning costs and the costs from the transportation lane.
+If the system is to take into account the distance costs from the transportation lane only, you can choose between two types of distance costs, each of which applies a different geographical basis in its calculation logic:
+Route-based distance costs
+Route-based distance costs are determined using a calculation logic that adds up the costs for
+the transportation of the goods from the first stop to the last
+stop of the capacity document based on the costs for each
+stage.
+Destination-based distance costs
+Destination-based distance costs are determined using a calculation logic that adds up the
+distances between the first and the last stop of the capacity
+document, including the distances of all its stages, and
+multiplies the result by a cost factor. This cost factor is part
+of the direct transportation lane between the first and the last
+stop and is based on the geographical location of the stops. The
+probability that the last location of a capacity document is the
+start location of the next capacity document determines the
+value of the cost factor.
+Note
+You must have defined a direct transportation lane between the locations of the first and the
+last stop of the capacity document before the system can
+take this calculation logic for distance costs into account
+in the VSR optimization run.
+Example
+You want to transport some goods from New York City to Minneapolis and from New York City to
+Chicago. The goods need to be consolidated in one freight
+order that starts in New York City, delivers some goods in
+Chicago and the remaining goods in Minneapolis. The distance
+between New York and Chicago is 800 and the distance between
+Chicago and Minneapolis is 400. The total distance that the
+system is to take into account in the VSR optimization run,
+for both the route-based distance costs and the
+destination-based distance costs, is therefore 1200 (800 +
+400).
+In the case of the route-based distance costs, the cost factor for the transportation of the goods from New York to Chicago is 3. The cost factor for the transportation of the goods from Chicago to Minneapolis is 4.
+In the case of the destination-based distance costs, the cost factor for the transportation of the goods from New York to Minneapolis is 2.
+If you select route-based distance costs for your VSR optimization run, the system calculates the transportation charges as follows: 800*3 + 400*4 = 4000.
+If you select destination-based distance costs for your VSR optimization run, the system calculates the transportation charges as follows: (800 + 400)*2 = 2400.
+You can also define the maximum distance between the first and last pick-up stop and the maximum distance between the first and last delivery stop that the VSR optimizer must consider when creating a freight order or a trailer unit using this means of transport. In this way, you can control that all pick-up or delivery stops are within a specific radius. Here, too, the system uses the unit Kilometer if you do not specify a unit.
+Costs per quantity
+You define the costs per quantity for each VSR optimization run. You must also define a unit. You cannot define a maximum value for the costs per quantity. However, you can specify the cost basis, in other words, whether the system is to use the costs per quantity from the transportation lane or from the schedule, or from the planning costs of the planning profile (that is, from the Costs per Quantity field).
+In the case of costs per quantity from the transportation lane or the schedule, you can specify whether the system is to calculate the costs in a distance-independent way or whether it is to multiply them by the distance.
+For nonscheduled means of transport, you take the costs per quantity from the transportation lane. For a means of transport of a schedule, you take the costs per quantity from the schedule.
+In the case of costs per quantity from the planning costs, you can specify whether the system is to calculate the costs per freight document stage (in a distance-independent way) or whether it is to multiply them by the distance.
+Example
+The following example shows how the system calculates the costs in the case of costs per quantity
+from the planning costs per capacity document stage (in a
+distance-independent way):
+You want to transport a freight unit (FU) with a weight of 10 kg from A to B. You have defined costs of 5 per KG. In this case, the system calculates costs per quantity to the amount of 50.
+If you transport the FU from A via C to B, together with another FU with a weight of 5 kg from A
+to C, the system calculates costs per quantity to the amount of 125,
+in other words, 50 per stage for the FU from A to B, plus 25 for the
+FU from A to C.
+Costs per intermediate stop
+You can define the following:
+Maximum number of intermediate stops
+Costs per intermediate stop
+Maximum number of pickup stops
+Maximum number of delivery stops
+Utilization
+You can enter in percent the minimum target utilization of a means of transport that is to be taken into account for the generation of road freight orders during the VSR optimization run. Moreover, you can specify whether this utilization should be a hard or soft constraint.
+Cost Factors for Penalty Costs
+You can use these cost factors to weight the earliness and lateness costs that you have defined for each freight unit on the basis of the means of transport. The VSR optimization multiplies these cost factors by the earliness costs or lateness costs of each freight unit. The following cost factors are available:
+Cost factor for premature pickup
+Cost factor for delayed pickup
+Cost factor for premature delivery
+Cost factor for delayed delivery
+Note
+You define earliness costs and lateness costs by either entering them directly or by specifying a condition with the condition type /SCMTMS/FU_PNLT_COST. You specify this condition when you define time windows for the pickup and delivery. You must then assign these time windows to a planning profile.
+For more information, see Time Windows.
+Costs for Greenhouse Gas Emissions
+You can define costs for greenhouse gas emissions (measured in CO2 equivalents) to set the priority of such emissions during VSR optimization.
+For more information, see Greenhouse Gas Emissions.
+Capacity Adjustment
+You can define adjustment factors for mass, volume, and normalized quantity. These factors determine to what extent the actual vehicle capacity available for planning can be increased or reduced. These factors are considered in VSR optimization and when generating transportation proposals. They are not considered for the following:Manual planning
+Schedules
+Load consolidation
+Capacity decrease
+Compartments
+Combinations of vehicle resources
+ For the adjustment factor for the normalized quantity, you have to define a unit of measure for the normalized quantity in the settings for the transportation cockpit.
+ Activities
+To define constraints and costs settings, open the Create Constraints and Costs Settings app on the launchpad.
+ To assign your constraints and costs settings to a planning profile, open the Edit Planning Profile app on the launchpad, and then select the required planning profile.

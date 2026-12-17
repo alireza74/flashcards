@@ -1,0 +1,22 @@
+Transshipment Location (2025.002)
+
+Transshipment LocationTransshipment Location
+ Definition
+A location that is used for unloading goods from one vehicle resource and loading it onto another vehicle resource during the transportation process.
+ Use
+You use transshipment locations when different means of transport or different carriers have to be used in the transportation process. You can also use transshipment locations when consolidating or de-consolidating goods to be transported.
+ Structure
+A transshipment location is defined by assigning a location to either another location or to a transportation zone (see Transportation Zone).
+ When you assign a transshipment location to a transportation zone, it can be used as a transshipment location by all locations that are part of that transportation zone.
+ Note
+You cannot define a transshipment location by assigning a location to itself.
+ Recommendation
+For a better system performance, we recommend that you define only transshipment locations that you use.
+ Integration
+If you define a transshipment location and want to use it in your transportation processes, you must define transportation lanes (see Transportation Lane) that take the transshipment location into account.
+ Example
+You want to transport goods from location A to location C. You have to unload some goods in location B and change your means of transport. Location B is therefore a transshipment location.
+For this transportation process to take place, you have to define the following:
+A transshipment location B
+A transportation lane from A to B and a transportation lane from B to C
+For more information, see Examples for the Transshipment Location.

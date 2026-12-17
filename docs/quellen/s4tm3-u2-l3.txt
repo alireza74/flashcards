@@ -1,0 +1,108 @@
+ Configuring Charge Types 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Charges and Settlement in SAP S/4HANA Transportation Management / 
+ Configuring Charge Types 
+ ... / Home / Browse / Courses / Exploring Charges and Settlement in SAP S/4HANA Transportation Management / Configuring Charge Types 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Configuring Charge Types
+ Objective
+ After completing this lesson, you will be able to maintain Charge Types.
+ Charge Categories
+ A charge type is the classification of a charge line that plays an important role in how the system calculates the transportation charges for the charge line, for example, a base rate, surcharge, or discount.
+ A charge type can result in a positive or negative value for a charge line. You can also specify whether a charge type can be an amount or a percentage value.
+ This figure shows where the charge type resides in the TCM master data structure.
+ Charge Categories and Subcategories
+ Charge types can be grouped into charge categories. A useful code list is the UN/EDIFACT codelist 5237. All three entities are freely definable in Customizing.
+ You can use the charge subcategories of charge types to group and categorize charge types in a more granular way than charge categories. A suitable example is the code list resulting from UN/EDIFACT Recommendation 23: "FREIGHT COST CODE # FCC Harmonization of the Description of Freight Costs and Other Charges".
+ You define charge categories for charge types in the following Customizing activity: In Customizing, choose Transportation Management → Basic Functions → Charge Calculation → Basic Settings → Define Charge Categories .
+ You define charge subcategories for charge types in the following Customizing activity: In Customizing, choose Transportation Management → Basic Functions → Charge Calculation → Basic Settings → Define Charge Subcategories .
+ Charge categories and subcategories can be assigned in the charge type customizing activity, and can be used to determine the SD condition type during billing or MM service master record/ Activity number during settlement.
+ Charge Types
+ In the Define Charge Types Customizing activity, you define charge types that you can assign to calculation sheets and rate tables. Once assigned to a calculation sheet line item or a rate table, a charge type plays an important role in how the system calculates the transportation charges for that line.
+ You can define the charge types in the following Customizing activity: In Customizing, choose Transportation Management → Basic Functions → Charge Calculation → Basic Settings → Define Charge Types .
+ Charge Type Settings
+ When defining charge types, you can use the following settings:
+ Possible Charge Type Settings
+ Specify whether a charge type can result in a positive or negative value.
+ Specify whether a charge type can be an absolute value or a percentage value.
+ Specify whether you want to set the charge type as an absolute value or a percentage value each time you assign the charge type.
+ Assign a charge type to a charge category and charge subcategory.
+ Indicate if the charge is a tax.
+ Specify if and how the system rounds a value.
+ Assign a default calculation base to the charge type so you do not need to assign a calculation base each time you create a calculation sheet line item.
+ Indicate whether a charge type is a leading charge type and so must have a value for the system to be able to calculate the charges.
+ Mark a charge type as inactive, so the system cannot use the charge type to create any new calculation sheets or rate tables.
+ Specify the transportation mode category, which restricts the charge types in a calculation sheet to those with the same transportation mode category as the associated agreement, and to those with no specified transportation mode category.
+ Enter a charge type description in multiple languages.
+ Specify other values used for air freight calculations or forwarding charges calculation.
+ This figure shows how the charge type, charge category, and charge subcategory influence the integration between SAP TM and SAP S/4 Sales & Distribution as well as Materials Management.
+ Object Mapping of Charge Types in SAP S/4
+ The charge types, charge categories, and charge subcategories are mapped in SAP S/4 to the following objects:
+ Pricing condition types in SAP Sales and Distribution used for customer billing.
+ Service activities in SAP Materials Management for carrier invoice processing.
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

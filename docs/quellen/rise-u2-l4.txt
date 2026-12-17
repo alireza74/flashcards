@@ -1,0 +1,76 @@
+ Exploring Joule for RISE with SAP Methodology 
+ / 
+ Browse / 
+ Courses / 
+ Introducing the RISE with SAP Methodology for SAP Partners and Customers / 
+ Exploring Joule for RISE with SAP Methodology 
+ ... / Home / Browse / Courses / Introducing the RISE with SAP Methodology for SAP Partners and Customers / Exploring Joule for RISE with SAP Methodology 
+ Exploring the RISE with SAP Methodology Introducing the SAP Business Suite 5 min 
+ Explaining the Role of SAP Cloud ERP Private in the Context of SAP Business Suite 5 min 
+ Exploring the RISE with SAP Methodology 4 min 
+ Exploring Clean Core Fundamentals 5 min 
+ Quiz 
+ Defining the Key Components of the RISE with SAP Methodology Defining the Standardized Framework 30 min 
+ Describing the Transformation Preparation Service for SAP Business Suite 25 min 
+ Working with the Integrated Toolchain 20 min 
+ Exploring Joule for RISE with SAP Methodology 30 min 
+ Leveraging Expert Guidance 19 min 
+ Quiz 
+ Exploring the RISE with SAP Methodology Dashboard Exploring the RISE with SAP Methodology Dashboard 15 min 
+ Quiz 
+ Exploring the RISE with SAP Methodology Introducing the SAP Business Suite 5 min 
+ Explaining the Role of SAP Cloud ERP Private in the Context of SAP Business Suite 5 min 
+ Exploring the RISE with SAP Methodology 4 min 
+ Exploring Clean Core Fundamentals 5 min 
+ Quiz 
+ Defining the Key Components of the RISE with SAP Methodology Defining the Standardized Framework 30 min 
+ Describing the Transformation Preparation Service for SAP Business Suite 25 min 
+ Working with the Integrated Toolchain 20 min 
+ Exploring Joule for RISE with SAP Methodology 30 min 
+ Leveraging Expert Guidance 19 min 
+ Quiz 
+ Exploring the RISE with SAP Methodology Dashboard Exploring the RISE with SAP Methodology Dashboard 15 min 
+ Quiz 
+ Exploring Joule for RISE with SAP Methodology
+ Objective
+ After completing this lesson, you will be able to explore Joule for RISE with SAP Methodology.
+ Introduction
+ By now, you have gained insight into the RISE with SAP methodology, a comprehensive approach designed to streamline business transformation using a standardized framework. This framework employs SAP Activate roadmap templates and emphasizes adherence to best practices, ensuring a structured and efficient transformation journey. Central to this methodology is an integrated toolchain, which accelerates business transformation by furnishing recommended tools along with expert guidance from SAP and its certified partners. A pivotal component of these offerings is the Joule for RISE with SAP Methodology.
+ Joule for RISE with SAP Methodology represents a cloud-native platform that offers context-aware expert guidance tailored specifically to the nuances of the RISE with SAP methodology. It is engineered to assist users in navigating their projects and tasks by providing personalized, guided actions that seamlessly integrate with underlying enterprise resource planning (ERP) and Application Lifecycle Management (ALM) systems. This interface empowers users to enhance their workflow by streamlining activities, increasing speed, and minimizing time spent searching for information.
+ It harnesses the transformative power of generative AI to make the RISE with SAP methodology more actionable and automated for our extensive network of customers, partners, and consultants. The immediate objective is to empower Joule for RISE with SAP Methodology to facilitate the customers' progression through their clean core success plan. This, in turn, enables easier adoption and strict adherence to the foundational clean core principles and philosophies, ensuring a robust and sustainable business transformation.
+ In pursuit of these goals, it is designed to integrate with SAP Cloud ALM, providing customers with the tools needed to efficiently execute and manage their clean core success plan projects. It possesses the capability to discern the precise phase of a project, offering recommendations that are relevant to activities that have been completed, those that are ongoing, and those that are forthcoming within the clean core success plan.
+ As a digital RISE with SAP methodology expert, Joule provides users with a guided conversational experience. This experience empowers users to automatically perform the activities suggested in the methodology, bringing back results to update the status of corresponding tasks in the clean core Runbook. Additionally, it assists in recording and tracking clean core quality gates, ensuring stringent compliance and quality management.
+ The integration of Joule for RISE with SAP Methodology into SAP Cloud ALM transforms the adoption of the RISE with SAP methodology into a guided conversational experience, reinforcing the governance and compliance measures essential to successful business transformation leveraging the foundational model access through SAP AI Core and the SAP Generative AI Hub.
+ Key Features
+ Joule for RISE with SAP Methodology, accelerates customers’ cloud transformation journeys by leveraging Generative AI. As a digital assistant, Joule delivers a cohesive and intuitive experience, streamlining and expediting the entire transformation process.
+ Accelerated Transformation | RISE with SAP Methodology Assistant
+ The following video will help you explore the key capabilities of the digital assistant:
+ Driven by generative AI, Joule leverages a large language model (LLM) to deliver expert guidance 24/7, providing access to project-specific information within the RISE methodology framework. It serves as the first level of support, coaching, and assistance for all stakeholders, ensuring a smooth understanding and application of the RISE with SAP methodology.
+ Joule, in conjunction with the RISE with SAP Methodology, serves as a cutting-edge AI digital assistant, offering:
+ First-Level Support for Scale Office Queries: Efficiently address queries related to core components of the RISE with SAP Methodology.
+ Tailored Information for Diverse Personas: Equip various stakeholders, including Onboarding Advisors, Enterprise Architects, EAES, IAEs, and Customer Success Managers, with pertinent information.
+ Joule within the RISE with SAP Methodology is adept at addressing specific inquiries related to:
+ RISE with SAP Methodology,
+ SAP Cloud ALM,
+ SAP Signavio,
+ SAP Lean IX,
+ clean core principles,
+ Enterprise Architecture,
+ SAP Activate.
+ This digital assistant not only empowers users with critical resources but also streamlines processes, ensuring a transformative and insightful experience in your journey with SAP solutions.
+ Benefits
+ Joule for the RISE with SAP methodology offer a transformative chat-based experience that delivers numerous benefits to users.
+ 24/7 Expert Guidance
+ The tool provides 24/7 expert guidance, ensuring access to contextual and project-specific information that facilitates faster and more informed decision-making. With a deterministic output feature, users can achieve confidence and clarity in their project outcomes. The LLM-powered recommendation engine further enhances this experience by offering suggestions for clean core actions, grounded in customer experience best practices. This capability helps to fill any knowledge or experience gaps within the project team, fostering a more cohesive and efficient workflow.
+ Automate Clean Core Tasks
+ Automation of clean core tasks is another significant advantage, streamlining RISE with SAP methodology tasks and activities. This includes the automation of clean core success plans, quality checks, and accelerated project timelines on SAP Cloud Application Lifecycle Management (CALM). The intelligent assignment of these tasks to project team members ensures optimized resource utilization and efficiency.
+ Govern and Transform
+ Additionally, users can benefit from governance and transformation tools such as smart notifications and completeness checks for Q-gate questionnaires. The system intelligently prioritizes clean core tasks, providing summaries and insightful analysis to help guide decision-making and project management.
+ These capabilities work together to not only expedite and streamline processes but also to ensure a more informed and strategic approach to project execution and transformation.
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

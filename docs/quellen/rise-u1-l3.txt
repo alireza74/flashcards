@@ -1,0 +1,89 @@
+ Exploring the RISE with SAP Methodology 
+ / 
+ Browse / 
+ Courses / 
+ Introducing the RISE with SAP Methodology for SAP Partners and Customers / 
+ Exploring the RISE with SAP Methodology 
+ ... / Home / Browse / Courses / Introducing the RISE with SAP Methodology for SAP Partners and Customers / Exploring the RISE with SAP Methodology 
+ Exploring the RISE with SAP Methodology Introducing the SAP Business Suite 5 min 
+ Explaining the Role of SAP Cloud ERP Private in the Context of SAP Business Suite 5 min 
+ Exploring the RISE with SAP Methodology 4 min 
+ Exploring Clean Core Fundamentals 5 min 
+ Quiz 
+ Defining the Key Components of the RISE with SAP Methodology Defining the Standardized Framework 30 min 
+ Describing the Transformation Preparation Service for SAP Business Suite 25 min 
+ Working with the Integrated Toolchain 20 min 
+ Exploring Joule for RISE with SAP Methodology 30 min 
+ Leveraging Expert Guidance 19 min 
+ Quiz 
+ Exploring the RISE with SAP Methodology Dashboard Exploring the RISE with SAP Methodology Dashboard 15 min 
+ Quiz 
+ Exploring the RISE with SAP Methodology Introducing the SAP Business Suite 5 min 
+ Explaining the Role of SAP Cloud ERP Private in the Context of SAP Business Suite 5 min 
+ Exploring the RISE with SAP Methodology 4 min 
+ Exploring Clean Core Fundamentals 5 min 
+ Quiz 
+ Defining the Key Components of the RISE with SAP Methodology Defining the Standardized Framework 30 min 
+ Describing the Transformation Preparation Service for SAP Business Suite 25 min 
+ Working with the Integrated Toolchain 20 min 
+ Exploring Joule for RISE with SAP Methodology 30 min 
+ Leveraging Expert Guidance 19 min 
+ Quiz 
+ Exploring the RISE with SAP Methodology Dashboard Exploring the RISE with SAP Methodology Dashboard 15 min 
+ Quiz 
+ Exploring the RISE with SAP Methodology
+ Objective
+ After completing this lesson, you will be able to summarize the framework to cloud transformation backed by best practices, guidance and tools.
+ The RISE with SAP Methodology
+ Exploring the RISE with SAP Methodology 
+ With the announcement of SAP Business Suite, SAP has solidified its commitment to creating an integrated ecosystem of applications, data, and AI to enable companies to take advantage of new opportunities and be resilient to ongoing changes and disruptions. As part of this commitment, SAP supports customer transitions to the cloud by creating an ongoing partnership throughout the customer's journey. A successful transformation hinges on three key components: people, processes, and tools.
+ The RISE with SAP Methodology is a proven methodology that supports customer transformation journeys from on-premise SAP ERP to SAP Business Suite.
+ It provides structured guidance and recommended steps throughout a series of defined phases. The methodology is supported by SAP experts and partners and implemented through integrated tools and services. The methodology is built on a clean core strategy , with all services and tools working together throughout the customer lifecycle. It helps customers keep extensions clean, data streamlined, landscapes reliable, processes flexible, and operations both effective and efficient.
+ Components of the RISE with SAP Methodology:
+ Follow a standardized framework helping companies adopt SAP Business Suite applications faster with a tailored transformation roadmap that meets their business needs.
+ Leverage the integrated toolchain for streamlined collaboration and efficient project execution ensuring a cohesive, efficient workflow throughout.
+ Access to expert guidance through an end-to-end engagement model.
+ Additionally, the RISE with SAP Methodology is adding enhancements to better meet our customer transformation needs. These include the following:
+ A robust discovery phase has been improved with the Digital Discovery Assessment toolkit to better evaluate customers’ as-is state and define a solution scope that meets their unique needs.
+ Additional adoption roadmaps have been developed to cover different application scenarios, including ERP, line-of-business solutions, and SAP Cloud ERP Private.
+ The transformation preparation service for SAP Business Suite helps SAP Cloud ERP Private customers build tailored transformation roadmaps, set up key transformation tools, and establish governance models.
+ Onboarding and the clean core success plan have been enhanced with structured quality gate execution.
+ The integrated toolchain has been improved to enable seamless information flow and streamline implementation.
+ In a nutshell, the RISE with SAP Methodology is a best-practice approach that helps organizations move to the cloud with confidence and achieve their business objectives by bringing predictability to implementation. It is organized into six key phases: Discover, Prepare, Explore, Realize, Deploy, and Run, each following standardized steps and best practices to ensure a smooth transformation.
+ As a transformation enabler, the methodology provides guardrails that help organizations adopt innovations faster and gain competitive advantage from their investments. Through its key components, SAP equips customers with:
+ Transparency in their implementation journey.
+ Support to get the crucial pieces of their journey right.
+ Required information at the click of a button.
+ The ability to reach out to SAP at any time to seek the required assistance.
+ In a competitive environment shaped by constant disruption, evolving customer expectations, and increasing regulatory demands, it’s important to have a landscape that can quickly adapt and evolve. Flexibility, integration, and the ability to adopt innovation at scale are no longer optional; they’re foundational. Achieving this requires a smooth, efficient upgrade process and a clear transformation path. With the RISE with SAP Methodology, customers and partners can accelerate their ability to consume new innovations as they are released, ensuring they stay competitive and future-ready.
+ Transformation Tools and Services in the SAP Cloud ERP Private Package
+ The RISE with SAP Methodology has been enhanced to support customer transformation to SAP Business Suite. This includes enhanced onboarding services and a dedicated transformation preparation service for SAP Cloud ERP Private Package customers.
+ Transformation Tools and Services 
+ Process analysis and optimization
+ SAP Signavio Process Insights & Intelligence
+ SAP Signavio Process Manager
+ SAP Signavio Process Collaboration Hub
+ SAP Signavio Governance
+ SAP Signavio Governance Collaborator
+ SAP Signavio Process Transformation Manager
+ Enterprise architecture tools
+ SAP LeanIX Application Portfolio Manager
+ SAP LeanIX Architecture and Roadmap Planning
+ SAP LeanIX Technology Risk and Compliance
+ Onboarding services
+ Embedded launch activities
+ Transformation service
+ Transformation preparation service for SAP Business Suite
+ Summary
+ The RISE with SAP Methodology emphasizes SAP's dedication to fostering a cloud-based business ecosystem, supporting customer transitions through a partnership-focused approach that prioritizes people, processes, and tools.
+ To ensure transformation success, the SAP Cloud ERP Private package offers transformation tools and services, such as process analysis and enterprise architecture tools to bolster business applications.
+ The RISE with SAP Methodology offers a structured framework to guide organizations in their cloud transformation journey, ensuring predictability and alignment with the clean core principles and best practices to achieve business objectives efficiently.
+ The integrated toolchain helps to accelerate the transformation journey and to ensure high quality outcomes.
+ Customers benefit from end-to-end engagement with SAP experts and partners, gaining transparency, support, and access to necessary information throughout their implementation journey.
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

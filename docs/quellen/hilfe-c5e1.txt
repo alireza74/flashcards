@@ -1,0 +1,97 @@
+Constraints for VSR Optimization (2025.002)
+
+Constraints for VSR OptimizationConstraints for VSR Optimization
+Use
+VSR optimization (see VSR Optimization) takes into account constraints when it assigns freight units to capacities. You can differentiate between hard and soft constraints:
+ VSR optimization always adheres to hard constraints.
+You model soft constraints using penalty costs, for example, lateness costs that are part of the total costs.
+ Features
+VSR optimization minimizes the total costs in the VSR optimization run while adhering to the hard constraints. By appropriately weighting the penalty costs in the total costs, you can influence the priority of adhering to the soft constraints. If, for example, you give a greater weighting to the lateness costs, this might lead to longer distances to fulfill the requested dates/times.
+ Example
+Hard constraints: Loading capacities of a vehicle resource. VSR optimization can only schedule freight units within the existing transportation capacities.
+Soft constraints: Requested dates/times of freight units. VSR optimization can also schedule a freight unit after the requested delivery date. In this case, delay costs are incurred.
+ The following table shows the planning data that VSR optimization considers as constraints:
+ Planning Data
+Constraint
+Remark
+ | Handling resources for loading and unloading as well as operating times
+ | Hard
+ | In addition to the operating times, VSR optimization also takes into account loading capacities for the handling resources.
+ | Incompatibilities (see Incompatibilities)
+ | Hard
+ | N/A
+ | Pickup
+ | Soft
+ | VSR optimization can also schedule the pickup of the freight unit before or after the requested pick-up date/time. In this case, earliness or delay costs are incurred. You can define tolerances for the premature or delayed pickup without penalty costs (see Time Windows).
+ | Pickup
+ | Hard
+ | VSR optimization can only schedule the pickup for the acceptable pick-up date/time. You can define tolerances within which a premature or delayed pickup is allowed (see Time Windows).
+ | Pickup
+ | Soft and hard
+ | A combination of the options described above
+ | Delivery
+ | Soft
+ | VSR optimization can also schedule the delivery of the freight unit before or after the requested delivery date/time. In this case, earliness or delay costs are incurred. You can define tolerances for the premature or delayed delivery without penalty costs (see Time Windows).
+ | Delivery
+ | Hard
+ | VSR optimization can only schedule the delivery for the acceptable delivery date/time. You can define tolerances within which a premature or delayed delivery is allowed (see Time Windows).
+ | Delivery
+ | Soft and hard
+ | A combination of the options described above
+ | Journey to depot for own means of transport
+ | Hard
+ | N/A
+ | Loading and unloading durations
+ | Hard
+ | In the case of schedule-based freight orders and freight bookings, the system does not take into account loading and unloading durations.
+ | Driving time and working hours constraints
+ | Hard
+ | You must specify in your scheduling settings that the system is to consider these constraints (see Considering Driving Time and Working Hours Constraints).
+ | Schedules of means of transport (trains, ships, aircraft, and trucks)
+ | Hard
+ | N/A
+ | Minimum goods wait time at the transshipment location
+ | Hard
+ | If there is a freight unit stage before or after the schedule and if additional cut-off times have been defined in the schedule or freight booking, VSR optimization takes these cut-off times into account instead of the minimum goods wait time at the transshipment location.
+ | Maximum goods wait time at the transshipment location
+ | Hard
+ | If there is a freight unit stage before or after the schedule and if additional cut-off times have been defined in the schedule or freight booking, VSR optimization takes these cut-off times into account instead of the maximum goods wait time at the transshipment location.
+ | Distance traveled
+ | Soft
+ | VSR optimization attempts to minimize the distance.
+ | Distance traveled (for each freight order)
+ | Hard
+ | The distance must not be greater than the value defined in the constraints and costs settings.
+ | Distance traveled (for each freight order)
+ | Soft and hard
+ | A combination of the options described above
+ | Duration
+ | Soft
+ | VSR optimization attempts to minimize the duration of the road freight orders.
+ | Duration (for each freight order)
+ | Hard
+ | The duration must not be greater than the value defined in the constraints and costs settings.
+ | Duration (for each freight order)
+ | Soft and hard
+ | A combination of the options described above
+ | Number of intermediate stops
+ | Soft
+ | VSR optimization attempts to minimize the number of intermediate stops.
+ | Number of intermediate stops (for each freight order)
+ | Hard
+ | The number of intermediate stops must not be greater than the value defined in the constraints and costs settings.
+ | Number of intermediate stops (for each freight order)
+ | Soft and hard
+ | A combination of the options described above
+ | Decreasing capacities (see Capacity Decrease)
+ | Hard
+ | N/A
+ | Compartment capacities
+ | Hard
+ | N/A
+ | Capacities of means-of-transport combinations
+ | Hard
+ | N/A
+ | ADR limit
+ | Hard
+ | The number of ADR points for a resource must not be exceeded (see ADR 1.1.3.6 Points Check Calculation).

@@ -1,0 +1,20 @@
+# Notiz P051 Lieferungen aus TM erzeugen (Sitzung 22, 10.12.2026)
+
+Quellen: K = s48600-u7-l1.txt (S48600 U7 L1 "Creating Deliveries"); U = U20 510.
+
+1. Lieferbeleg steuert Kommissionieren, Verpacken, Laden, WA-Buchung; Referenz fuer Folgebelege wie Bill of Lading. (K)
+2. Aus-/Anlieferungen entstehen in S/4HANA bzw. ERP; Side-by-Side als DTR in TM gespeichert. (K)
+3. Zwei Szenarien: Ausloesung in ERP/S/4 (transportrelevante Lieferung -> FU; Side-by-Side DTR) oder in TM auf Basis der Planung (mehrere Auftraege planen, eine Lieferung und ein Transport). (K)
+4. TM erzeugt Lieferungsvorschlaege aus Terminen/Mengen der Planung unter Beruecksichtigung von Ressourcenverfuegbarkeit und Transportdauern; auch vor der Planung moeglich. (K)
+5. Nach dem Senden: Eintrag im Anwendungsprotokoll, FUs erhalten Sende-Zeitstempel. (K)
+6. ERP/S/4 darf weiter splitten (zusaetzliche Splitkriterien), aendert aber keine TM-Termine und fasst keine Vorschlaege zusammen; Bestaetigung an TM plus Anforderung DTR. (K)
+7. TM: Protokoll mit Meldungen und Liefernummern, Alert bei Fehler, Bestaetigungs-Zeitstempel in den FUs. (K)
+8. Side-by-Side: zwei Arbeitsvorraete - ausgeloest ohne Antwort; bestaetigt, aber mit Fehler (neu ausloesen). (K)
+9. Hintergrund: Report /SCMTMS/DLV_BATCH mit Selektionskriterien oder Selektionsprofil, optional Lieferprofil (Einstellungen zur Lieferungserstellung). (K) U20: Transaktion /SCMTMS/DLV_BATCH, Programm /SCMTMS/DLV_BATCH (TSTC). (U)
+10. Interaktiv: App Delivery Builder mit Profilen, Vorschlaege vor Verarbeitung pruefen; aus Arbeitsvorraeten OTR, FU, FO, Ocean/Air Freight Booking; in der FO-UI; nach Planung im Transportation Cockpit. (K)
+11. Daten: Termine aus FO/FB, ohne Planung aus FU; Mengen aus FU; ERP-Belegreferenzen aus Auftrag/OTR. Vorschlag = Gruppe von FUs, die zusammen geliefert werden koennen. (K)
+12. Konsolidierung: nur FUs derselben FO/FB in einem Vorschlag; FUs eines Auftrags auf mehreren FOs -> mehrere Lieferungen; Auftragskombination nicht erlaubt -> getrennte Vorschlaege. (K)
+13. Gleich sein muessen: ERP-System (Side-by-Side), Quellort, Zielort, Incoterms, Versandbedingungen, ERP-Belegart, Start- und Zielstopp (wenn geplant). (K)
+14. Aenderung/Loeschung der Lieferung -> TM passt FUs an. TM kann WA-, Lade-, Transportbeginn- und Liefertermin der Auslieferung aktualisieren nach Pruefung des Lieferstatus; nur Auslieferungen, keine Anlieferungen. (K)
+15. Split aus TM: z. B. FUs einer Lieferung auf verschiedene FOs oder nur teilweise zugeordnet; nur noetig, wenn erste oder letzte Stage betroffen; Lieferstatus geprueft; neue Auslieferung, Original angepasst. Technisch: FUs zuerst neuer Lieferung zugeordnet, dann Original aktualisiert, dann Planung behalten/verwerfen. (K)
+16. U20: Feld DLV_PROFILE (Datenelement "Lieferprofil") in /SCMTMS/C_TORTY; z. B. FO-Typ YR01 und ZASR mit ZLIEF_PROF, BNL mit RF_LIEPRO. (U)

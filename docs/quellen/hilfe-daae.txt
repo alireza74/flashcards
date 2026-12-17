@@ -1,0 +1,19 @@
+Command Line Planning (2025.002)
+
+Command Line PlanningCommand Line Planning
+Use
+Within the transportation cockpit, you can carry out various planning operations without having to use the mouse.
+ Prerequisites
+In the page layouts for the transportation cockpit, you have activated the command line. You do this by opening the Define Page Layouts for Transportation Cockpit app on the launchpad.
+ Features
+You define the commands for carrying out the required planning operations according to the following rule:
+ <Input Element ID> – <Target Element ID>
+ The element ID is defined in the Index column, which is available for all tables in the transportation cockpit. The element ID is a number that is unique for every element on the user interface. An element ID that is used for a freight unit, for example, is not also used for the resource. This means that the element ID identifies the source and the target uniquely.
+ To decrease the time required for entry, you can combine multiple commands into a single entry. To combine multiple commands, you enter them in the command line and separate each command with a plus (+). These commands are then processed sequentially after you press ENTER.
+ Activities
+Enter the required command in the command line.
+ Example
+Example 1: Simple Planning of Freight Units on a Vehicle Resource
+ The freight units to be planned have the indexes 5, 6, and 7. The vehicle resource that you want to use to transport the freight units has the index 2. To assign the freight units to the vehicle resource, you enter the following command in the command line:
+ 5 6 7 – 2
+ For more examples, see the system documentation.

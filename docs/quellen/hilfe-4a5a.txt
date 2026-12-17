@@ -1,0 +1,39 @@
+VSR Optimization (2025.002)
+
+VSR OptimizationVSR Optimization
+Use
+The aim of VSR optimization (VSR = vehicle scheduling and routing) is to assign freight units to capacities (for example, vehicle resources) in a cost-effective way while adhering to constraints (see Constraints for VSR Optimization), and to determine the sequence of deliveries and transportation dates/times.
+ Prerequisites
+You have defined the master data for VSR optimization, for example, the network connections to the optimization server and the maximum number of users. You do this on the SAP Easy Access screen under Cross-Application Components  Remote Control and Communication Framework   Administration  Settings  Edit Destinations.
+You have created a planning profile (see Planning Profile) and have assigned the following settings to it:
+Optimizer settings
+For example, you have specified the planning strategy (see Planning Strategies) that you want to use. Open the Create Optimizer Settings app on the launchpad.
+Constraints and costs settings
+To do this, open the Create Constraints and Costs Settings app on the launchpad.
+Capacity selection settings
+Open the Create Capacity Selection Settings app on the launchpad.
+You can also assign a selection profile for freight orders and freight bookings as well as incompatibility settings. If you want to perform one-step planning, you must also assign carrier selection settings (see One-Step Planning).
+You have defined transportation lanes. Open the Define Transportation Lane app on the launchpad.
+In the case of multimodal transportations or transshipments, you have defined transshipment locations (see Transshipment Location) or default routes (see Use of Default Routes in VSR Optimization). Open the Assign Transshipment Location or the Create Default Route app on the launchpad.
+If you want to control the input or the results of the VSR optimization, you have made the settings for the Business Add-Ins (BAdIs) BAdI: VSR Optimizer Preprocessing and BAdI: VSR Optimizer Postprocessing.
+For more information, see Customizing for Transportation Management under Transportation Management  Business Add-Ins (BAdIs) for Transportation Management  Planning  VSR Optimizer  VSR Optimizer Preprocessing and Postprocessing.
+ Features
+VSR optimization generates a transportation plan consisting of planned freight orders from the optimization data (freight units and capacities, see Optimization Data). When doing this, it processes freight orders already available from a previous VSR optimization run or manual planning. VSR optimization inserts the freight units step-by-step into the transportation plan. Then VSR optimization modifies these initial solutions step-by-step, for example, by loading a freight unit on to another capacity or by changing the delivery sequence of a capacity. When doing this, the optimizer tries to minimize the total costs (see Total Costs) while adhering to the constraints. At the end of the planning run, VSR optimization returns the best solution found. For example, if the costs defined for non-delivery of a freight unit are lower than the costs for transporting the freight unit, the freight unit is not delivered.
+ Recommendation
+To achieve the best possible planning result, we recommend that you find a happy medium between creating extremely large freight units and extremely small ones. The larger the freight units are, the simpler the planning activities in VSR optimization. If the freight units are smaller, there may well be a higher theoretical potential for optimization, but in practice, planning in VSR optimization is made more difficult due to the higher number of freight units.
+ Example
+You have a truck with a capacity of 20 tons. You are planning to transport 20 tons of flour in 1 kg packages. Neither extreme is advisable here for the reasons given above. You should not create a single freight unit with a weight or 20 tons, nor should you create 20,000 freight units with a weight of 1 kg each.
+ Furthermore, you can generate multiple alternative transportation proposals, in other words, transportation plans, for each freight unit and can then choose to use one of them. For more information, see Generation of Transportation Proposals.
+ SAP delivers the planning strategies VSR_DEF and VSR_1STEP as standard for the optimization. You can use the planning strategy VSR_1STEP to control whether the system is to perform carrier selection immediately after VSR optimization. For more information, see One-Step Planning and Planning Strategies.
+ The results of the VSR optimization run are explained in the explanation tool. For more information, see Explanation Tool.
+VSR optimization supports means of transport and equipment type determination. For
+more information, see Means of Transport and Equipment Type Determination.
+ Activities
+You start VSR optimization in the transportation cockpit with Optimizer Planning. You have the following options:You can perform VSR optimization for all entries.
+You can perform VSR optimization for selected entries only. In this case, if you do not choose any capacities, the system takes into account all capacities. If the system is to consider freight orders and freight bookings, you must also specify this.
+You can perform VSR optimization for selected entries as well as for all resources and equipment types. If the system is to consider transportation units, freight orders, and freight bookings, you must also specify this.
+ To perform VSR optimization in the background, call report /SCMTMS/PLN_OPT. Choose a planning profile and a requirements selection profile (and a freight order selection profile, if required), and execute the report in the background. The system displays the generated freight orders as the result. For more information, see Planning Run.
+ To end a VSR optimization run prematurely, on the SAP Easy Access screen choose Cross-Application Components  Remote Control and Communication Framework  Administration  Display Active Session. Then choose the pushbutton to stop the process.
+ Related Information
+Consideration of Scheduling Constraints
+Validity of Objects

@@ -1,0 +1,263 @@
+ Understanding Special Charges 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Charges and Settlement in SAP S/4HANA Transportation Management / 
+ Understanding Special Charges 
+ ... / Home / Browse / Courses / Exploring Charges and Settlement in SAP S/4HANA Transportation Management / Understanding Special Charges 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Understanding Special Charges
+ Objectives
+ After completing this lesson, you will be able to:
+ Use wildcard search.
+ Describe Charge Levels and Through Rates
+ Use Calculation Methods
+ Describe event-based charge calculation.
+ Wildcard Search
+ A shipper often has freight rate agreements with carriers based on ZIP codes, ZIP code areas (often two or three-digit ZIP codes), or transportation zones.
+ Zone and ZIP Code (Wildcard Modeling) for Rate Search
+ To minimize maintenance, a shipper can use a partial character set and wildcards in the rate table, instead of defining transportation zones. For example, the rate for postal code 12345 can be maintained as the rate for code 123*.
+ During charge calculation, the system picks up the postal code that has the greatest string match with the postal code coming from the document.
+ For example, for postal code 65192:
+ Rate 1: 65* = 20 USD
+ Rate 2: 651* = 25 USD
+ In this case, rate 2 is picked up because it has the greatest string match.
+ Rate Lookup by Transportation Zone
+ In SAP TM, the same location is mapped to multiple transportation zones. For example, Hamburg is mapped to two transportation zones: Germany zone (for example, for sourcing) and Hamburg zone (for example, for marketing).
+ The rate agreement is set up so that rates are provided for a location-to-zone transportation or even a zone-to-zone transportation (since it can be cumbersome to maintain multiple location-to-location rates). The system picks up a rate from the rate table and performs charge calculation in such scenarios.
+ The system carries out multiple comparisons until it finds a record in the rate table that matches the scale item. The engine first compares the Germany zone with the rate maintained. It finds none, so it searches with the Hamburg zone, finds a rate, and returns that rate. The engine always sends the first rate that it encounters. It does not set any priority to the rates.
+ Charge Item at Header and Stage Level
+ There are business scenarios that use stage-level charge calculation where some of the charges are not stage-specific. Stage-level calculation is commonly used in freight forwarding scenarios where charges applicable to a stage are mapped to a respective calculation sheet. However, some of the charges can be stage-independent and apply for one of the business partners.
+ These stage-independent charges are applicable to a business partner only and cannot be assigned to a particular stage. For example, unloading fees cannot be assigned to one stage, so are applicable to a business partner.
+ To fulfill this requirement, a "mixed" calculation level can be used. The mixed calculation level is not a new calculation level, rather a contextual new behavior.
+ The system can calculate charges for an agreement item at header level, even when calculating the rest of the charges at stage level. During charge calculation, the system calculates the header-level charges independently of the stage charges. The system calculates the stage charges as usual. To enable header-level charges when calculating charges at stage level, you must maintain a calculation profile with the calculation level as stage level. ​
+ For example, in a Free On Board (FOB) incoterm scenario, the consignee is responsible for the security charges across the main and on-carriage. Therefore, instead of mapping such charges to one of the stage-relevant calculation sheets, these can be defined as header-level charges in a separate calculation sheet.
+ Charge Calculation with Through Rates
+ To maintain rates that cover multiple stages of a transportation route, "through" rates can be maintained. If a through rate is available for the entire transportation route or part of the transportation route in an order, this rate can be applied during charge calculation, depending on the customizing setting.
+ In a freight order with multiple stages and different carriers per stage, the through rate calculation is carrier-dependent. Through rates can be maintained across stage categories without overlap.
+ In the figure, the shipper negotiates a Door-Port (A to B and B to C) rate, including the carrier’s haulage costs with Carrier 1. The on-carriage stage (C to D) is contracted to another carrier (Carrier 2) on the import side.
+ The system finds a through rate for stage A-C for Carrier 1 and a rate for stage C-D for Carrier 2.
+ Note
+ You must enable the through rate functionality in the calculation profile to use it.
+ Fuel Surcharge Calculation Method
+ Due to uncertainties in fuel prices, it is significant to charge the customer appropriately based on the fuel surcharge index, published by the government (common in North America) and/or by logistics service providers, also called Diesel floater. As a logistics service provider or carrier, you must recover the additional charges incurred due to varying fuel costs. Transportation Management simplifies the fuel surcharge calculation by providing an easy-to-maintain fuel surcharge calculation method. Two different methods exist for this purpose: Model 1 and Model 2.
+ Fuel Surcharge Calculation: Model 1
+ You can calculate the fuel surcharge based on an index value (fuel surcharge value). The index value (fuel surcharge value) is defined in an index rate table (for example, based on the calculation date and/or source location). The fuel surcharge value is the used to retrieve the rate from a standard rate table. Based on this rate, the final amount gets calculated.
+ Configuration Steps: Define an index base rate table Define an index rate table with the calculation base such as calculation date and source location. You can also maintain a calculation rule in this index rate table.
+ Define a standard rate table Define a standard rate table with a calculation base as FSC and scale type as either Base Scale or To Scale. Define the rates for the fuel surcharge values from the index rate table.
+ Define a calculation sheet with a charge item for fuel surcharge and define the following attributes: Enter the charge type as Fuel .
+ Enter the index rate table in the Index Rate Table field.
+ Enter the standard rate table in the Rate Table field.
+ Enter the calculation method type as C and calculation method as FUEL_SURCHARGE on the Basic Data tab page.
+ Fuel Surcharge Calculation: Model 2
+ You can calculate the fuel surcharge based on a base fuel surcharge value. The logistic service provider or carrier agrees with the customer on an index base date based on which the system determines the base fuel surcharge value. The actual fuel surcharge is calculated based on the current fuel surcharge value and base fuel surcharge value.
+ Configuration Steps: 
+ To calculate the fuel surcharge, you define an index base rate table with the fuel surcharge values for specific calculation dates or validities. Optionally, you can define a standard rate table with the fuel surcharge values for scale items such as location and calculation dates or validity periods:
+ Define an index base rate table Define an index rate table with the calculation base as Calculation Date, scale type as To Scale or Base Scale, and the value type as Absolute or Percentage. Note that you must not maintain a calculation rule in this rate table.
+ Optionally, define a standard rate table Define a standard rate table with a calculation base and scale type as either Base Scale or To Scale. Define the fuel surcharge values for scale items such as source location and destination location.
+ Note
+ If you don’t define a standard rate table, the system determines the fuel surcharge using the base rate specified in the calculation sheet.
+ Define a calculation sheet with a charge item for fuel surcharge and define the following attributes: Enter the charge type as Fuel .
+ Enter the index rate table in the Index Rate Table field.
+ Enter an index base date in the Index Base Date field.
+ If you’ve defined a standard rate table, enter it in the Rate Table field. Otherwise, you must enter a rate in the Base Rate field as a percentage or absolute value.
+ Enter the calculation method type as C and calculation method as FUEL_SURCHARGE on the Basic Data tab page.
+ Calculation Example
+ As the figure shows:
+ You maintained an index rate table with scale type as From Scale.
+ The calculation sheet has a base rate of 1.19 % and the index base date set to 07.28.2021 .
+ You have a calculation profile with the calculation date type as Order Date and in the freight order , the order date is 08.25.2021 .
+ The system determines the current fuel surcharge using the order date. The order date 08.25.2021 occurs later than 08.20.2021 in the index rate table. Hence, the value 3.82 is determined as the current fuel surcharge value.
+ The system determines the base fuel surcharge using the index base date of 07.28.2021. The index base date 07.28.2021 occurs later than 07.22.2021 in the index rate table. Hence, the value 3.65 is determined as the base fuel surcharge value.
+ The fuel surcharge is calculated as follows:
+ Fuel surcharge in percentage = (Current fuel surcharge value/ Base fuel surcharge value)* Base rate in calculation sheet 
+ Fuel surcharge in percentage = (3.82/ 3.65)*1.19 = 1.25 % 
+ Optional: Standard Rate Table
+ Once the system determines the current fuel surcharge value and the index fuel surcharge value as previously mentioned, the system determines the fuel surcharge value for the source location and destination location specified in the freight order. In the freight order , the source location B and the destination location C are maintained. The system determines the fuel surcharge value of 3.15 from the standard rate table.
+ The fuel surcharge is calculated as follows:
+ Fuel surcharge in percentage = (Current fuel surcharge value/Base fuel surcharge value)* Fuel surcharge value from standard rate table 
+ Fuel surcharge in percentage = (3.82/ 3.65)*3.15 = 3.30 % 
+ Calculation Methods
+ Calculation methods enable the system to calculate transportation charges according to a specific logic, for example, by considering the break-weight or the deficit weight. You specify a calculation method for each charge type when defining a calculation sheet. The system applies the calculation method when calculating the charges for the charge type.
+ Calculation method types can also help to use customer-specific logic or special formula for freight charge calculation.
+ To define calculation methods in Customizing, go to Transportation Management → Basic Functions → Charge Calculation → Enhancements to Charge Calculation Engine → Define Calculation Methods .
+ Clipping is another calculation method offered inside the TM system. Calculation methods enable the system to calculate transportation charges according to a specific logic, for example, by considering the break-weight, fuel surcharge or clipping.
+ Calculation methods are specified for each charge type when defining a calculation sheet. The system applies the calculation method when calculating the charges for the charge type.
+ For creating or editing of a calculation sheet, in the SAP Fiori launchpad, go to Charge Management → Create/Edit Calculation Sheet .
+ On the Basic Data tab of for example, the charge line for the charge type BASE, enter Clipping as your calculation method type.
+ Clipping Example
+ You define a rate table for your BASE charge line and assign it in the calculation sheet. With the Clipping calculation method enabled, the system calculates the transportation charges by working through all scales level-by-level, even if the value lies outside the scale. The system then totals up the calculation results from each scale level to produce the overall result. For clipping, one scale item must have a relative calculation type.
+ The scale levels are defined with the following values:
+ Up to 5 tons: USD 50 absolute
+ Up to 7 tons: USD 14 per ton
+ Up to 10 tons: USD 13 per ton
+ Up to 15 tons: USD 12 per ton
+ Using the clipping calculation method for a load weighing 12 tons, the system calculates the transportation charges as follows:
+ 5 tons at USD 50 = USD 50 (first scale level)
+ 2 tons at USD 14 per ton = USD 28 (up to the second scale level)
+ 3 tons at USD 13 per ton = USD 39 (up to the third scale level)
+ 2 tons at USD 12 per ton = USD 24 (remainder in the fourth scale level)
+ This results in a charge of USD 141. If you don’t use the clipping calculation method, the 12 tons fall into the "up to 15 tons" scale level and the transportation charge is USD 12 per ton, resulting in a charge of USD 144.
+ Calculation Method Type Example: Break Weight
+ A calculation method, such as the break-weight calculation, uses special functions to derive the rate. When a break-weight calculation is specified in the calculation sheet, the system compares the next rate to the current rate and applies the cheaper rate.
+ Other calculation methods common in the transportation industry include clipping, deficit weight rating, most expensive main carriage, internal charge calculation, and external systems.
+ Calculation method types can also help to use customer-specific logic or special formula for freight charge calculation.
+ Events
+ SAP Event Management (SAP EM) and SAP Global Track and Trace (SAP GTT) in combination with SAP Transportation Management (SAP TM), offers visibility scenarios for tracking and tracing freight orders, freight bookings, and freight units.
+ For each of those documents, expected and unexpected events can be reported either via TM directly or via Event Management. An expected event is a predefined process milestone and an unexpected event describes an event that is not foreseen to happen in the process.
+ Event Types
+ The visibility scenario for EM-TM offers standard events that can be used. According to rules based on, for example, the departure date and loading duration, a planned date is assigned to Loading Begin, Loading End, and Departure events. This date defines the time stamp at which this event or process milestone is expected to be reported. The time stamp, at which the event is reported, defines the actual date. This means that it is possible to have the following:
+ Regular events (reported in a predefined time frame)
+ Early events (reported before predefined time frame)
+ Late events (reported after predefined time frame)
+ Unreported events (not yet reported)
+ An unexpected delay or event is caused by a traffic jam or an accident. Unexpected events do not have a planned date, as they are not foreseen to happen. These events have an actual date that can be linked to a certain expected event. For example, a traffic jam, with an estimated delay of two hours, influences the arrival date at the customer and therefore is linked to the arrival date.
+ Events can be propagated back to other documents using the document flow. For example, when reporting the unloading start of the freight order, the event can be propagated back to the assigned freight unit so that the unloading start of the freight order also creates the unloading start of the freight unit.
+ Event-Based Charges
+ Events can influence how the carrier is paid (via the freight order and freight booking).
+ Calculation of Charges Based on Delay
+ Charges based on the calculated delay for a specific event are calculated in the following way:
+ Delay = Actual Date/Time–Planned Date/Time (or Estimated Date/Time) – Grace Days
+ The Actual Date/Time comes from SAP EM when a specific event is reported.
+ The Planned Date/Time comes from SAP EM and defines the expected date/time.
+ The Estimated Date/Time is used when there is no integration with SAP EM. In this case, an event is created in SAP TM directly with no planned date or time. The estimated date/time entered when the event is created in SAP TM is used.
+ Grace Days , or Free Days , can be defined in charge management master data.
+ Charges can be calculated within the freight order and/or freight booking based on the number of days of the delay.
+ Event-Based Charge Customization
+ To use event-based charges, settings must be configured in Customizing.
+ Required Customizing Settings for Event-Based Charges
+ Definition of Calculation Bases: ACTUAL_DATE, DELAY, ESTD_DATE, GRACE_DAYS, PLANNED_DATE
+ Event Profile
+ Assignment of Event Profile to Business Document
+ Step 1: Definition of Calculation Bases
+ Five calculation bases are used during charge calculation to retrieve the dates and times of events, and to calculate the delay that is relevant for the charge calculation.
+ The calculation bases are defined in the following Customizing location:
+ In Customizing, choose Transportation Management → Basic Functions → Charge Calculation → Data Source Binding → Define Calculation Bases .
+ The ACTUAL_DATE, ESTD_DATE, and PLANNED_DATE are customized so that dates and times can be pulled into a charge calculation. This data is derived from SAP Event Management and predefined helper classes are assigned to the calculation bases.
+ DELAY and GRACE_DAYS data are not derived from Event Management into charge calculation, but are necessary to calculate the exact delay. To determine the dates and times, a predefined helper class is assigned.
+ Required Field Assignments and Helper Classes for Calculation Bases
+ Calculation Base
+ Field Assignment
+ Helper Class
+ ACTUAL_DATE
+ ACTUAL_DATE
+ /SCMTMS/CL_TCC_CB_CONV_TS
+ ESTD_DATE
+ ESTIMATED_DATE
+ /SCMTMS/CL_TCC_CB_CONV_TS
+ PLANNED_DATE
+ EXP_END_DATE
+ /SCMTMS/CL_TCC_CB_CONV_TS
+ DELAY
+ —
+ /SCMTMS/CL_TCC_CB_DELAY
+ GRACE_DAYS
+ —
+ /SCMTMS/CL_TCC_CB_REL_CBASE
+ The number of days for the DELAY is influenced by the GRACE_DAYS. This means that for the calculation base DELAY, the related calculation base GRACE_DAYS must be maintained.
+ In the calculation base Customizing for DELAY, the related calculation base can be maintained by choosing Related Calculation Base in the Dialog Structure . This setting influences the calculation sheet in which the number of grace days is entered.
+ Step 2: Event Profile
+ The event profile triggers the event-based charge calculation and can be maintained in Customizing.
+ In Customizing, choose Transportation Management → Basic Functions → Charge Calculation → Basic Settings → Define Event Profiles .
+ Event Profile Attributes
+ Within the event profile, the following attributes can be set up:
+ Charge Type: used for event-based charging. This is the charge type used in the calculation sheet.
+ Event, Event Reason, and Event Status: To calculate a delay, define the event on which the charge is based. As there are several events, each one could potentially have different delays. As a result, this delay calculation has to be based on a specific event and, if needed, an event reason. The Event Status defines the type of event.
+ Referenced Event, Reference Event Reason, and Referenced Event Status: An unexpected event, such as a Delay, can be reported several times with a different reference event each time. It is necessary to define which of those Delays is taken, whether it is the event Delay with reference to the loading begin or the event Delay regarding the unloading end.
+ Business Document where event-based charging is triggered.
+ Business Document Options
+ The following options are available for business documents:
+ Forwarding Order Charge Calculation
+ Freight Order Charge Calculation
+ Forwarding Order Internal Charge Calculation
+ Freight Order Internal Charge Calculation
+ Step 3: Assignment of Event Profile to Business Document
+ The event profile is assigned to the document type where event-based charges are activated.
+ The event profile can be maintained in the following document types:
+ Forwarding Order Type
+ In Customizing, choose Transportation Management → Forwarding Order Management → Forwarding Order → Define Forwarding Order Types .
+ Freight Booking
+ In Customizing, choose Transportation Management → Freight Order Management → Freight Booking → Define Freight Booking Types .
+ Freight Order
+ In Customizing, choose Transportation Management → Freight Order Management → Freight Order → Define Freight Order Types .
+ Event-Based Charges in the Calculation Sheet
+ Event-Based Charges in Calculation Sheets
+ To set up event-based charges in the calculation sheet, follow these steps:
+ Maintain a new line in the calculation sheet with the charge type customized in the event profile, which has been assigned to the appropriate document type.
+ Define where the rate amount is coming from (for example, fix amount, rate table, rate table determination condition, and so on).
+ Choose the calculation base (for a fixed amount, in the calculation sheet; for rate tables, in the rate table calculation rule section itself). This is the calculation base for the delay with the helper class /SCMTMS/CL_TCC_CB_DELAY assigned. Define the price unit and calculation rule unit of measure. For example if a price unit of 1 and a unit of measure DAY is defined, the rate amount is multiplied by the number of days of the delay.
+ Define the related calculation base.
+ Definition of the Related Calculation Base
+ For the calculation sheet item with the delay charge type, on the Related Calculation Base tab, you define the number of grace days as outlined below.
+ Definition of the Related Calculation Base
+ Calculation Base: GRACE_DAYS. This calculation base is maintained with helper class /SCMTMS/CL_TCC_CB_REL_CBASE.
+ Quantity: Number of free days/hours/minutes that are subtracted from the difference between planned and actual date/time to determine the delay.
+ Unit of Measure: Defines the unit like days/hours/minutes.
+ Charge Calculation
+ Reported events and calculation sheet settings influence charge calculation. The actual date or time, and the planned date or time, are derived from event management during the charge calculation for a specific event, which is maintained in the event profile. The difference is the delay time without grace days.
+ Then the grace days are subtracted from the total delay, which ends up in the charge calculation-relevant delay. This charge calculation-relevant delay is multiplied with the rate amount.
+ With the event-based charging, it is possible to define a fixed amount per delay day or an amount coming from a rate table for a charge type, which is then multiplied by the number of days of delay.
+ Continue to quiz 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

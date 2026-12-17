@@ -1,0 +1,26 @@
+# Notiz P046 Carrier Selection (Sitzung 18, 10.12.2026)
+
+Quellen: K1 = s48600-u6-l7.txt (S48600 U6 L7 "Selecting Carriers and Tendering"); K2 = s4tm2-u7-l1.txt (S4TM2 U7 L1 "Carrier Selection");
+H1 = hilfe-e935.txt (Carrier Selection, 2025.002); H2 = hilfe-2dc3.txt (Selection of Carriers, 2025.002). U20 nicht erreichbar.
+
+1. Carrier = Geschaeftspartner, an den die FO vergeben wird; kann vom Executing Carrier abweichen (eigene Partnerrolle, wenn der Carrier an Dritte weitervergibt). (K1, K2)
+2. Carrier Selection ordnet subcontracting-faehigen Belegen (z. B. FO, Freight Booking) manuell oder automatisch einen Carrier zu; Ziel: niedrigste Kosten unter Beachtung der Restriktionen. (K1, H1)
+3. Manuell: bei konfigurierter Allocation-Pruefung Warnungen, wenn Allocation ohne Kapazitaet oder verletzt. (K1, H1)
+4. Automatisch: eigene Optimierung; sind keine Carrier verfuegbar, wird keiner zugeordnet. Unterstuetzt keine Consignment Orders. (K1, H1)
+5. Strategien in Transportation Lane oder Carrier Selection Settings; zuerst passende Lane je FO, dadurch verschiedene Einstellungen in einem Lauf; Optimierer erzeugt Carrier-Ranking-Liste. (K1, K2)
+6. Gewichtung Prioritaet oder Kosten: hoechste Prioritaet unter Restriktionen oder niedrigste Gesamtkosten; Kosten = interne Kosten oder Charges aus Charge Management. Interne Kosten nur Gewichtung, keine echten Kosten. (K1, K2)
+7. Strategie-Feld in den Settings: Kosten, Prioritaet, Kosten plus Prioritaet, Kosten mal Prioritaet; oder "Use Transportation Lane Settings" (je Geografie verschieden). (K2)
+8. Transportation Allocations: definierte Kapazitaeten je Carrier mit Min/Max je Region und Transportmittel; eigenes Business Object. Allocation = geplante Kapazitaet fuer Carrier und Trade Lane in Gueltigkeitszeitraum, Dimensionen z. B. Volumen, Gewicht, TEU, Zeit-Buckets; Verbrauch wird asynchron fortgeschrieben. (K1, K2)
+9. Trade Lane der Allocation: Along, From, To, Inbound, Outbound. (K2)
+10. Allocation-Typen: Air Freight Agreement Allocation, Carrier Selection Allocation (Trade Lane, von Carrier Selection genutzt), Flight Schedule-Based Allocation. Customizing TM > Planning > General Settings > Define Transportation Allocation Types. (K2; Name "Carrier Selection Allocation" in K2 nur aus Beschreibung ableitbar -> nur Beschreibung verwenden)
+11. Business Share: Ziele: Prozentanteile je Partner, Unterstuetzung Frachtvertragsverhandlung, keine Abhaengigkeit von einem Lieferanten, Kapazitaet je Relation. Buckets taeglich, woechentlich, monatlich, quartalsweise, jaehrlich. (K1, K2)
+12. Toleranzen in %, Strafen als Zahl; Strafe x Abweichung ausserhalb Toleranz. Beispiel: Strafe 1000, Toleranz 10 %, Ueberschreitung 12 % -> 2 x 1000 = 2000. (K1, K2)
+13. Shortfall-Strafe auf alle anderen Carrier, Excess-Strafe auf den betrachteten Carrier. Business Shares nur sinnvoll mit Strafkosten; Toleranzen empfohlen. (K2)
+14. Gemeinsame Waehrung in Carrier Selection Settings > Advanced Settings > Common Currency; Ranking-Liste zeigt Waehrung des Carriers aus dem Freight Agreement. (K1, K2)
+15. Start: aus FO-Oberflaeche, Arbeitsvorrat, Cockpit; im Planungsstrategie-Lauf (Methode VSR_TSPS in VSR_1STEP); Hintergrund: /SCMTMS/PLN_OPT mit Strategie inkl. Carrier Selection, Report /SCMTMS/TSPS_OPT_BGD, Strategie Carr_Sel als Creation Strategy im FO-Typ. (K2)
+16. Bei Freight Bookings nur Transportation Allocations, keine Business Shares, keine Continuous Moves. Ueberwiegend im Landverkehr genutzt. (K2)
+17. Carrier Selection Settings fuer automatische Auswahl Pflicht. Felder: Check Incompatibilities, Allocation Usage, BS Usage (ja/nein/Lane), Strategy, Planning Strategy (Default TSPS_DEF), Optimizer Runtime (s), Consider Manual Assignments as Fixed, Action for Manual Rankings, Transportation Charge Interpretation (Kosten 0), Action after Carrier Selection Run (bester Carrier zuordnen oder nichts), Consider Hierarchy, Continuous Move Type. (K2)
+18. Voraussetzungen Hilfe: Transportation Lanes mit Transportmittel und Carriern; Belegtyp subcontracting-relevant (z. B. Define Freight Order Types); Settings ueber App "Create Carrier Selection Settings"; Prozess in Settings: regulaere Carrier Selection, Tendering, Direct Shipment Options. (H1)
+19. Mehrere Stopps: Schnittmenge der Carrier je Stufe und Hauptlauf A-D (Haken "overall carrier availability"). (H1)
+20. App "Carrier Selection"; Hintergrund /SCMTMS/TSPS_OPT_BGD: Ranking erzeugen, besten Carrier zuordnen falls gewuenscht, Tendering anstossen falls gewuenscht und kein Carrier zugeordnet; Log Objekt /SCMTMS/TMS Subobjekt SCT. (H1, H2)
+21. Nach automatischer Auswahl ist die Ranking-Liste in der FO sichtbar (z. B. Transportmittelkosten, Lieferperformance). (K1)

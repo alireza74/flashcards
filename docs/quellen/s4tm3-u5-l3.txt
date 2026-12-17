@@ -1,0 +1,91 @@
+ Billing Freight Cost to SD 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Charges and Settlement in SAP S/4HANA Transportation Management / 
+ Billing Freight Cost to SD 
+ ... / Home / Browse / Courses / Exploring Charges and Settlement in SAP S/4HANA Transportation Management / Billing Freight Cost to SD 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Billing Freight Cost to SD
+ Objective
+ After completing this lesson, you will be able to bill Freight Costs in SD.
+ Billing of Freight Costs in SD
+ When you sell your products to a customer, you can also take the responsibility of delivering these products to that customer. For this, you incur costs for transportation, for example, through a carrier. You can pass on these costs to your customer.
+ You use the integration of sales orders and deliveries to facilitate transportation planning and execution in Transportation Management (TM). The TM component creates or updates freight units directly for sales orders or deliveries. You plan transportation for these freight units by creating freight orders that you then subcontract to the carrier. The freight order determines the freight costs to be paid to the carrier. You can configure TM to distribute the freight costs in the freight order according to delivery items. You can then add the distributed costs for each delivery item to the final amount in the billing document that you send to your customer.
+ This involves the integration of the following processes:
+ Freight orders in TM
+ Pricing in SD
+ Billing in SD
+ Transportation costs are now part of the billing document and can be invoiced to the customer. Details can be checked in the Pricing Elements section while creating the billing document. Locate the condition type, which lists the freights costs. The amount shown there is equal to the respective amount in the Freight Order under Cost Distribution > Distribution Items.
+ The transfer of the freight costs to the SD billing document is achieved via copy control from the delivery to the billing document using the TM freight order as a source:
+ In customizing, choose Sales and Distribution → Billing → Billing Documents → Maintain Copying Control for Billing Documents .
+ Furthermore, the pricing procedure has to include a condition type with condition function FCTM:
+ In customizing, choose Sales and Distribution → Basic Functions → Pricing Control → Define Condition Types .
+ The condition type has to be assigned to the pricing procedure.
+ In customizing, choose Sales and Distribution → Basic Functions → Pricing Control → Define and Assign Pricing Procedures .
+ Note
+ You must integrate SD with an internal TM component to be able to include the freight cost in the billing document for all deliveries of products. You can only include the freight cost in a billing document when you have one freight order document for the delivery and the freight order has only one currency in which you calculate the cost.
+ Continue to quiz 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

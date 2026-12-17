@@ -1,0 +1,87 @@
+Analytics (2025.002)
+
+AnalyticsAnalytics
+Transportation Management analytics
+provide apps, called overview pages, that show the key performance indicators (KPIs) that
+you need to manage your operational business. At a glance, you can see all the vital data
+you need for your daily decision-making. Each overview page displays information from a
+different area of TM, for
+example, freight booking, freight ordering, tendering, and business share. 
+Analytics Overview Pages
+Each overview page consists of a number of cards (similar to tiles) that display information based on one or more KPIs. The cards are
+read-only; you can't enter any information or perform queries or searches on them. The cards present data in different ways; some show
+lists, others display tables or charts. Some cards present summary information and you can drill down to see further details, such as
+individual transactions.
+For cards displaying graphical charts (line, bubble), selecting the header takes you
+to a detailed view showing all the unfiltered, while selecting a data point in a
+chart takes you to a detailed view, filtered to show only the information relevant
+to that data point.
+All the cards show information in real time, so that you always have the most
+up-to-date information. This can be invaluable in identifying problems such as
+delays or bottlenecks, and enable you to take swift action to remedy the situation. 
+You can re-size the cards and change the order in which they're displayed to suit
+your own requirements.
+Each overview page is based on one or more Core Data Services (CDS) views.
+You access the TM
+overview pages from the Fiori launchpad.
+Detailed Views
+You can use visual features to analyze the KPI information at a more detailed level. Selecting a card header or information line on the
+overview page takes you to the detailed view, which presents summary information graphically in the form of a combination of donut,
+bar, and line charts, and also in a table listing relevant Transportation Management
+documents. From the table you can navigate directly to the relevant document, such as a freight order or a freight booking, in the
+Transportation Management system and change it if necessary.
+Detailed views are also read-only; you can't enter any information or perform queries or searches on them.
+Some overview pages have two detailed views, each containing information relevant to specific cards, while others only have one. For
+example, on the Cost Analysis overview page, selecting the Invoicing Block Analysis card
+takes you to the Transportation Invoice Blocked Detailed View, while selecting any other card takes you to the
+Transportation Costs Detailed View. 
+CDS Views
+A CDS view is a query view, that is, an SQL query on the database requesting certain
+data to be returned. One (or more) CDS view feeds this information into each
+overview page (OVP). These CDS views are top-level views, called consumption views,
+that contain other contributing CDS views. They consist of key figures and
+attributes.
+You need to have the appropriate authorization objects to access CDS views.
+The following table lists the TM analytics overview pages, detailed
+views, and the CDS views that feed information to them:
+Summary
+Overview Page
+Detailed Views
+Contributing CDS Views
+ | Allocation Analysis
+ | Transportation Allocation
+ | Transportation Allocation Compliance Query (C_TranspAllocComplianceQ)
+ | Business Share Analysis
+ | Business Share
+ | Business Share Compliance Query (C_BusinessShareComplianceQ)
+ | Cost Analysis
+ | Transportation Costs
+Transportation Invoice Blocked
+ | Freight Settlement Cost Query (C_FreightSettlementCostQ)
+Transportation Order Invoicing Block Status Query
+(C_TranspOrdInvcgBlockStsQ)
+ | Freight Booking Execution Monitoring
+ | Freight Booking Execution
+Freight Booking Execution Status
+ | Freight Booking Execution Event Query (C_FrtBkgExecutionQuery)
+Freight Booking Execution Status Query (C_FrtBkgExecutionStsQ)
+ | Freight Booking Quantity Analysis
+ | Freight Booking Quantity
+ | Freight Booking Quantity Query (C_FrtBkgQuantityQuery)
+ | Freight Order Execution Monitoring
+ | Freight Order Execution
+Freight Order Execution Status
+ | Freight Order Execution Event Query (C_FrtOrdExecutionQuery)
+Freight Order Execution Status Query (C_FrtOrdExecutionStsQ)
+ | Freight Order Quantity Analysis
+ | Freight Order Quantity
+ | Freight Order Quantity Query (C_FrtOrdQuantityQuery)
+ | Tendering Analysis
+ | Tendering
+ | Tendering Query (C_TenderingQuery)
+Metadata Extensions to Replace Delivered Time Filters
+SAP provides time filters with all the CDS views behind the OVPs and analytical list
+pages (ALPs) in Transportation Management. The time filters in all cases contain the
+current and previous month, on a two-month rolling basis. You can change the
+standard delivered time filters by using metadata extensions. For more information,
+see SAP Note 2779334 .

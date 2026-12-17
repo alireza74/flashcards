@@ -1,0 +1,71 @@
+ 
+ Billing of Freight Costs - Integration with Transportation Management Billing of Freight Costs - Integration with Transportation Management
+ For transportation management scenarios that are initiated from a sales document, the freight
+cost of the freight order can be taken into account when the corresponding billing
+document is created. This requires an integration to be set up between the
+transportation management, pricing, and billing processes, so that the freight costs
+can be added to the final amount due.
+ A typical use case for this scenario is when you want to charge the buyer back for the freight
+cost incurred for you as the seller. In effect, this allows the costs for delivery
+that are initially paid by the seller to be passed on to the buyer by adding them to
+the invoice for the sales transaction.
+ For more information about billing freight costs to a buyer, see Billing the Freight Cost in TM to a Customer in SD .
+ Prerequisites
+ For information about setting up
+the integration on the transportation management side, please see Internal TM Component Integration .
+ Customizing for Sales
+Billing 
+ To enable the integration on the Sales Billing 
+side, a configuration expert must make settings in the Customizing activity
+ Copying Control for Delivery Document to Billing
+Document . You can find this activity in Customizing under Sales and Distribution     Billing     Billing Documents     Copying Control for Billing Documents .
+ In this Customizing activity, the setting for price source for
+the relevant document types must be set to the value
+ I (order / freight order).
+ Customizing for Price
+Management 
+ To enable the integration with Price Management in Sales,
+a configuration expert must make the following settings in Customizing: 
+ In the activity Define Condition Types in
+Customizing under Sales and Distribution     Basic Functions     Pricing     Pricing Control , create new entries with the following details, then
+save: 
+ Field
+ Value
+ Description
+ Condition Type
+ <Enter condition type>
+ <Enter a description>
+ Condition Class
+ A 
+ Discount or Surcharge
+ Calculation Type
+ B 
+ Fixed Amount
+ Condition Category 
+ F 
+ Freight
+ Plus/Minus
+ A 
+ Positive
+ Condition Function
+ FCTM 
+ Freight Costs fr. TM
+ Item Condition
+ <Select checkbox>
+ Delete
+ <Select checkbox>
+ Amount/Percent
+ <Select checkbox>
+ In the activity Define and Assign Pricing
+Procedures in Customizing under the same path,
+select the pricing procedure relevant for your business or choose a
+predefined one to be copied. Add the newly created condition type,
+then save.
+ In the activity Set Pricing Procedure
+Determination in Customizing under the same path,
+adjust the settings accordingly so that the newly created pricing
+procedure is used by the relevant business documents, then save.
+ Related Information
+ Internal TM Component Integration 
+ Billing the Freight Cost in TM to a Customer in SD 
+ 

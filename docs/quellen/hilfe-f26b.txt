@@ -1,0 +1,31 @@
+Creation and Editing of Service Orders (2025.002)
+
+Creation and Editing of Service OrdersCreation and Editing of Service Orders
+ Use
+You can use this function to create, edit, and display service orders.
+ Prerequisites
+You have defined service types (for example, customs clearance, container cleaning, or checking container seals) in Customizing for Transportation Management under Basic Functions  General Settings  Define Service Types.
+ You have made the following settings in Customizing for Transportation Management under Freight Order Management  Service Order:
+ You have defined service order types and specified a default type that the system uses for all service orders. Note that you can also:
+assign a default type to a freight booking type in Customizing for Transportation Management under Freight Order Management  Freight Booking  Define Freight Booking Types.
+assign a default type to a freight order type in Customizing for Transportation Management under Freight Order Management  Freight Order  Define Freight Order Types.
+You have defined which services can be carried out for a freight booking or freight order and for individual freight booking or freight order items such as containers or products.
+ Features
+Creation of Service Orders
+ You can create service orders in two ways:
+ You can create a service order from the freight booking or freight order user interface.
+You can create stand-alone service orders without reference to any freight booking, freight
+order, freight booking item, or freight order item. To do so, open the
+Create Service Order app from the
+launchpad.
+ You create a service order from the freight booking or freight order user interface.
+ For more information, see Creating Service Orders.
+ Editing and Displaying of Service Orders
+ On the Service Orders tab page in the freight booking or freight order, you can display an overview of service orders created for the freight booking or freight order and for all freight booking or freight order items. A Service Orders tab page is also available in the Details area of the Items tab page. This provides an overview of all service orders created for a specific item that you have selected on the Items tab page.
+ Note
+The Items tab page replaces the Cargo Management tab page. You can personalize your user interface in such a way that the system displays the old Cargo Management tab page.
+ You can also edit service orders using the following apps on the launchpad:
+ Service Orders
+Edit Service Order
+ Distribution of Costs
+ You can distribute costs in a freight order. As a logistics service provider (LSP) you can use the distributed freight cost from a service order to settle with your external customers and to settle with your internal organizations. You can distribute costs for a service item that references a logistics item in a freight document. You can only distribute costs in a freight document where you have a logistics item that comes from an ERP item or a forwarding order. For more information, see Cost Distribution Management.

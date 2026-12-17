@@ -1,0 +1,73 @@
+Use of Drivers in Planning (2025.002)
+
+Use of Drivers in PlanningUse of Drivers in Planning
+Use
+You can assign drivers to existing freight orders and vehicle resources. You can also create freight orders to which the system assigns drivers as soon as they are created.
+ This function is available only for road freight orders and trucks.
+ Prerequisites
+In your master data, you have created drivers as business partners with the role Driver and you have defined absences and non-working times for each driver. To define drivers, open the Define Business Partner app on the launchpad. For more information, see Definition of Business Partners.
+In Customizing, you have created a freight order type with the relevant settings for the use of drivers. For example, you have made the following settings:
+You have specified whether you want to assign a single driver or a driver team (consisting of two drivers) to your freight orders. If you want to create freight orders with assigned drivers in the transportation cockpit in the road freight order hierarchy or in the road freight order list, you have to enter the number of required drivers.
+Note
+If you want to change the number of required drivers in the road freight order hierarchy or in the road freight order list, you have to select the Settings Can Be Changed in Freight Order checkbox.
+You have specified whether you want to assign your drivers for entire freight orders or for the individual transportation stages of a freight order.
+For more information, see Customizing for Transportation Management under Freight Order Management  Freight Order  Define Freight Order Types.
+If you want to use the list of drivers in the transportation cockpit, you have to define a page layout in which you have made the following settings for the driver in the resources area:
+If you want to create freight documents from the list of drivers in the transportation cockpit, you have to select the Create Freight Document checkbox.
+If you want to add additional drivers to your list of drivers in the transportation cockpit, you have to select the Insert checkbox.
+If you want to use context determination in the transportation cockpit to display other orders within a specific planning horizon that are assigned to a driver, you have to select the Context Determination checkbox. For more information, see Context Determination.
+If you want to use the Driver Assignment tab page in the details of your freight orders in the transportation cockpit, you have to define a page layout in which you have selected the driver assignment in the order details area.
+To define page layouts, open the Define Page Layouts for Transportation Cockpit app on the launchpad.
+If you want to use the driver as a grouping attribute in the freight order hierarchy, you have to define a hierarchy type in Customizing with the following settings:Transportation mode category: Road
+Consumer: Transportation Cockpit: Freight Orders/Freight Bookings
+Grouping rule: Standard Grouping Attribute
+Standard grouping attribute: Driver
+For more information, see Customizing for Transportation Management under Planning  General Settings  Define Hierarchical Views for Business Documents and Use of Hierarchical Views.
+Optionally, in the capacity availability settings, you have restricted the availability of your
+drivers (see Planning Profile).
+You can also indicate in these settings if the
+unavailability of your drivers is to be considered
+as a an absence or a break. Breaks can be within
+the freight order, that is, the freight order can
+overlap with the driver’s break. Absences cannot
+lie within the freight order, that is, the freight
+order cannot overlap with the driver’s absence
+(this may lead to a split of the freight
+order).Note
+Absences of drivers, downtimes of vehicles, and
+validity periods of vehicles and drivers that you
+have defined in the master data are always
+considered as downtimes independent from the
+settings that you make in the capacity
+availability settings.
+The unavailability of your drivers is
+considered only during scheduling and VSR
+optimization (for the default driver; VSR =
+vehicle scheduling and routing).
+ Features
+You can assign one or more drivers to an existing freight order or to the individual transportation stages of an existing freight order. You can also create a freight order to which you can directly assign one or more drivers. In a driver team, the individual drivers take turns to drive. The person who is not driving sleeps. You can also assign a driver to several existing freight orders.
+ Note
+If you assign the default driver of a specific vehicle resource to an existing freight order that has not yet been assigned a vehicle resource, the system automatically assigns this freight order to the vehicle resource to which this driver is assigned as the default driver. If a different vehicle resource has already been assigned to the freight order, this resource is kept. For more information, see Driver.
+ Note
+If you have specified one driver per freight order as the number of required drivers in Customizing and a driver is already assigned to your freight order in the system, when you assign a different driver to the freight order the system replaces the driver originally assigned and assigns the new driver to the freight order.
+ Activities
+You can assign one or more drivers to an existing freight order in the transportation cockpit as follows:
+ Drag and drop
+You can drag and drop drivers from your list of drivers in the transportation cockpit to the freight order being planned in your road freight order hierarchy or in your road freight order list. If you have specified in your freight order type that you want to assign your drivers per transportation stage, you can also drag and drop drivers in the road freight order hierarchy to the individual transportation stages.
+Manual creation and change
+You can enter or change drivers manually in the Driver column in your road freight order hierarchy or in your road freight order list. If you have specified in your freight order type that you want to assign drivers per transportation stage, you can enter or change drivers for individual transportation stages in the Driver column in your road freight order hierarchy.
+If you have activated driver assignment in the order details area in your layout for the transportation cockpit, you can select a freight order in the road freight order hierarchy or in the road freight order list and manually enter or change a driver in the details for this freight order.
+Dialog box
+You can select a freight order in the road freight order hierarchy or in the road freight order list and choose the Assign Driver pushbutton. A dialog box appears in which you can enter drivers. You can decide in the dialog box whether to replace the currently assigned drivers with new drivers or whether to add drivers to the existing drivers.
+ You can create a freight order in the transportation cockpit to which you can directly assign one or more drivers as follows:
+ You can select drivers in the list of drivers and choose the Create Freight Document pushbutton. A dialog box appears in which you can enter additional data. The system creates a freight document for each driver that you selected in the list of drivers.
+In the road freight order hierarchy or in the road freight order list, you can choose the Road Freight Order pushbutton. A dialog box appears in which you can directly assign drivers to the freight order as soon as they are created.
+You can select freight units in the freight unit list and trucks on the Truck tab page in the resources area and choose the Optimizer Planning pushbutton. The system generates freight orders to which the default driver of the corresponding resource is automatically assigned. The system considers the driver’s non-working times and absences according to your capacity availability settings.
+In the Freight Orders/Freight Bookings list, you can choose New  Road Freight Order. A dialog box appears in which you can directly assign drivers to the freight order as soon as they are created.
+You can drag and drop drivers from your list of drivers to one or more freight units in the freight unit list. The system then automatically creates a freight order with the selected freight units that is assigned the selected driver with the vehicle resource to which it is assigned as the default driver. Alternatively, you can choose the Assign Selected Items pushbutton.Note
+This function is available only for drivers who are assigned to a vehicle resource as the default driver.
+ Alternatively, you can assign drivers in the Gantt chart. For more information, see Gantt Chart for Transportation Planning.
+In the freight order hierarchy, you can use the standard grouping attribute Driver to display all freight orders that are assigned to a driver. You can then continue to plan. For example, you can assign all these freight orders to a truck resource or vice versa. Alternatively, you can display all freight orders for a driver on the geographical map.
+If you want to display information about a second driver in the road freight order list, you must select the corresponding fields in your field catalog. For more information, see Field Configuration for the Transportation Cockpit.
+ More Information
+For more information about the use of drivers in freight order management, see Use of Drivers in Freight Order Management.

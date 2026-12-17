@@ -1,0 +1,34 @@
+Generation of Transportation Proposals (2025.002)
+
+Generation of Transportation ProposalsGeneration of Transportation Proposals
+Use
+The VSR optimizer (see VSR Optimization) uses this function to generate alternative transportation proposals for the selected freight unit of which you can then use one. Unlike in the case of an optimization run, here the VSR optimizer searches for alternative transportation proposals.
+ Prerequisites
+You have defined optimizer settings and have assigned them to your planning profile (see Planning Profile). For example, you have made the settings for generating transportation proposals and have specified which planning strategy you want to use. If you want to specify your transportation proposal preferences in more detail, you have selected the Do Not Create Transp. Prop. Immediately checkbox. You do this by opening the Create Transportation Cockpit Settings app on the launchpad.
+Note
+You can use the settings from your planning profile and adjust them for each transportation proposal generation. To do this, select the Change Proposal Settings checkbox.
+If you want to personalize the page layout to display transportation proposals, open the Define Page Layouts for Transportation Proposal app on the launchpad.
+You can then include the personalized page layout in the page layouts of the transportation cockpit.
+Note
+If you want to specify and change specific transportation proposal preferences for planning a freight unit in the transportation cockpit, you have selected the Calculate and Reset Preferences checkboxes in the page layouts for the transportation proposals. You previously made the Transportation Proposal Preferences screen area visible in your page layouts.
+ Features
+A transportation proposal contains the following information:
+ Route (sequence of locations of a freight unit)
+Freight order
+Assignment of freight unit to freight order
+ When it generates transportation proposals, the system considers the selected freight unit as well as indirectly linked freight orders, transportation units, and freight units (see Context Determination). The system does not change these indirectly linked freight orders and freight units. However, it does consider them as a constraint for the selected freight unit, which means that they can result in restrictions for the selected freight unit. For example, no vehicle resources are available for the selected freight unit if they are used by indirectly linked freight units.
+ The system generates transportation proposals only for the unplanned transportation stages of a freight unit that you have selected in the transportation cockpit. In doing so, the system generates either new freight orders or, if you have selected existing freight orders in the transportation cockpit, it upsizes these existing freight orders for the transportation proposal and adjusts them to the times specified in the transportation proposal.
+ In the case of the transportation stages of a freight unit that have already been planned, the system only generates transportation proposals if these transportation stages are not fixed.
+ Note
+Planned transportation stages that the system determines using context determination are always fixed in the VSR optimizer.
+The generation of transportation proposals for multiple transportation stages is only supported if these transportation stages belong either to the same requirement document or to multiple requirement documents that were created during freight unit building for the same preceding document.
+ SAP delivers the standard planning strategies VSR_DEF and VSR_1STEP for generating transportation proposals. You use the standard planning strategy VSR_1STEP to specify that carrier selection is to be performed directly after transportation proposals have been generated. For more information, see One-Step Planning and Planning Strategies.
+ When transportation proposals are generated, a dangerous goods check is performed if you have activated it. For more information, see Considering Dangerous Goods.
+ You can use the route planner to display the connections between the locations in the transportation proposal on a geographical map. For more information, see Path Finder.
+ To plan a freight unit with one or more freight unit stages in the transportation cockpit, you can specify in detail your preferences for the transportation proposal in question. For more information, see Planning Profile.
+If you want the system to generate transportation proposals for a package unit, container unit, or railcar unit to which freight units are assigned, the VSR optimizer only takes the package unit, container unit, or railcar unit into account. However, if you have not defined time windows for the package unit, container unit, or railcar unit, the VSR optimizer takes the time windows of the assigned freight units into account.
+ Activities
+You can generate transportation proposals as follows:
+ From interactive planning
+From the user interface for creating forwarding orders
+From the user interface for creating forwarding quotations

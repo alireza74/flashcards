@@ -1,0 +1,23 @@
+# Notiz P062 Skalen und Berechnungsbasis 1 (11.12.2026)
+
+Quellen: D = s4tm3-u2-l2.txt (S4TM3 U2 L2 "Maintaining Scale and Calculation Bases", Abschnitte Scale Base bis Configuring the Calculation Base);
+C = s48600-u8-l1.txt (S48600 U8 L1). U20 beim Bau nicht erreichbar; Nachtrag U20 510 unten (soweit geprueft).
+
+1. Scale Base legt fest, wie das System die Scale interpretiert. Customizing: Transportation Management > Basic Functions > Charge Calculation > Data Source Binding > Define Scale Bases. (D)
+2. Scale definiert einen Parameter, der eine Rate bestimmt; Rate nach Entfernung und Gewicht -> je eine Scale fuer Entfernung und Gewicht. Scale in mehreren Rate Tables wiederverwendbar. (D)
+3. Beispiel Rate Table mit drei Dimensionen: Dest Zone, Origin Location, Weight in lbs -> drei Scales. (D)
+4. Felder Scale Base: Field Assignment (internes Feld aus /SCMTMS/S_TCSCALE_ITEM_DB, speichert die Scale-Werte), UoM Relevant, Dimension (Verweis auf T006), Rounding Rule, Numeric, Crcy Scale base (Waehrung, z. B. Betrag), Raw values (z. B. Geschaeftspartner, Ort), Date Scale Base (Datum). (D)
+5. Beispiel Scale Base WEIGHT: Desc. SCAVAL_WT, Usage Base for Scales, UoM Relevant X, Dimension Mass, Rounding Rule X, Numeric X. (D)
+6. Scale Base erweitern: 1. Include /SCMTMS/INCL_EEW_TC_SCALE_ITEM erweitern (neues Feld mit Datenelement und Suchhilfe); 2. Scale Base im Customizing Define Scale Bases anlegen; 3. UI: Komponentenkonfiguration /SCMTMS/WDCC_TCM_SCALE_ITM (Paket /SCMTMS/UI) per Web-Dynpro-Enhancement neue Spalte; Sichtbarkeit ueber View-Exit-Klasse /SCMTMS/CL_UI_VIEWEXIT_TCM Methode SCALE_ITEM_PROP, "No changes should be necessary". (D)
+7. Mogliche Scale Bases (Beispiele): Product quantity, Package type, Weight, Volume, Means of transport, Location, Distance, Business partner. (C)
+8. Calculation Base = tatsaechliche Basis/Faktor, mit dem das System die Kosten fuer die Scale berechnet. Brutto- und Nettogewicht gehoeren zur Scale Base Weight (Dimension Masse), sind aber verschiedene Kostenaspekte -> zwei Calculation Bases, z. B. W1 brutto, W2 netto. Calculation Base ist das letzte Element der Kostenfindung. (D)
+9. Beispiel: Kosten nach Gewicht und Zielort; Scale Base Location (fuer Quell- und Zielort nutzbar); Calculation Base DESTLOC = Zielort der Freight Order. Im Customizing der Calculation Base: welches Feld und welches Programm/welche Klasse den Wert ermittelt. Zeigt die Resolution Base im Calculation Sheet auf die Stage, kommen die Werte aus der Stage. (D)
+10. Customizing: Transportation Management > Basic Functions > Charge Calculation > Data Source Binding > Define Calculation Bases; Calculation Base je Scale Base. Default Calculation Type (absolute/relative) zuordenbar; Transportation Mode Category einschraenkbar. (D)
+11. Felder Calculation Base: Scale Base, Field Assignment (internes Feld der Logistikdaten), Currency Field, Unit Field (Gewicht, Volumen, Stueck), Helper Assignment (Programmlogik zur Datenquelle), Use BAdI (kundeneigene Logik), Party Role (z. B. Consignee, Sold-to, Bill-to), Calculation Type (Same-Scale-Bases absolute, Mengenfelder von/bis relative), Calculation Usage (manuelle Charges, Rate Tables oder beides; leer = keine Einschraenkung), TrM Category (nur Calculation Bases mit gleicher Transportation Mode Category wie der Charge Type der Rate Table oder ohne). (D)
+
+U20 510 (11.12.2026, Nachtrag):
+12. Include /SCMTMS/INCL_EEW_TC_SCALE_ITEM vorhanden (Struktur "TCScale Item: Extension Include", nur Dummy-Feld EEW_TCSCALE_ITEM). (U)
+13. /SCMTMS/CL_UI_VIEWEXIT_TCM hat SCALE_ITEM_PROP und SCALE_ITEM_PROP_NEW; in ADAPT_FIELD_PROPERTIES (Interface /BOFU/IF_FBI_VIEW_EXITINTF_RUN) wird fuer den Scale-Item-Knoten SCALE_ITEM_PROP_NEW gerufen. (U)
+14. Scale Bases liegen in /SCMTMS/C_SCBASE (Texte /SCMTMS/C_SCBAST). WEIGHT: ASS_FIELD SCAVAL_WT, UNIT_CHECK X, DIMID MASS, RNDRL_CHECK X, ALL_NUMC_FLAG X (Kurs nennt SCAVAL_WT als "Scale Base Desc.", in U20 ist es das Field Assignment). Weitere u. a. DIST (SCAVAL_DIST, LENGTH), VOLUME, LOC (IS_RAW X), BP (IS_RAW X), TRZONE (IS_RAW X), AMOUNT (IS_CUR X), DATE (IS_DATE X). (U)
+15. Calculation Bases liegen in /SCMTMS/C_CBASE (Texte /SCMTMS/C_CBASET); Felder u. a. CALC_BASE, SCALE_BASE, ASS_FIELD, ASS_HELPER, USE_BADI, PARTY_RCO, CALC_TYPE (Domaene /SCMTMS/TCM_CALC_TYPE: A Absolute, B Relative), CALC_BASE_USAGE, MOT_CAT. (U)
+16. Zur Scale Base WEIGHT u. a. GROSS_WEIGHT (GRO_WEI_VAL, B), NET_WEIGHT (NET_WEI_VAL, B), CHRG_WEIGHT, DIM_WEIGHT; zur Scale Base LOC u. a. DESTLOC (DESTLOC_UUID, Helper /SCMTMS/CL_TCC_CB_LOCATION_ID, A), SOURCELOC, POL_LOC, POD_LOC. W1/W2 im Kurs sind Beispielnamen. (U)

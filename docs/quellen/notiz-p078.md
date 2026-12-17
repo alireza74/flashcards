@@ -1,0 +1,23 @@
+# Notiz P078 Rechnungspruefung und Self-Billing (11.12.2026)
+
+Quellen: C = S4TM3 U4 L3 "Verifying Carrier Invoices and Self-Billing" (`s4tm3-u4-l3.txt`), A = S48600 U8 L3 "Settling Freight Charges" (`s48600-u8-l3.txt`, Teil Dispute Management). U20 nicht verbunden.
+
+1. Rechnungspruefung in MM mit Bezug auf TM-FO, Carrier, Bill of Lading, Air Waybill, Flugnummer oder Voyage-Nummer. (C, A)
+2. Erfolgreiche Pruefung -> TM aktualisiert das FSD mit Rechnungs-ID und Ist-Betraegen; Lifecycle Status FSD = Invoice Verified; danach Rechnung nicht mehr stornierbar. (C)
+3. Externes TM wird per Enterprise Service Supplier Invoice Notification (InvoiceNotification_Out) informiert; bei TM als interner Komponente Aktualisierung online. (C)
+4. In MM ueber Details der Rechnungsposition Navigation zur TM-FO. (C)
+5. Lieferantenrechnung erfassen mit `MIRO`; bei ERS automatisch. (C)
+6. `MIRO` hat fuer TM-Rechnungen den Reiter TM Reference; Benutzerparameter `TM_INVOICE_CLERK`: leer = Reiter TM Reference und PO Reference, X = nur TM Reference. (C)
+7. Bei Zahlung gleiche FI-Buchungen wie bei Nicht-TM-Rechnungen. (C)
+8. ERS (Self-Billing) = Abrechnung ohne Rechnung des Carriers; System erzeugt und bucht die Rechnung. Ueblich bei langfristiger Partnerschaft, viele Auftraege, gute Leistung; spart Verwaltungsaufwand. (C)
+9. Voraussetzung: Carrier-BP fuer ERS freigeschaltet. Pruefen: `BP`, Rolle FLVN01 MM Vendor, Purchasing, Reiter Purchasing Data, Flag ERS. ERS-Flag kommt aus MM-BP-Einstellungen, nicht in TM setzbar. (C)
+10. Gleicher Reiter, Additional Control Data: Flag "Auto GRSet. Ret." (automatische ERS fuer Retourenpositionen) ermoeglicht Gutschrift per ERS. Dann kann ein gebuchtes, abgerechnetes FSD (Invoice Verified) per Aktion "Reverse Document" storniert werden; neues SES mit Retourenkennzeichen. (C)
+11. ERS und Carrier Invoice Submission auch ueber SAP Business Network for Logistics (BN4L), Cloud-Carrierportal, eigene Lizenz. (C)
+12. BN4L: Carrier legt Rechnung direkt im Portal an, Abgleich mit berechnetem FO-Betrag; keine eigenen Schnittstellen von Dritten nach MM noetig. Verkehrsarten Strasse, See, Luft; Rechnung per API oder Web UI; Dispute fuer Shipper per Backend-Integration, fuer Carrier per Web UI. (C)
+13. Toleranzen konfigurierbar (Betrag oder Prozent); darueber Dispute, Genehmiger per E-Mail informiert. Nach Einigung: Gutschrift storniert ganze Erstrechnung, Carrier reicht neue Rechnung ein. (C)
+14. Zwei Abrechnungsprozesse: Self-Billing (ERS) oder Rechnung des Dienstleisters. (A)
+15. Rechnung per Enterprise Services -> Carrier Invoice in TM; bei abweichenden Werten automatisch Dispute Case, Einzelabweichungen als Dispute Items. (A)
+16. Dispute Case genehmigen -> FO wird mit Kosteninformation (Rate, Menge) aktualisiert, nicht mit Logistikdaten (Bruttogewicht, -volumen, Gesamtstrecke). (A)
+17. Carrier Invoice ablehnen -> offener Dispute Case wird geschlossen, Lifecycle Status Rejected, Notiz mit Grund moeglich; erfolgreich nach MM gebucht -> Accepted. (A)
+18. Geaenderte Kosten per Hintergrundfunktion "Creation and Transfer of Freight Settlement Documents" nach MM; Carrier Invoices per "Posting of Carrier Invoices" -> Eingangsrechnung in MM. (A)
+19. Bedingungen fuer Buchung der Carrier Invoice: kein Dispute Case oder Status Resolved; Carrier Invoice nicht Rejected; alle FOs Completely Invoiced; alle FSDs Accruals Posted; Block Status Not Blocked; Consistency Status Consistent. (A)

@@ -1,0 +1,124 @@
+ Understanding Special Functions in Freight Procurement 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Charges and Settlement in SAP S/4HANA Transportation Management / 
+ Understanding Special Functions in Freight Procurement 
+ ... / Home / Browse / Courses / Exploring Charges and Settlement in SAP S/4HANA Transportation Management / Understanding Special Functions in Freight Procurement 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Managing Transportation as Part of SAP S/4HANA Enterprise Management Evaluating Transportation Management 20 min 
+ Quiz 
+ Managing Transportation Charge Master Data Managing Charge Calculation Master Data 20 min 
+ Maintaining Scale and Calculation Bases 1 hr 10 min 
+ Configuring Charge Types 20 min 
+ Maintaining Rate Tables 1 hr 
+ Defining Calculation Sheets 10 min 
+ Creating Freight Agreements 10 min 
+ Quiz 
+ Calculating Charges Configuring Charge Calculation 20 min 
+ Determining Agreements and Charge Calculation Rules 1 hr 30 min 
+ Understanding Special Charges 1 hr 40 min 
+ Quiz 
+ Managing Freight Settlement Creating Freight Settlement Documents 20 min 
+ Mapping Freight Settlement to Materials Management 40 min 
+ Verifying Carrier Invoices and Self-Billing 20 min 
+ Correcting Freight Charges 20 min 
+ Quiz 
+ Distributing Transportation Costs Distributing Freight Costs 50 min 
+ Understanding Freight Costs in Settlement Documents 10 min 
+ Billing Freight Cost to SD 10 min 
+ Quiz 
+ Procuring Strategic Freight Understanding Strategic Freight Procurement 10 min 
+ Preparing Freight Agreement RFQ Master 20 min 
+ Submitting and Evaluating Quotations and Award Process 40 min 
+ Understanding Special Functions in Freight Procurement 30 min 
+ Quiz 
+ Managing the Embedded Logistics Service Provider Process Understanding the Embedded LSP Process 20 min 
+ Quiz 
+ Understanding Special Functions in Freight Procurement
+ Objective
+ After completing this lesson, you will be able to optimize the Freight Procurement Process.
+ Optimization and Target Share Strategies
+ Optimization and Estimated Spend Simulation
+ The final result of the strategic freight procurement (SFP) process is the optimal generation of freight agreements for carriers. It is referred to as optimal generation because the best business shares are created for the request items. To do so, the optimizer helps to define optimal business shares. The optimizer proposes target shares, which are then used to calculate the estimated total spend for each carrier and each request item.
+ Spend estimation can be done separately from target share determination. Target shares can also be manually overwritten to simulate the estimated spend for individual carriers and request items.
+Go to Contract Management → Create/ Edit Freight Agreement RFQ Master . 
+ Target Share Strategies
+ When using the optimizer for target share calculation, you can define strategies that restrict optimizer calculations. Strategies contain conditions that define the restrictions for the optimization, as shown in the following figure.
+Enter SPRO in the transaction window, and choose Transportation Management → Master Data → Agreement RFQs and Quotations → Define Target Share Strategies . 
+ Condition Parameters
+ Certain parameters are assigned to a strategy and can be maintained per condition.
+ Condition Parameters
+ Incumbent: This option is selected to indicate that the carrier is incumbent, but is deselected if the carrier is nonincumbent.
+ Maximum business share: Enter the maximum business share given to the carrier.
+ Minimum business share: Enter the minimum business share given to the carrier.
+ Maximum number of carriers: Enter the number of carriers to get the same maximum business share.
+ Minimum number of carriers: Enter the number of carriers to get the same minimum business share.
+ In the RFQ type, you can define whether the optimizer processes one item, or all of the available items. It specifies the mapping between the agreement type and the freight agreement RFQ type.
+ Target Share Determination and Estimated Spend Simulation
+ Target share optimization takes rate table values into account by creating a simulated freight order and calculating its values.
+ This process can be repeated for many different scenarios, with different Tgt Share Strategies or conditions.
+ You can add an additional Target Share Strategy by choosing Insert . The same strategy is used multiple times, but with different strategy versions. You maintain the strategy version in order to define different versions, as shown in the previous figure, Comparison Cockpit: Optimization and Estimated Spend Simulation.
+ For each strategy, choose Insert → Conditions to add conditions.
+ As shown in the following figure, Target Shares are calculated for each carrier by choosing Run Optimizer .
+ By choosing Simulate Estimate Spend , the system calculates the spend per carrier for each strategy, as shown in the the figure.
+ Strategy Spend Comparison Graph and Selection of Preferred Strategy
+ The figure shows a graphical spend comparison graph, which compares the business shares and total spend between different strategy versions.
+ The optimization, simulated estimated spend, and graphical strategy spend comparison are created per RFQ item or for the entire RFQ.
+ Once the RFQ has been analyzed, you select Accept Preferred Strategy , and the RFQ status is set to Awarded . The figure shows a selected strategy.
+ Target Rates in Freight Procurement
+ A shipper only wants to receive carrier responses within an acceptable range of values. Outside this range, rates are considered too expensive for a transportation service. Therefore, the shipper can publish acceptable target rates in the rate tables and calculation sheet to the carrier when publishing the request for quotation (RFQ). The carrier can view these defined target rates.
+ Target Rate Settings
+ The target rates are shown directly in the Agreement RFQ Calculation Sheet Items section and in the rate table of the respective item. Here you can enter a target value, including a tolerance range for every specified charge line item.
+ Target Rate Publishing
+ The target rate specifies the maximum acceptable rate that you have determined for a transportation service. If you select the Publish Target Rate checkbox, the carrier can view the target rate when you publish an individual freight agreement RFQ.
+ In customizing, choose the following: Transportation Management → Master Data → Agreement RFQs and Quotations → Define Freight Agreement RFQ Types .
+ Bonus-Malus Functionality
+ Bonus-Malus is a concept that can influence and optimize the freight procurement process with the carrier performance data. For example, if the carrier performed well last year, in the current RFQ cycle, the shipper might like to give this carrier a bonus and influence the optimizer to give a higher target share to this carrier.
+ In a case in which the carrier performed badly last year, in the current RFQ cycle, the shipper might like to give this carrier a malus (or penalty), and influence the optimizer to give a smaller target share to this carrier.
+ Bonus-Malus Functionality
+ With SAP TM, it is possible to influence the target share proposed by the carrier using carrier performance scores received from the SAP Business Information Warehouse (SAP BW) system.
+ A flag is available in the Customizing activity target share strategy, which enables the Bonus-Malus functionality.
+ In customizing, choose Transportation Management → Master Data → Agreement RFQs and Quotations → Define Target Share Strategies .
+ Business Add-In (BAdI)
+ This Business Add-In (BAdI) is used in the freight agreement RFQ (TM-FRA-RFQ) component. You can use this BAdI to define a logic to reward or penalize a carrier because of their past performance in a trade lane in the optimizer. When you run the optimizer, the system takes into account the strategy conditions and other constraints, and then takes into account the reward or penalty for a carrier from this BAdI. For example, if a carrier has a history of delays in delivery, you can add 10% extra cost to the cost a carrier has proposed. This ensures that the carrier is penalized when you run the optimizer.
+ This BAdI uses the GET_BONUS_MALUS_VALUE method.
+ Bonus-Malus Values in Freight RFQ Carrier Section
+ The values for the Bonus-Malus functionality are taken into account in the optimizer run for carrier ranking in the comparison cockpit. The Bonus-Malus values influence the target share of the carriers, and therefore deliver a different position in the carrier ranking.
+ Estimated Spend Simulation and Carrier Ranking
+ The figure shows an estimated spend simulation and carrier ranking in the comparison cockpit.
+ Continue to quiz 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

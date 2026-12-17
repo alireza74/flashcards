@@ -1,0 +1,95 @@
+Manual Planning (2025.002)
+
+Manual PlanningManual Planning
+ Use
+Manual planning allows you to manually create or change a transportation plan. To create a
+transportation plan, you assign requirement documents, for example freight units, to
+capacities, for example vehicle resources. The system creates capacity documents,
+for example freight orders, which you can process further. For example, you can
+assign drivers to your freight orders or perform load planning. If you assign
+freight units to a container, for example, a container unit is created that you can
+directly assign to a freight booking.
+Planning strategies determine the steps that the system is to carry out during the
+planning process and the order in which it does so. In the planning profile, you can
+specify which planning strategy you want to use. We provide the following standard
+planning strategies, for example:
+VSRI_DEF for manual planning
+VSRI_SCH for manual planning
+with subsequent scheduling
+Manual planning is done in the transportation cockpit. Profile and layout sets as
+well as page layouts let you configure the data used for planning and the layout of
+the transportation cockpit (see Starting the Transportation Cockpit). You can display areas of the transportation cockpit in more than one window
+(see Planning with Multiple Windows).
+Note
+Note that the tools and checks provided for manual planning are intended to
+provide support only. You, as the planner, remain responsible for ensuring that
+the planning results are consistent.
+ Prerequisites
+You have specified a planning strategy in the planning profile. For more information, see Planning Profile.
+You have configured the settings for freight orders in the Customizing activity Define
+Freight Order Types under Transportation Management  Freight Order Management  Freight Order.
+You have configured the settings for freight bookings in the Customizing
+activity Define Freight Booking Types under Transportation Management  Freight Order Management  Freight Booking.
+You have configured the settings for transportation units in the Customizing activity
+Define Transportation Unit Types under Transportation Management  Planning  Transportation Unit.
+If you work with schedules, you have configured the settings in the Customizing activity Define Schedule Types under Transportation Management  Master Data  Transportation Network  Schedule.
+If you work with vehicle resources, you have created active and passive vehicle resources. To do
+so, on the SAP Easy Access Screen, choose Logistics  Transportation Management  Master Data  Resource  Resource.
+If you want to undo and redo the manual planning actions you perform in the transportation
+cockpit and in carrier selection, you have configured the settings in the
+Customizing activity Define Maximum Number of Consecutive Undo
+and Redo Actions under Transportation Management  Basic Functions  General Settings.
+ Features
+You have the following options, for example:
+You can create capacity documents directly from freight units (see Creation of Capacity Documents from Freight Units).
+You can assign freight units to existing capacity documents (see Assignment of Requirement Documents to Existing Capacity Documents) or remove freight units
+from capacity documents.
+You can create capacity documents from vehicle resources, trailers, railcars,
+containers, or schedules. You can also create them as blank documents, that
+is, with no freight units assigned to them (see Creation of Capacity Documents from Resources).
+You can create capacity documents based on requirement groups (see Creation of Capacity Documents Based on Requirement Groups).
+You can assign a resource (for example, a trailer) to an existing capacity
+document (for example, a freight order) to create a requirement document
+(for example, a trailer unit). Alternatively, you can first create the
+requirement document (for example, the trailer unit) and assign it to the
+capacity document (for example, the freight order) or the resource (for
+example, the truck) in which case a capacity document (for example, a
+freight order) is created.
+You can assign freight units to an equipment type, such as a vehicle type, to
+create a capacity document, such as a road freight order. For more
+information, see Planning Based on Equipment Types.
+You can have the system create local transportation unit items. For more
+information, see Manual Planning with Local Transportation Unit Items.
+You can perform various planning and reassignment activities using drag and
+drop (see Reassignment).
+You can manually overwrite some of the results of your manual planning or an
+automatic planning run. For example, you can change the vehicle resource,
+the carrier, or departure date in a freight order.
+You can generate multiple alternative transportation proposals, that is,
+transportation plans, for each freight unit and then choose one of these
+proposals (see Generation of Transportation Proposals).
+You can create delivery proposals, which you can send to Logistics Execution
+(LE) where deliveries are then created (see Creation of Deliveries from TM).
+You can calculate charges for your freight orders and freight bookings (see
+Charge Calculation).
+You can combine a transportation unit for empty provisioning and a
+transportation unit for empty return in a single transportation unit
+(triangulation transportation unit). This feature is only available for
+container units and railcar units. For more information, see Triangulation.
+During manual planning, the system makes sure that two freight unit stages or
+two freight units with different paying company codes are not planned on the
+same freight document. For more information, see Transportation Management in Advanced Intercompany Business Processes.
+The system can calculate greenhouse gas (GHG) emissions during manual
+planning. For more information, see Greenhouse Gas Emissions.
+You can carry out various planning operations using natural language. For
+more information, see Conversational Planning.
+You can display and evaluate key performance indicators (KPIs). For more
+information, see Key Performance Indicators in the Transportation Cockpit.
+You can define and change appointments for freight orders. For more
+information, see Appointment.
+ More Information
+Utilization
+Outer Volume
+Considering Dangerous Goods
+Change Controller
+Company Codes

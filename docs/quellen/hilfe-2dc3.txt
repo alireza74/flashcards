@@ -1,0 +1,31 @@
+Selection of Carriers (2025.002)
+
+Selection of CarriersSelection of Carriers
+Use
+This function automates carrier selection, which can include the trigger of the tendering
+process. You can use this function instead of manually starting automatic carrier
+selection in an app such as Carrier Selection, which is available on the launchpad.
+For more information, see Carrier Selection.
+Integration
+For more information about the integration of this function into overall background processing, see Background Processing.
+Prerequisites
+You have a set of freight orders stored in the system.
+You have defined selection profiles (optional). For more information, see Selection Profile.
+Features
+This function automatically does the following:
+Finds the available carriers for each business document based on the specified carrier selection settings and creates the ranking list
+Assigns the best carrier if you requested it
+Triggers the tendering process if you requested it and no carrier is assigned
+Activities
+To use this function, you must run program /SCMTMS/TSPS_OPT_BGD. You must perform the following tasks:
+Select the carrier settings.
+Select a selection profile or define a set of freight order IDs.
+Based on the chosen selection profile or the defined set of freight order IDs (or both), the
+system selects freight orders. The explicitly listed freight order IDs will be
+included. The system executes the process controller strategy defined by the carrier
+selection settings, which corresponds to manually executing the steps of automatic
+carrier selection in an app such as Carrier Selection, which is available on the
+launchpad. If you have selected the corresponding checkbox in the function, the
+system logs all messages that it creates during execution of the function in the
+application log under object /SCMTMS/TMS,
+subobject SCT.

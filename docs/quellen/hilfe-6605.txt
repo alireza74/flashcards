@@ -1,0 +1,112 @@
+Planning Profile (2025.002)
+
+Planning ProfilePlanning Profile
+Definition
+A user-specific grouping of parameters that are taken into account during transportation planning.
+ Use
+The system takes into account the settings that you configure in the planning profile during manual planning, load planning, and VSR optimization (interactive and in the background; see VSR Optimization).
+ Note
+You can define an authorization check for the change and usage requirements of each planning profile. You can configure the relevant settings using authorization object T_PRFOPPID.
+A planning profile is selected as a standard profile. If the system does not find a planning profile, it uses the values from this standard profile.
+ Structure
+The planning profile comprises a range of settings (subprofiles) for which own apps are also available. The planning profile and the settings are described below.
+Planning Profile
+In the planning profile, you define the following, for example:
+Planning horizon (see Planning Horizon)
+Subprofile assignments
+Here you assign existing settings and selection profiles to your planning profile. You can also
+create new subprofiles from scratch or by copying an existing
+subprofile. For each assigned subprofile (except selection profiles and
+carrier selection settings), you can specify whether profile data can be
+changed during planning sessions.
+Means of transport and equipment types
+Here you can activate determination of means of transport and equipment
+types (vehicle types and container types) based on conditions. For more
+information, see Means of Transport and Equipment Type Determination.
+Parallel processing profiles
+Here you can enter parallel processing profiles for different functions, such as distance and duration determination.
+Planning strategies (see Process Controller Configuration)
+You can either specify the standard strategy or use your own strategy. You can add additional methods to the standard strategy.
+Manual planning (standard strategy VSRI_SCH)
+You define this strategy in the manual planning settings.
+Scheduling (standard strategy VSS_EMBED)
+You define this strategy in the scheduling settings.
+Checks (standard strategy VSR_CHECK)
+The system checks capacities, incompatibilities, and multiresources, and it performs a dangerous goods check.
+VSR optimization (standard strategies VSR_DEF and VSR_1STEP)
+You define this strategy in the optimizer settings.
+Load planning (standard strategy ALP_DEF)
+You define this strategy in the settings for load planning.
+Generating transportation proposals (standard strategies VSR_DEF and VSR_1STEP)
+You define this strategy in the optimizer settings.
+Integrating real-time execution data (see Integration of Real-Time Execution Data)
+Handling empty stages
+Here you specify how the system is to handle empty transportation stages when solving warnings about missing transportation stages in the Gantt chart (see also "Settings for manual planning" below).
+Capacity Selection Settings
+Here you choose the required capacities, such as resources. If you use resources for which you have defined an ADR limit, VSR optimization takes into account the number of ADR points for this resource during the optimization run (see ADR 1.1.3.6 Points Check Calculation). Moreover, you can specify that resources for which you have set a planning block are displayed in the resource lists of the transportation cockpit.
+If you want to carry out your planning based on equipment types, enter your vehicle and container types here under Vehicle Types and Container Types. For more information, see Planning Based on Equipment Types.
+Capacity Availability Settings
+Here you can restrict the availability of resources and equipment types. Using rules that you define here, the system determines when certain resources or equipment types are available based on shift sequences and factory calendars. For more information about planning based on equipment types, see Planning Based on Equipment Types.
+You can also assign driving and working constraint profiles to your vehicles (truck resources or vehicle types) and drivers. For more information, see Considering Driving Time and Working Hours Constraints.
+Capacity Document Creation Settings
+Here you can specify a standard business document type or a condition with which the business document type is to be determined.
+Moreover, you can enter a requirement grouping profile that is used to create capacity documents based on requirement groups. For more information, see Creation of Capacity Documents Based on Requirement Groups.
+Optimizer Settings
+For example, you can define the following here:Optimizer runtime
+Maximum number of transshipment locations and processes
+Freight order building rule (see Freight Order Building Rule)
+Required process controller strategy
+Settings for generating transportation proposals (see Generation of Transportation Proposals)
+Settings for incremental planning (see Incremental Planning)
+Whether you require rough or detailed information for your planning activities (see Rough-Cut Planning)
+Whether the system is to consider a subsequent planned transportation stage as a hard time constraint
+Whether freight orders that are ready for execution or in execution can be changed
+Whether setup warnings are displayed or hidden
+How default routes are to be used when freight units, container units, railcar units, and package units are processed in the VSR optimization run
+In the advanced settings, you can also specify whether the main aim in your transportation proposals is to ensure the lowest transportation costs possible or the shortest transportation duration possible based on the planned delivery date/time. You can also define preferences in relation to your relative weighting of the variance of carriers, routes, and departure dates, or activate or deactivate capacity constraints at transportation mode level. You can also specify whether the system is to ignore certain settings such as the capacity or ADR limit of a resource during VSR optimization.
+Unified Package Building Settings
+Unified package building
+Here you enter a unified package building profile and a profile for parallel processing. You can
+also specify which items are to be ignored (for example, outbound
+delivery only or pick-up only). In this way, you can make sure that
+returns, for example, are ignored during unified package building and
+are left unpackaged. For more information, see Unified Package Building in TM.
+Creating package units based on unified package building for freight units
+Here you enter a default package unit type (mandatory) and a default rule for the creation of package units (optional). In addition, you can enter a package unit type for package units with only one destination location and a corresponding rule. These settings are taken into account if the system creates first packages and then package units for freight units for which you have selected Exclusive Package for Customer. This means that the package units only receive products for a specific customer. To use the function, you must also enter a unified package building profile. For more information, see Use of Package Units in Planning.
+Load Planning Settings
+Here you can define the optimizer runtime and activate automatic runtime
+regulation. You can also specify the engine you want to use (row-stack approach
+or free positioning) and various rules for load planning and load consolidation.
+For example, you can define the maximum height difference between stacks in a
+row. You can also specify which items are to be ignored during load planning
+(for example, outbound delivery only or pick-up only). In this way, you can make
+sure that returns, for example, are not considered during load planning.
+Constraints and Costs Settings
+Here you define costs related to freight units and means of transport. In most cases, these costs are not actual costs. They simply offer a means of controlling the result of the optimization run (for example, earliness costs and lateness costs). For more information, see Constraints and Costs Settings.
+Incompatibility Settings
+Here you define settings for your incompatibilities (see Incompatibilities).
+You can also specify whether the constraints for loading (loading direction and attached equipment) are to be taken into account in VSR optimization, load planning and load consolidation, and for the creation of transportation proposals. The system considers these as incompatibilities between location and resource. For manual planning, you can specify whether the system is allowed to violate the incompatibilities or not or whether it should issue a warning if they are violated.
+As soon as you define these constraints, we recommend that you add the profiles for loading direction and attached equipment to the locations and vehicle resources that are to take these constraints into account. For more information about defining profiles for loading direction and attached equipment, see Loading Requirements for Locations and Loading Requirements for Vehicle Resources.
+Carrier Selection Settings
+Here you specify whether the system is to use transportation allocations or business shares, for example.
+Manual Planning Settings
+Here you specify how you want the system to behave when it assigns documents and resources:
+Assignment of documents
+You use these settings to control how the system is to assign one or more requirement documents to a capacity document.
+For more information, see Assignment of Requirement Documents to Existing Capacity Documents.
+Removal of the assignment of documents
+You use this setting to control how the system is to remove the assignment of requirement documents to capacity documents.
+Assignment of resources and creation of documents
+You use these settings to control how the system is to assign resources to documents and how it is to create and assign reference documents.
+Assignment of drivers
+You use this setting to control whether a default truck is to be assigned together with the default driver.
+Solving of warnings
+You use this setting to control how the system is to handle empty transportation stages when solving warnings about missing transportation stages in the Gantt chart.
+For more information, see the corresponding field help.
+Scheduling Settings
+Here you can control how the system schedules documents. For example, you can define loading and unloading durations, coupling and uncoupling durations, and the durations required to prepare and finalize a stop based on locations and resources.
+You can specify whether driving time and working hours constraints are to be considered. For more information, see Considering Driving Time and Working Hours Constraints. You can also override operating times to be used for a location based on the resource. For more information, see Consideration of Scheduling Constraints.
+Transportation Cockpit Settings
+Here you define settings that control the behavior of the transportation cockpit. For example, you can activate context determination for the selection. For more information, see Context Determination. You can also specify that your selection is to be deleted after an action has been executed successfully. For more information, see SAP Note 3181915 .
+Activities
+To define a planning profile, open the Create Planning Profile app on the launchpad.

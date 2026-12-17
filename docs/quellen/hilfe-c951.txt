@@ -1,0 +1,35 @@
+Planning Run (2025.002)
+
+Planning RunPlanning Run
+ Use
+This function starts a planning run. You can use this function instead of starting the Vehicle
+Scheduling and Routing optimizer (VSR optimizer) from the transportation cockpit.
+You can start this function in simultaneous parallel sessions only if you have
+indicated a parallel processing profile in your planning profile. We recommend that
+you use background processing if you want to process business documents
+simultaneously.
+ Integration
+For more information about the integration of this function into overall background processing, see Background Processing.
+ Prerequisites
+You have created selection profiles and planning profiles, which determine the input for the VSR
+optimizer. For more information, see Selection Profile
+and Planning
+Profile.
+ Features
+This function starts the planning process according to the planning strategy for the VSR optimizer that you maintained in the optimizer settings. For more information, see Planning Profile.
+ Activities
+To use this function, you must run program
+/SCMTMS/PLN_OPT. You must specify the
+following settings:
+ Selection profiles
+Planning profile
+Checkbox to indicate whether the run is a simulation run. This selection prevents the result of
+the planning run from being saved.
+Checkbox to indicate whether context determination for resources and
+documents is to be used.
+Checkbox to indicate whether context determination for default drivers and
+truck drivers is to be used.
+ Based on the chosen profiles, the system selects freight units and resources. The system calls the VSR optimizer according to the planning strategy. The system logs all messages that it issues when executing the function in the application log under object /SCMTMS/TMS. If you run the function in the background, the system uses the subobject BP for logging. If you run the function manually, the system logs the messages under subobjects according to the business object that created the message.
+ Related Information
+Context Determination
+Context Determination in VSR Optimization

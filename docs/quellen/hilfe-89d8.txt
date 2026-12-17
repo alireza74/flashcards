@@ -1,0 +1,38 @@
+Explanation Tool (2025.002)
+
+Explanation ToolExplanation Tool
+Use
+You can obtain a detailed overview of the data that flowed into the VSR optimization run and the results that were output. In this way, you can quickly and easily recognize how the VSR optimization has optimized the costs.
+ In the same way, you can obtain a detailed overview of the data that flowed into the load optimization run and the results that were output. In this way, you can quickly and easily recognize how the load optimization has optimally used the loading space while taking into account various restrictions such as the maximum axle load.
+ Prerequisites
+You have set user parameter /SCMTMS/EXP to X to allow for the logging of the optimizer data for optimization runs that you start interactively.
+You have the authorization to work with the explanation tool (authorization object T_EXP_USR).
+ Features
+The explanation tool for VSR optimization displays the following information:
+ Input for the VSR optimization run, for example, information about the following objects:
+Incoming business documents (freight documents or requirement documents)
+Network
+Resources
+Results of the VSR optimization run, for example:
+Status information about business documents (freight documents or requirement documents, or newly created business documents)
+Analysis data, for example, reasons why business documents could not be delivered
+Solution overview
+All planning-relevant costs per transportation plan are listed here. If you created transportation proposals, the costs for each transportation plan are displayed. You can see a breakdown of the costs.
+In addition, you receive information about the utilization of the solution and the freight documents.
+ From the explanation tool you can, in part, go to the associated business documents directly. You can use the pushbutton for calling customer functions to call the Business Add-In (BAdI) /SCMTMS/PLN_EXP, to execute your own functions for particular selected objects.
+ The explanation tool for load optimization and load consolidation displays the following information:
+ Input for the load optimization or load consolidation run (incoming business documents and resources)
+Results of the load optimization or load consolidation run
+Here, the exact position of each package in the loading space is displayed. In addition, the stack, level, and row of each package is displayed.
+Furthermore, the current weight and the maximum permitted weight of the vehicle are displayed along with the current and maximum axle load for each axle group.
+ You can use the pushbutton for calling customer functions to call the Business Add-In (BAdI) /SCMTMS/PLN_EXP, to execute your own functions for particular selected objects.
+ Activities
+To call the explanation tool for VSR optimization and load optimization, choose
+Explanation in the transportation cockpit. To call the
+transportation cockpit, open the Transportation Cockpit app
+on the launchpad. 
+ You can call the application log from the SAP Easy Access screen by choosing Cross-Application Components  Processes and Tools for Enterprise Applications  Remote Control and Communication Framework  Log Display.
+For more information about the available application IDs, see SAP Note
+3703775 .
+ For more information about the planning run in the background, see Planning Run.
+ We recommend scheduling the deletion program /SCMTMS/PLN_EXP_DELETE regularly in the background.

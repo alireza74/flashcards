@@ -1,0 +1,27 @@
+# Notiz P080 Kostenverteilung 1 (11.12.2026)
+
+Quellen: D = S48600 U8 L4 "Distributing Freight Costs" (`s48600-u8-l4.txt`, nur Teil Cost Distribution; Billing Freight Costs -> P082), E = S4TM3 U5 L1 "Distributing Freight Costs" (`s4tm3-u5-l1.txt`) bis einschl. "Step 5: Enable Cost Distribution in Document Types". Ab "Customer-specific Cost Distribution Settings" (BAdIs, Settlement Management Customizing) -> P081 (Absprache in side-session-notes split-p080-p081.md). U20 nicht verbunden.
+
+1. Frachtkosten muessen Kosten- oder Profit-Centern zugeordnet werden, um Profitabilitaet zu bewerten; TM verteilt jede Kostenposition auf Positionsebene der Lieferung; verarbeitet beim Buchen der Rueckstellung. (D)
+2. Szenarien: Frachtkosten fuer Anlieferungen und Umlagerungen in die Materialbewertung; verteilte Kosten nach CO (Profit Center, ohne Materialbewertung); Kosten fuer Kundenauslieferung nach CO-PA. (D, E)
+3. Kostenverteilung findet in FO, FB oder FSD statt; gebucht nach S/4HANA wird mit dem FSD. (E)
+4. Verteilungsebene: Shipper-Szenario ERP Item (Auftrags-/Lieferposition); LSP-Szenario (kostenbasierte interne Abrechnung) Forwarding Order. (E)
+5. Zwei Schritte: (1) Verteilung auf Lieferpositionen nach Regel, z. B. Gewicht - in TM; (2) Verarbeitung in den Finanzen (Materialbewertung oder Aufwand je Produkt) - in S/4HANA-Modulen. Typisch: Anlieferung -> Materialbewertung; Auslieferung -> CO-Objekte z. B. CO-PA-Segment aus dem Kundenauftrag. (E)
+6. TM nutzt fuer das Buchen verteilter Kosten LO Settlement Management (Buchungs-Engine). (E)
+7. Settlement-Management-Belegposition referenziert: Auftrag/Position (SO, PO, STO); Lieferung/Position (Anlieferung/Auslieferung); Service-PO (aus FSD-MM-Integration); TM-FSD; TM-FO. (E)
+8. Settlement Management integriert FI, CO, CO-PA, Materialbewertung, Material Ledger. Settlement-Belege erzeugen keine Forderungen oder Verbindlichkeiten, nur Anpassungsbuchungen auf Aufwands-Sachkonten oder Materialkonten. (E)
+9. Belegarten: Settlement Document Generic -> Materialbewertung; Settlement Process Type -> Sachkonten. Use Case Types und Belegkategorien bestimmen Buchungsoptionen. (E)
+10. Kundenszenarien: Lieferkosten fuer Anlieferung in Materialbewertung (nicht in der Material-PO fortgeschrieben); Kosten zurueck auf CO-Objekte (eher aggregiert, z. B. Profit Center, keine Materialbewertung); Kosten zurueck auf Kundenauftrag/CO-PA (Verkaeuferseite). (E)
+11. Beispiel Gueterkalkulation: Umlagerung Werk -> externes Lager, Materialwert 750 -> 870 USD durch 120 USD Transportkosten. Gleitender Durchschnittspreis: Wert steigt beim Wareneingang; Standardpreis: keine Aenderung bis zum naechsten Bewertungslauf. (E)
+12. Ablauf: 1 Lieferung in LE; 2 TM erzeugt FUs im Hintergrund; 3 FUs -> FO/FB (Vergabe, Kostenberechnung); 4 FSD anlegen; 5 Verteilung im FSD nach Regel (Gewicht, Volumen, Strecke x Gewicht oder kundeneigen, z. B. Stueckzahl); 6a Gesamtkosten -> MM (PO, SES); 6b verteilte Kosten -> Settlement Management -> CO/CO-PA bzw. Materialbewertung (Hintergrund; Monitor `WLFLTM2` oder Fiori); 7 Rechnung in `MIRO`, Abweichung -> Adjustment-Settlement-Beleg mit gleicher Aufteilungslogik. (E; D kurz)
+13. Buchungsmuster: 2a Gesamtkosten auf Zwischenkonto (Frachtverrechnungskonto); 2b vom Verrechnungskonto auf Material- oder Aufwandskonto. Kontoschluessel GBB fuer FSD zeigt auf Frachtverrechnungskonto (`OBYC`). Anlieferung: VBD aus Kalkulationsschema (z. B. WT0001), Bestandskonto BSX oder PRD je Material. Auslieferung: beide Konten aus Kalkulationsschema (Kontoschluessel Rueckstellung = Verrechnungskonto, Kontoschluessel = Aufwand), z. B. WT0002; verschiedene Sachkonten -> Charge Types auf Konditionsarten und Kontoschluessel mappen. (E)
+14. Customizing: Methoden definieren; Methoden Verteilungsprofilen zuordnen; Org-Einheit fuer Kostenberechnung; FSD- und FO/FB-Arten fuer Kostenverteilung freigeben. (E)
+15. Schritt 1 Methoden: TM > Basic Functions > Cost Distribution > Define Cost Distribution Methods; Methode -> Verteilungsklasse mit eigener Logik; Standard: direkt und hierarchisch; eigene moeglich. (E, D)
+16. Direkt: nach Regel und Ebene ohne Ruecksicht auf Verpackungshierarchie. Beispiel Bruttogewicht, ERP Item: Produkt 30 1500 kg, 40 2500 kg, 70 500 kg, 2000 USD -> Produkt 40 = 2500/4500 x 2000 = 1111,11 USD. (E)
+17. Kosten gehen nur an Produkte, die sie verursachen: Calculation Resolution Base STAGE -> je Stage gerechnet, Kosten einer Stage nur auf Produkte dieser Stage. (E)
+18. Hierarchisch: Schritt fuer Schritt ueber die Verpackungshierarchie, Taragewicht beruecksichtigt. Beispiel Root 2000 USD: Container 10 7500 kg / Container 60 2500 kg -> C10 1500 USD; Paket 20 1750 / Paket 50 2750 kg -> P50 916,67 USD; Produkt 40 allein in P50 -> 916,67 USD. (E) D: z. B. Container oder Waggons.
+19. Schritt 2 Profil: TM > Basic Functions > Cost Distribution > Define Cost Distribution Profiles; Methode, Regel (Brutto-/Nettogewicht, Bruttovolumen, Strecke x Gewicht, kundeneigen per BAdI), Ebene (FWO oder ERP Item). (E; D Regeln ohne BAdI)
+20. Schritt 3: Profil im Charges Profile (Basic Functions > Charge Calculation > Basic Settings > Define Charges Profiles); Schritt 4: Charges Profile an Einkaufsorg in `PPOME`; Schritt 5: Kostenverteilung freischalten in FSD-Art, FO-Art, FB-Art. (E, D)
+21. Anzeige gebuchter Daten: `WLFLTM2` oder Display Cost Distribution Documents; Suche mit FSD-Nummer als Referenzbelegnummer. (D)
+
+U20 Mandant 510 (Nachtrag 11.12.2026): `WLFLTM2` = "Uebersicht fuer Frachtkostenverteilung" (Paket WZRE_EXTERNAL_POSTING).

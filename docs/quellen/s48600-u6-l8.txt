@@ -1,0 +1,128 @@
+ Creating Service Orders 
+ / 
+ Browse / 
+ Courses / 
+ Exploring Business Processes in SAP S/4HANA, Transportation Management / 
+ Creating Service Orders 
+ ... / Home / Browse / Courses / Exploring Business Processes in SAP S/4HANA, Transportation Management / Creating Service Orders 
+ Introducing Transportation Management Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz 
+ Defining Transportation Management Master Data Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz 
+ Developing Transportation Networks Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz 
+ Managing Transportation Capacities, Conditions and Incompatibilities Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz 
+ Creating Transportation Requirements Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz 
+ Planning Transportation Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz 
+ Monitoring Transportation Execution Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz 
+ Processing Transportation Cost and Charges Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Introducing Transportation Management Explaining the Transportation Management Features and Functions 20 min 
+ Accessing Transportation Management Using SAP Fiori Apps 35 min 
+ Quiz 
+ Defining Transportation Management Master Data Explaining General Master Data for Transportation Management 7 min 
+ Explaining Organizational Structures for Transportation Management 4 min 
+ Using Materials Master Data for Transportation Management 6 min 
+ Using Business Partner for Transportation Management 6 min 
+ Quiz 
+ Developing Transportation Networks Understanding Transportation Networks 8 min 
+ Creating Locations 5 min 
+ Creating Transportation Zones 7 min 
+ Creating Transportation Lanes 9 min 
+ Creating Default Routes and Schedules 4 min 
+ Quiz 
+ Managing Transportation Capacities, Conditions and Incompatibilities Defining Transportation Capacities 7 min 
+ Using Conditions and Incompatibilities 15 min 
+ Scenario Builder 3 min 
+ Quiz 
+ Creating Transportation Requirements Defining Transportation Relevance 14 min 
+ Defining Freight Units 7 min 
+ Managing Packaging Information 6 min 
+ Quiz 
+ Planning Transportation Defining Transportation Documents 10 min 
+ Defining Planning Processes 19 min 
+ Planning Interactively 21 min 
+ Planning Automatically Using the Optimizer and Proposal 16 min 
+ Planning Loads 13 min 
+ Creating Freight Bookings 8 min 
+ Selecting Carriers and Tendering 15 min 
+ Creating Service Orders 3 min 
+ Quiz 
+ Monitoring Transportation Execution Creating Deliveries 12 min 
+ Integrating into Warehouse Processes 14 min 
+ Loading and Unloading Freight Orders 4 min 
+ Generating Document Outputs for Print and Digital Delivery 5 min 
+ Monitoring the Execution of the Freight Documents 10 min 
+ Quiz 
+ Processing Transportation Cost and Charges Managing Charge Calculation Master Data 17 min 
+ Calculating Charges in Freight Documents 4 min 
+ Settling Freight Charges 33 min 
+ Distributing Freight Costs 5 min 
+ Quiz 
+ Creating Service Orders
+ Objective
+ After completing this lesson, you will be able to create service orders relevant to the transportation of goods and materials.
+ Service Items and Service Orders
+ Cleaning containers, fumigating, and performing security services or documentation are typical examples of services that can occur for items of a freight order or freight booking. Depending on whether the carrier selected in the freight document or a third party is tasked with the execution of the service, the service is either added as an item to the freight document or created as a separate service order.
+ In the first scenario, one or more service items are added in the item hierarchy of the freight order or freight booking. Service items can be added on any level of the item hierarchy depending on the item, the service relates to. For example, a fumigation service would relate to a container and therefore added underneath the container position, whereas a labeling service would be added on package or product level depending on what has to be labeled. In this case, the service is executed by the same carrier, that the freight order of freight booking is subcontracted to.
+ The service order is used to account for and track services, calculate charges, and enable settlement of the charges for services that have been provided for individual items in a freight document or for the entire freight document, if a third party (other than the carrier of the freight document) is tasked with the execution of the services.
+ You can create service orders in the following two ways:
+ Create service orders from freight documents or freight document items. With such a service order, you can:
+ Enter service items related to the freight booking, freight order, freight booking item, or freight order item.
+ Add service items that are not related to the freight booking, freight order, freight booking item, or freight order item. You can do this using the Add Service action without marking another item.
+ Create standalone service orders without reference to any freight document or freight document item. You can use the Create Service Order function to create a service order by entering the service order type.
+ Structure of Service Order
+ A service order contains the following information:
+ General data including the service provider, service order type, and status of the service order
+ An item overview that contains the following information:
+ Link to the freight booking or freight order for which the service order was created. (Applies only for service orders created from freight bookings, freight orders, freight booking items, or freight order items).
+ IDs of the original freight booking items or freight order items for which services are to be carried out, for example, containers or products. (Applies only for service orders created from freight bookings, freight orders, freight booking items, or freight order items).
+ Services to be carried out.
+ The location at which the services are to be executed and the time period in which they are to be executed.
+ Transportation charges
+ Document dependencies, predecessor, and successor documents (document flow)
+ Other information such as the following:
+ Notes
+ Attachments
+ Change documents
+ Administrative data
+ Output management information
+ Watch the simulation Add Service Items to a Freight Order and Create a Service Order to learn how additional services are dealt with in freight orders or separate service orders.
+ Exercise Start Exercise 
+ Continue to quiz 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

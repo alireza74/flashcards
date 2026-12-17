@@ -1,0 +1,14 @@
+Additional Selection Attributes (2025.002)
+
+Additional Selection AttributesAdditional Selection Attributes
+ Use
+To restrict the selection of requirements data even more specifically, you can define additional attributes for database queries.
+ Features
+Definition of Additional Attributes for Database Queries
+Here you define an additional filter for certain business documents:
+Business documents in forwarding order management (forwarding orders, forwarding quotations, order-based transportation requirements and delivery-based transportation requirements)
+Business documents in freight order management (freight orders, freight bookings, consignment
+orders, transportation units, freight units)
+ Activities
+To define additional selection attributes, open the Create Additional Selection Attributes app on the launchpad.
+ To assign your additional selection attributes to a selection profile, open the Edit Selection Profile app on the launchpad and then open the required selection profile.

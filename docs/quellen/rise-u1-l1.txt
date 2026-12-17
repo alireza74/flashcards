@@ -1,0 +1,51 @@
+ Introducing the SAP Business Suite 
+ / 
+ Browse / 
+ Courses / 
+ Introducing the RISE with SAP Methodology for SAP Partners and Customers / 
+ Introducing the SAP Business Suite 
+ ... / Home / Browse / Courses / Introducing the RISE with SAP Methodology for SAP Partners and Customers / Introducing the SAP Business Suite 
+ Exploring the RISE with SAP Methodology Introducing the SAP Business Suite 5 min 
+ Explaining the Role of SAP Cloud ERP Private in the Context of SAP Business Suite 5 min 
+ Exploring the RISE with SAP Methodology 4 min 
+ Exploring Clean Core Fundamentals 5 min 
+ Quiz 
+ Defining the Key Components of the RISE with SAP Methodology Defining the Standardized Framework 30 min 
+ Describing the Transformation Preparation Service for SAP Business Suite 25 min 
+ Working with the Integrated Toolchain 20 min 
+ Exploring Joule for RISE with SAP Methodology 30 min 
+ Leveraging Expert Guidance 19 min 
+ Quiz 
+ Exploring the RISE with SAP Methodology Dashboard Exploring the RISE with SAP Methodology Dashboard 15 min 
+ Quiz 
+ Exploring the RISE with SAP Methodology Introducing the SAP Business Suite 5 min 
+ Explaining the Role of SAP Cloud ERP Private in the Context of SAP Business Suite 5 min 
+ Exploring the RISE with SAP Methodology 4 min 
+ Exploring Clean Core Fundamentals 5 min 
+ Quiz 
+ Defining the Key Components of the RISE with SAP Methodology Defining the Standardized Framework 30 min 
+ Describing the Transformation Preparation Service for SAP Business Suite 25 min 
+ Working with the Integrated Toolchain 20 min 
+ Exploring Joule for RISE with SAP Methodology 30 min 
+ Leveraging Expert Guidance 19 min 
+ Quiz 
+ Exploring the RISE with SAP Methodology Dashboard Exploring the RISE with SAP Methodology Dashboard 15 min 
+ Quiz 
+ Introducing the SAP Business Suite
+ Objective
+ After completing this lesson, you will be able to summarize the SAP Business Suite and what customers need for implementation projects.
+ SAP Business Suite
+ We are living in a digital economy where the accelerating pace of innovation is enabling new opportunities for value creation. It's increasingly not about whether to transform, but how to transform successfully. 
+ How to align the organization around the change vision . How to translate that vision into reality at speed, with minimum complexity and cost , avoiding undue risk. 
+ With SAP's deep expertise and capabilities across over 25 industries, we have helped many companies successfully transform using a strategic, outcome-based approach. This approach helps our customers re-imagine their experience ,  redesign value chains , streamline business processes , implement new operating models , and simplify IT . 
+ The SAP Business Suite represents the culmination of SAP's vision — a comprehensive, integrated set of solutions designed to seamlessly connect and optimize every function across the customer's enterprise. This architecture ensures every corner of the customer's business operates in sync — unlocking agility, efficiency, and innovation at scale.
+ Key Challenges for IT Projects
+ Organizations are looking for a proven approach to run a project and need best practices and a consistent framework to have reliable implementations. They also need tools to streamline and accelerate the implementation activities and require support from experts to navigate complexity.
+ As SAP looks to support our customers in transitioning to the cloud, we as a software and cloud service provider are also transforming toward a more tightly-focused cloud operating model that emphasizes continuous support. A continuous support model is where SAP heavily invests in our customers across the entire journey of their transition to the cloud and into the future as they update their solutions with new innovations.
+ Next lesson 
+ Learning 
+ Quick links 
+ Learning Support 
+ About SAP 
+ Site Information 
+ 

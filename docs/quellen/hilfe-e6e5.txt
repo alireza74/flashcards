@@ -1,0 +1,46 @@
+Examples for the Transshipment Location (2025.002)
+
+Examples for the Transshipment LocationExamples for the Transshipment Location
+ Example 1
+ You want to transport goods from location A to location C. You have defined the transshipment location B for the location A. This situation is depicted in the following figure (the transshipment location is displayed with a blue background):
+Examples for the Transshipment Location
+ You have the following options for transporting goods from location A to location C (provided you have defined the respective transportation lanes):
+ A to C
+You can transport the goods directly from location A to location C.
+A to B to C
+You can transport the goods to location B first, and from location B to location C.
+ Example 2
+ You want to transport goods from location A to location D. You have defined the transshipment location B for the location A, and the transshipment location C for the location D. This situation is depicted in the following figure (the transshipment locations are displayed with a blue background):
+Examples for the Transshipment Location
+ You have the following options for transporting goods from location A to location D (provided you have defined the respective transportation lanes):
+ A to D
+A to B to D
+A to C to D
+A to B to C to D
+ Example 3
+ You want to transport goods from location A to location D. You have defined the transshipment location B for the location A, and the transshipment location C for the location B. This situation is depicted in the following figure (the transshipment locations are displayed with a blue background):
+Examples for the Transshipment Location
+ You have the following options for transporting goods from location A to location D (provided you have defined the respective transportation lanes):
+ A to D
+A to B to D
+A to B to C to D
+ Note
+In this example, you cannot transport goods from A to C to D, since C is not a transshipment location for the location A.
+ Example 4
+ You want to transport goods from location A to location D. You have defined the transshipment location B for the location A and the location C. This situation is depicted in the following figure (the transshipment location is displayed with a blue background):
+Examples for the Transshipment Location
+ You have the following options for transporting goods from location A to location D (provided you have defined the respective transportation lanes):
+ A to D
+A to B to D
+ Note
+In this example, you cannot transport goods from A to B to C to D, since C is not a transshipment location for the location B.
+ Example 5
+ You want to transport goods from location A to location E. You have defined the transshipment locations B, C, and D for the location A, and specified that B and C are mutual transshipment locations. This situation is depicted in the following figure (the transshipment locations are displayed with a blue background):
+Examples for the Transshipment Location
+ You have the following options for transporting goods from location A to location E (provided you have defined the respective transportation lanes):
+ A to E
+A to B to E
+A to C to E
+A to D to E
+A to B to C to E
+A to C to B to E

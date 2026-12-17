@@ -1,0 +1,150 @@
+Scheduling (2025.002)
+
+SchedulingScheduling
+ Use
+Scheduling determines start and end times for a set of dates and times such as departure and arrival of a freight order as well as the pick-up and delivery of the assigned freight units or the coupling and uncoupling of trailers. In scheduling, the system considers multiple constraints like a predefined relative ordering among the activities of the freight order as well as the pick-up windows and the delivery windows of the assigned freight units or the availability of the driver that is to transport a particular road freight order. Scheduling can be triggered for one or more selected freight orders and is based on your settings in the planning profile (see Planning Profile).
+Note
+For schedule-based freight orders and freight bookings, scheduling does not
+consider loading and unloading durations.
+ Prerequisites
+You have made the following settings in the planning profile:
+You have specified a planning horizon. If you do not do so, the system uses
+the values defined in the default profile.
+You have specified loading and unloading durations for your freight units. If you do not do so,
+the system sets the loading and unloading durations for your freight units
+to 0. For more information, see Loading and Unloading Durations.
+You have specified coupling and uncoupling durations. If you do not do so,
+the system sets the coupling and uncoupling durations to
+0.
+You have specified if the system is to consider requested or acceptable pick-up and delivery dates for your freight units.
+You have specified if you want to use scheduling in a forward or in a backward direction. By default, the system uses forward scheduling.
+You have specified a scheduling strategy.
+ Features
+Scheduling Strategy
+In the scheduling settings of your planning profile, you can specify which
+scheduling strategy you want to use. We provide the following standard
+scheduling strategies:
+Scheduling (Embedded) (VSS_EMBED)
+This is the default scheduling strategy. It doesn't require a remote
+communication and control framework (RCCF) call. You can indicate in
+the scheduling settings, that the system is to take into account
+cost-based requested dates/times. However, this strategy doesn't
+take into account scheduling constraints that you have defined in
+Customizing. 
+Scheduling (Optimizer Server) (VSS_DEF) 
+Forward and Backward Scheduling
+You can use scheduling in a forward or in a backward direction:
+In forward scheduling, the system first defines the start and end time of
+the first activity to be scheduled. Afterwards, the
+system assigns start and end times for all succeeding activities.
+In backward scheduling, the system first defines the start and end time
+of the last activity to be scheduled. Afterwards,
+the system assigns start and end times for all preceding activities.
+For both types of scheduling, the system tries to schedule the activities with as
+little idle time between the individual activities as possible. Equally, the
+system considers the coupling and uncoupling of trucks and trailers as well as
+the availability of drivers and vehicle resources. In this case, the system
+considers the coupling of the trailer to a vehicle and the loading of a freight
+unit into the trailer as separate activities. 
+Constraints
+Scheduling considers the following constraints:
+Time windows for loading and unloading activities for your freight
+units
+Loading and unloading durations of your freight units
+Appointments for the freight order your freight units are assigned to
+Location sequence of your freight order
+Existing freight orders on resources
+Note
+This does not apply to multiresources.
+Fixed departure time of a freight order stage
+Coupling and uncoupling durations
+Absences and non-working times of the involved drivers
+Downtimes and non-working times of the involved vehicle resources
+Calendar resources as well as the calendars and capacities for the
+loading and unloading activities of handling resources
+Calendars of the involved vehicle resources and drivers for loading,
+unloading, transportation, coupling, and uncoupling activities
+Minimum and maximum goods wait times defined for transshipment
+locations
+Additionally, you can specify specific scheduling constraints such as working
+times. For more information, see Customizing for Transportation
+Management under Planning  General Settings  Define Scheduling Constraints.Recommendation
+We recommend that you define driving and working constraint profiles
+instead of scheduling constraints. While the scheduling constraints can
+lead to longer travel or waiting times, which are hard to understand,
+the advantage of driving and working constraint profiles is that rests
+of a certain duration are scheduled without interruption and that these
+rests can be displayed on the user interface. Further, scheduling
+constraints are no longer supported by embedded scheduling. For more
+information, see Considering Driving Time and Working Hours Constraints.
+Consideration of Preferred Means of Transport and Equipment
+Type
+Embedded scheduling considers the preferred means of transport and equipment type
+in unplanned freight unit stages and planned freight unit stages in freight
+orders without an assigned vehicle type or resource.
+The following settings and constraints are respected based on the preferred means
+of transport and equipment type:
+Durations for loading, unloading, preparation and finalization that you
+have defined in the scheduling settings
+Availabilities based on the factory calendar and shift sequence that you
+have defined in the capacity availability settings
+Driving time and working hours that you have defined in the capacity
+availability settings
+Note
+If there is a preferred equipment type, only truck types and
+locomotive types are considered. Container types are ignored.
+Scheduling doesn't support dynamic means of transport and equipment
+type determination.
+For more information, see Means of Transport and Equipment Type Determination.
+Scheduling in the Freight Order User Interface
+If you start scheduling from the user interfaces for freight orders, the system
+calculates the planned dates for your freight orders. You can select the
+scheduling direction either in the freight order or in the planning profile.
+For the scheduling of freight orders, you have the following options:
+Scheduling based on the planning profile
+With this option, the system determines the scheduling direction based on
+the planning profile. If you have not defined a planning profile, the
+system uses forward scheduling by default.
+Forward scheduling
+With this option, the system uses forward scheduling irrespective of the
+planning profile. If you have specified a departure date/time, the
+system then fixes this and carries out forward scheduling starting from
+this date. In doing so, the system always refers to the current
+transportation stop.
+Backward scheduling
+With this option, the system uses backward scheduling irrespective of the
+planning profile. If you have specified an arrival date/time, the system
+then fixes this and carries out backward scheduling starting from this
+date. In doing so, it always relates to the last transportation stop,
+meaning the destination location.
+Execution-Based Scheduling
+If a business document is already in execution and an event is reported for an
+activity, the system fixes this activity at the reported position. During
+scheduling, the system ignores all activities before the last executed
+activity.
+Note that if at least one activity at a stop has status In
+Execution or Executed, the system ignores
+all activities of this stop.
+Explanation Tool for Scheduling
+You can analyze your scheduling results. For more information, see Explanation Tool for Scheduling.
+ Activities
+To start scheduling, you have the following options:
+ You can start scheduling from the transportation cockpit by choosing
+Scheduling in the transportation cockpit areas
+for freight orders and transportation units or in the Gantt chart of the
+Transportation Cockpit app. Additionally, in the
+Gantt chart, you can schedule road freight orders and trailer units per drag
+and drop.
+You can start scheduling from the user interfaces for freight orders by choosing Scheduling and then selecting one of the options listed above. For more information, see Scheduling of Freight Orders.
+If you have activated the user parameter /SCMTMS/SCH_FORCE, you can start scheduling automatically by entering the departure date of a freight order and pressing ENTER. Here, you can choose between the following options:
+X activates this function for freight orders on all user interfaces where
+you can use scheduling.
+T activates this function for freight orders in the transportation cockpit
+only.
+ Example
+Forward Scheduling
+ Customer A orders 50 pallets of product X. Customer A asks for a delivery date in three weeks. Currently, the capacity of your depot is 100 m³. Product X takes up 95 m³ of your depot. Therefore, you decide to move the goods out of your depot as soon as possible in order to minimize your inventory. That is why you decide to use forward scheduling.
+ Backward Scheduling
+ Customer B orders 50 pallets of product Y. Customer B asks for a delivery date in three weeks. Currently, the capacity of your depot is 100 m³. Product Y takes up 5 m³ of your depot. Therefore, you decide to stick to the delivery time window as closely as possible. That is why you decide to use backward scheduling.
+ More Information
+SAP Note 1908165 
