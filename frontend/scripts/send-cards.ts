@@ -260,7 +260,7 @@ async function send(client: SupabaseClient, organizationId: string, plan: SendPl
               explanation: note.card.explanation,
               source: note.card.source,
             },
-            tags: [note.tag],
+            tags: [note.tag, ...note.card.tags],
             source: note.card.source ? note.card.source.slice(0, 200) : null,
           }),
       lang: note.lang,

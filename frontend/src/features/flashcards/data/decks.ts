@@ -1,6 +1,7 @@
 // Decks: lesen, anlegen, umbenennen, loeschen (Loeschmarker fuer das ganze Teilbaum).
 
 import type { LocalDb } from '../db/local-db-types';
+import { DEFAULT_CONFIG } from '../study/queue';
 import { markDeleted, saveRow } from '../sync/local-write';
 import type { LocalRow } from '../sync/table-specs';
 import type { DataContext } from './context';
@@ -22,11 +23,13 @@ export type Deck = {
   on_desk: number;
   /** chapter/section open (1) or closed (0) */
   is_open: number;
+  /** start of the pause in ms (set with is_open 0, improvement 18); null = open or paused before 17.12.2026 */
+  paused_at: number | null;
 };
 
 export type DeckTier = 'department' | 'shelf' | 'book' | 'chapter' | 'section';
 
-const DECK_COLUMNS = 'id, parent_id, name, kind, lang, config_id, position, tier, on_desk, is_open';
+const DECK_COLUMNS = 'id, parent_id, name, kind, lang, config_id, position, tier, on_desk, is_open, paused_at';
 
 export async function listChildDecks(db: LocalDb, parentId: string | null): Promise<Deck[]> {
   return db.getAllAsync<Deck>(
@@ -83,13 +86,7 @@ export async function createConfig(
       id,
       organization_id: ctx.organizationId,
       name,
-      desired_retention: 0.9,
-      learning_steps: JSON.stringify(['1m', '10m']),
-      relearning_steps: JSON.stringify(['10m']),
-      new_per_day: 20,
-      reviews_per_day: 200,
-      answer_buttons: 2,
-      maximum_interval: 36500,
+      ...DEFAULT_CONFIG,
       new_card_order: 'sequential',
       level_filter: null,
       require_reading: 1,
@@ -149,6 +146,7 @@ export async function createDeck(ctx: DataContext, deck: NewDeck, configId: stri
     tier: await tierBelow(ctx.db, deck.parentId),
     on_desk: 0,
     is_open: 1,
+    paused_at: null,
     created_at: null,
     updated_at: null,
     deleted_at: null,
@@ -182,7 +180,10 @@ export async function setDeckFlag(
   if (!row) throw new Error('deck not found');
   const value = on ? 1 : 0;
   if (row[flag] === value) return;
-  await saveRow(ctx.db, 'decks', { ...row, [flag]: value }, ctx.now());
+  const now = ctx.now();
+  const next: LocalRow = { ...row, [flag]: value };
+  if (flag === 'is_open') next.paused_at = pausedAtFor(row, value, now);
+  await saveRow(ctx.db, 'decks', next, now);
 }
 
 /**
@@ -199,7 +200,15 @@ export async function setBookState(
   const onDesk = state === 'shelf' ? 0 : 1;
   const isOpen = state === 'paused' ? 0 : 1;
   if (row.on_desk === onDesk && row.is_open === isOpen) return;
-  await saveRow(ctx.db, 'decks', { ...row, on_desk: onDesk, is_open: isOpen }, ctx.now());
+  const now = ctx.now();
+  const pausedAt = pausedAtFor(row, isOpen, now);
+  await saveRow(ctx.db, 'decks', { ...row, on_desk: onDesk, is_open: isOpen, paused_at: pausedAt }, now);
+}
+
+/** paused_at for a new is_open value: set when it closes, kept while closed, cleared when it opens. */
+function pausedAtFor(row: LocalRow, isOpen: number, now: number): number | null {
+  if (isOpen === 1) return null;
+  return row.is_open === 0 && row.paused_at !== null && row.paused_at !== undefined ? Number(row.paused_at) : now;
 }
 
 /** Deck mit allen Unterdecks, Notizen und Karten als geloescht markieren. */

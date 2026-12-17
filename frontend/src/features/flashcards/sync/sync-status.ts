@@ -12,6 +12,10 @@ export type SyncStatus = {
   lastChangedAt: number | null;
   pendingCount: number;
   failedCount: number;
+  /** Server error text of the most recently rejected change (sync_outbox.last_error) */
+  failedError: string | null;
+  /** learning answers not part of their card's state (two devices, improvement 16; sync/answer-conflicts.ts) */
+  answersNotInCards: number;
   lastError: string | null;
 };
 
@@ -21,6 +25,8 @@ let status: SyncStatus = {
   lastChangedAt: null,
   pendingCount: 0,
   failedCount: 0,
+  failedError: null,
+  answersNotInCards: 0,
   lastError: null,
 };
 const listeners = new Set<() => void>();
@@ -41,6 +47,7 @@ export function resetSyncStatus(): void {
     lastChangedAt: null,
     pendingCount: 0,
     failedCount: 0,
+    failedError: null,
     lastError: null,
   });
 }

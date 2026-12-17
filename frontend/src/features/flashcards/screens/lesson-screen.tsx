@@ -25,6 +25,7 @@ import { RichText } from '../components/rich-text';
 import { dailyLessonDate, deleteLesson, getLesson, markLessonRead } from '../data/lessons';
 import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 import { loadStudyCards } from '../study/queue';
+import { loadStudySettings } from '../data/study-settings';
 import { countQuizzes } from '../study/rich-text';
 
 export function LessonScreen() {
@@ -38,12 +39,13 @@ export function LessonScreen() {
     if (!lesson) return null;
     // Wie viele Karten dieser Lektion kaemen jetzt in einer Sitzung (nach dem Lesen)?
     const decks = await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', []);
+    const { newTotalLimit } = await loadStudySettings(db);
     const load = await loadStudyCards(
       db,
       decks.map((deck) => deck.id),
       lesson.deckId,
       Date.now(),
-      { lessonId: lesson.id },
+      { lessonId: lesson.id, newTotalLimit },
     );
     return { lesson, studyCount: load.learning.length + load.queue.length };
   });

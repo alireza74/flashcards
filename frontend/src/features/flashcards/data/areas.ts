@@ -46,6 +46,7 @@ export async function createSetupBook(ctx: DataContext, input: SetupBookInput): 
           tier: 'department',
           on_desk: 0,
           is_open: 1,
+          paused_at: null,
           created_at: null,
           updated_at: null,
           deleted_at: null,

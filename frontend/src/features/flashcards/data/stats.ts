@@ -8,7 +8,7 @@
 
 import type { LocalDb } from '../db/local-db-types';
 import { activeDeckIds } from '../study/library-scope';
-import { LEARN_AHEAD_MS, loadDeckTree, loadStudyCards } from '../study/queue';
+import { LEARN_AHEAD_MS, loadDeckTree, loadStudyCards, type StudySnapshot } from '../study/queue';
 import { startOfNextStudyDay, startOfStudyDay } from '../study/study-day';
 import { getDeckTreeIds } from './decks';
 
@@ -38,6 +38,8 @@ async function countsForDecks(
   deckIds: string[],
   now: number,
   startDeckId: string | null,
+  newTotalLimit: number,
+  snapshot?: StudySnapshot,
 ): Promise<DeckCounts> {
   const empty: DeckCounts = { new: 0, learning: 0, young: 0, mature: 0, total: 0, due: 0, newToday: 0 };
   if (deckIds.length === 0) return empty;
@@ -55,22 +57,40 @@ async function countsForDecks(
   );
 
   // Faellig und neu heute: dieselbe Auswahl wie die Lernsitzung (Tageslimits, Gegenrichtung bis morgen)
-  const load = await loadStudyCards(db, deckIds, startDeckId, now);
+  const load = await loadStudyCards(db, deckIds, startDeckId, now, { newTotalLimit }, snapshot);
   const newToday = load.queue.filter((card) => card.state === 0).length;
   return { ...empty, ...row, due: load.learning.length + load.queue.length - newToday, newToday };
 }
 
-/** Zaehlungen fuer ein Deck einschliesslich aller Unterdecks. */
-export async function getDeckCounts(db: LocalDb, deckId: string, now: number): Promise<DeckCounts> {
-  return countsForDecks(db, await getDeckTreeIds(db, deckId), now, deckId);
+/**
+ * Zaehlungen fuer ein Deck einschliesslich aller Unterdecks. newTotalLimit: Gesamtlimit neuer Karten
+ * (data/new-total-limit.ts, 0 = keins), damit "neu heute" zur Lernsitzung passt.
+ * snapshot: shared study data of the same `now` when many decks are counted at once (improvement 15);
+ * deckIds: the deck tree ids when the caller already has them.
+ */
+export async function getDeckCounts(
+  db: LocalDb,
+  deckId: string,
+  now: number,
+  newTotalLimit = 0,
+  snapshot?: StudySnapshot,
+  deckIds?: string[],
+): Promise<DeckCounts> {
+  return countsForDecks(db, deckIds ?? (await getDeckTreeIds(db, deckId)), now, deckId, newTotalLimit, snapshot);
 }
 
 /** Zaehlungen ueber alle Decks (Startseite "Heute") or only the given decks (study mode of a shelf). */
-export async function getTodayCounts(db: LocalDb, now: number, deckIds?: string[]): Promise<DeckCounts> {
+export async function getTodayCounts(
+  db: LocalDb,
+  now: number,
+  deckIds?: string[],
+  newTotalLimit = 0,
+  snapshot?: StudySnapshot,
+): Promise<DeckCounts> {
   const ids =
     deckIds ??
     (await db.getAllAsync<{ id: string }>('SELECT id FROM decks WHERE deleted_at IS NULL', [])).map((r) => r.id);
-  return countsForDecks(db, ids, now, null);
+  return countsForDecks(db, ids, now, null, newTotalLimit, snapshot);
 }
 
 export type TodayProgress = {
@@ -91,6 +111,7 @@ export type TodayProgress = {
  * totals muss zu denselben Decks gehoeren (getTodayCounts bzw. getDeckCounts).
  * startDeckId: Startdeck wie bei den Zaehlungen (null = alles oder Regal) - "kommt noch einmal" zaehlt nur
  * Decks, die nach den Bibliotheksregeln mitlernen (Schreibtisch, aufgeschlagen).
+ * snapshot: shared study data (only its deck tree is used here).
  */
 export async function getTodayProgress(
   db: LocalDb,
@@ -98,6 +119,7 @@ export async function getTodayProgress(
   totals: DeckCounts,
   deckIds?: string[],
   startDeckId: string | null = null,
+  snapshot?: StudySnapshot,
 ): Promise<TodayProgress> {
   const dayStart = startOfStudyDay(now);
   const deckFilter = deckIds ? `AND c.deck_id IN (${inList(deckIds) || 'NULL'})` : '';
@@ -106,7 +128,7 @@ export async function getTodayProgress(
      WHERE r.is_test = 0 AND r.reviewed_at >= ? ${deckFilter}`,
     [dayStart, ...(deckIds ?? [])],
   );
-  const tree = await loadDeckTree(db);
+  const tree = snapshot?.tree ?? (await loadDeckTree(db));
   const activeIds = activeDeckIds(deckIds ?? [...tree.keys()], startDeckId, tree);
   const laterRow = await db.getFirstAsync<{ n: number }>(
     `SELECT count(*) AS n FROM cards c JOIN decks d ON d.id = c.deck_id
@@ -124,4 +146,21 @@ export async function getTodayProgress(
     ratio: done + open === 0 ? 0 : done / (done + open),
     status,
   };
+}
+
+/**
+ * "x overdue since the pause" (desk, improvement 18): cards of the deck tree in learning or review whose due date
+ * lies between the start of the pause and now. Without daily limits: it says how much piled up, not what a
+ * session would take today.
+ */
+export async function countDueSincePause(db: LocalDb, deckId: string, pausedAt: number, now: number): Promise<number> {
+  const deckIds = await getDeckTreeIds(db, deckId);
+  if (deckIds.length === 0) return 0;
+  const row = await db.getFirstAsync<{ count: number }>(
+    `SELECT count(*) AS count FROM cards
+     WHERE deleted_at IS NULL AND suspended = 0 AND state IN (1, 2, 3) AND due_at >= ? AND due_at <= ?
+       AND deck_id IN (${inList(deckIds)})`,
+    [pausedAt, now, ...deckIds],
+  );
+  return row?.count ?? 0;
 }

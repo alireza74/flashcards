@@ -86,11 +86,15 @@ describe('Sendeplan', () => {
 
   it('gleiche Frage zweimal in den Dateien: nur einmal senden', () => {
     const file = parseLessonFile(FILE);
-    const plan = planSend([file, file], [], new Set(), () => Math.random().toString());
+    const plan = planSend(
+      [file, file],
+      [{ id: 'tm', parent_id: null, name: 'SAP TM' }],
+      new Set(),
+      () => Math.random().toString(),
+    );
     expect(plan.notes).toHaveLength(2);
     expect(plan.skipped.map((s) => s.reason)).toEqual(['twice', 'twice']);
     expect(plan.newDecks.map((d) => d.path.join(' > '))).toEqual([
-      'SAP TM',
       'SAP TM > Technik',
       'SAP TM > Technik > BOPF',
       'SAP TM > Technik > ABAP',
@@ -190,17 +194,13 @@ describe('Lektion mit Text', () => {
   it('Sendeplan: neue Lektion, Notizen mit lesson_id', () => {
     const file = parseLessonFile(LESSON);
     let n = 0;
-    const plan = planSend([file], [], new Set(), () => `id${++n}`);
-    expect(plan.newDecks.map((deck) => deck.path.join(' > '))).toEqual([
-      'SAP TM',
-      'SAP TM > Prozess',
-      'SAP TM > Prozess > P001',
-    ]);
-    expect(plan.newDecks[2]).toMatchObject({ id: 'id3', parent_id: 'id2', name: 'P001 Auftrag bis Abrechnung' });
-    expect(plan.lessons).toEqual([{ id: 'id4', isNew: true, deckId: 'id3', info: file.info }]);
-    expect(plan.notes.map((note) => note.lessonId)).toEqual(['id4', 'id4']);
+    const plan = planSend([file], [{ id: 'tm', parent_id: null, name: 'SAP TM' }], new Set(), () => `id${++n}`);
+    expect(plan.newDecks.map((deck) => deck.path.join(' > '))).toEqual(['SAP TM > Prozess', 'SAP TM > Prozess > P001']);
+    expect(plan.newDecks[1]).toMatchObject({ id: 'id2', parent_id: 'id1', name: 'P001 Auftrag bis Abrechnung' });
+    expect(plan.lessons).toEqual([{ id: 'id3', isNew: true, deckId: 'id2', info: file.info }]);
+    expect(plan.notes.map((note) => note.lessonId)).toEqual(['id3', 'id3']);
     // cards in the area of the lesson go to its section
-    expect(plan.notes.map((note) => note.deckId)).toEqual(['id3', 'id3']);
+    expect(plan.notes.map((note) => note.deckId)).toEqual(['id2', 'id2']);
   });
 
   it('Sendeplan in der Bibliothek: Pfad beginnt am Buch, neuer Abschnitt mit Ebene', () => {
@@ -272,7 +272,11 @@ describe('Lektion mit Text', () => {
       position: 20261203,
     });
     let n = 0;
-    const plan = planSend([file], [], new Set(), () => `id${++n}`);
+    const decks = [
+      { id: 'daily', parent_id: null, name: 'Tageslektionen' },
+      { id: 'cc', parent_id: null, name: 'Claude Code' },
+    ];
+    const plan = planSend([file], decks, new Set(), () => `id${++n}`);
     const lessonId = plan.lessons[0].id;
     expect(plan.notes.map((note) => note.lessonId)).toEqual([lessonId, lessonId]);
     const deckPath = (id: string) => plan.newDecks.find((deck) => deck.id === id)?.path.join(' > ');
@@ -300,9 +304,22 @@ Text`;
   });
 
   it('Datei ohne Lektionstext: Notizen ohne Lektion', () => {
-    const plan = planSend([parseLessonFile(FILE)], [], new Set(), () => Math.random().toString());
+    const plan = planSend(
+      [parseLessonFile(FILE)],
+      [{ id: 'tm', parent_id: null, name: 'SAP TM' }],
+      new Set(),
+      () => Math.random().toString(),
+    );
     expect(plan.lessons).toEqual([]);
     expect(plan.notes.every((note) => note.lessonId === null)).toBe(true);
+  });
+
+  it('unbekannter erster Name in "Bereich:": Abbruch mit Meldung, kein neuer Bereich', () => {
+    const file = parseLessonFile(LESSON.replace('bereich: SAP TM > Prozess', 'bereich: SAP FI > Prozess'));
+    const decks = [{ id: 'tm', parent_id: null, name: 'SAP TM' }];
+    expect(() => planSend([file], decks, new Set(), () => 'neu')).toThrow(
+      /Unbekannter Bereich: "SAP FI" \(P001 Auftrag bis Abrechnung\)/,
+    );
   });
 });
 
@@ -367,11 +384,18 @@ describe('Vokabeldatei', () => {
   it('Plan: Duplikate nur unter Vokabeln derselben Sprache, ohne Artikel', () => {
     const file = parseLessonFile(VOCABULARY);
     let n = 0;
-    const plan = planSend([file], [], new Set(['geben']), () => `id${++n}`, [], new Set(['de|geben']));
+    const plan = planSend(
+      [file],
+      [{ id: 'de', parent_id: null, name: 'Deutsch' }],
+      new Set(['geben']),
+      () => `id${++n}`,
+      [],
+      new Set(['de|geben']),
+    );
     expect(plan.notes.map((note) => note.card.question)).toEqual(['die Bank']);
     expect(plan.notes[0]).toMatchObject({ kind: 'vocabulary', lang: 'de', dedupeKey: 'bank' });
     expect(plan.skipped.map((entry) => entry.reason)).toEqual(['twice', 'exists']);
-    expect(plan.newDecks.map((deck) => deck.name)).toEqual(['Deutsch', 'Wortschatz B2-C2', 'Wirtschaft', 'Bankwesen']);
+    expect(plan.newDecks.map((deck) => deck.name)).toEqual(['Wortschatz B2-C2', 'Wirtschaft', 'Bankwesen']);
   });
 
   it('subtreeIds: Deck mit allen Unterdecks', () => {

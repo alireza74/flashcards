@@ -10,6 +10,8 @@ import { listChildDecks } from '../data/decks';
 import { createNote, type Level } from '../data/notes';
 import { SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
 import { createMigratedTestDb, type TestDb } from '../test-helpers/node-local-db';
+import { lessonRow } from '../test-helpers/rows';
+import { saveRow } from '../sync/local-write';
 import { pickTestCards, recordTestAnswer, relearnCards, shuffle, undoTestAnswer } from './test-mode';
 
 const NOW = new Date(2026, 10, 27, 12, 0, 0).getTime();
@@ -130,5 +132,44 @@ describe('Testmodus - Antworten', () => {
       [card.id],
     );
     expect(log).toEqual({ is_test: 0, rating: 1 });
+  });
+
+  it('neue Karten bleiben neu (kein Tageslimit verbraucht), nur gelernte bekommen "Nochmal"', async () => {
+    const { ctx, vocabularyId } = await setup();
+    await words(ctx, vocabularyId, 2);
+    const cards = await pickTestCards(ctx.db, {
+      deckId: vocabularyId,
+      count: null,
+      scope: 'all',
+      level: null,
+      direction: 'forward',
+    });
+    const [fresh, learned] = cards;
+    await ctx.db.runAsync(
+      'UPDATE cards SET state = 2, scheduled_days = 30, stability = 30, stability_fast = 30, difficulty = 5, reps = 4, last_review_at = ?, due_at = ? WHERE id = ?',
+      [NOW - 30 * 86_400_000, NOW + 5 * 86_400_000, learned.id],
+    );
+    const before = await cardRow(ctx, fresh.id);
+    expect(await relearnCards(ctx, [fresh.id, learned.id])).toBe(1);
+    expect(await cardRow(ctx, fresh.id)).toEqual(before);
+    const logs = await ctx.db.getAllAsync<{ card_id: string }>('SELECT card_id FROM review_logs WHERE is_test = 0', []);
+    expect(logs.map((l) => l.card_id)).toEqual([learned.id]);
+  });
+
+  it('Karten ungelesener Lektionen kommen nicht in den Test', async () => {
+    const { ctx, vocabularyId } = await setup();
+    await words(ctx, vocabularyId, 3);
+    const note = await ctx.db.getFirstAsync<{ id: string }>('SELECT id FROM notes ORDER BY id LIMIT 1', []);
+    await saveRow(ctx.db, 'lessons', lessonRow('lesson-1', ctx.organizationId, vocabularyId), NOW);
+    await ctx.db.runAsync("UPDATE notes SET lesson_id = 'lesson-1' WHERE id = ?", [note!.id]);
+    const picked = await pickTestCards(ctx.db, {
+      deckId: vocabularyId,
+      count: null,
+      scope: 'all',
+      level: null,
+      direction: 'cards',
+    });
+    expect(picked).toHaveLength(2);
+    expect(picked.some((c) => c.note_id === note!.id)).toBe(false);
   });
 });

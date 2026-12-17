@@ -4,6 +4,8 @@
 // Library user interface (building block 4): desk, outline with progress, switches, book settings, desk order.
 // Also: counts and lessons of one shelf (separate studying per shelf).
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
 import { loadStudyCards } from '../study/queue';
 import { saveRow } from '../sync/local-write';
@@ -17,6 +19,7 @@ import {
   bookmarkOf,
   bookProgress,
   bookStateOf,
+  clampRetention,
   foldFinished,
   getBookSettings,
   groupOutline,
@@ -24,10 +27,15 @@ import {
   levelFilterText,
   listDesk,
   nextLessonOf,
+  parseSteps,
+  RETENTION_MAX,
+  RETENTION_MIN,
   setBookSettings,
+  stepsText,
   unsortedTopDecks,
 } from './bookshelf';
-import { loadDeskOrder, parseDeskOrder, saveDeskOrder } from './desk-order';
+import { DEVICE_NEW_TOTAL_LIMIT_KEY, loadDeviceNewTotalLimit, parseNewTotalLimit } from './new-total-limit';
+import { DEVICE_DESK_ORDER_KEY, loadDeviceDeskOrder, parseDeskOrder } from './desk-order';
 import { getPensum } from './pensum';
 import { createNote } from './notes';
 import { getTodayCounts } from './stats';
@@ -248,8 +256,21 @@ describe('Bibliothek Oberflaeche', () => {
       reviewsPerDay: 200,
       newCardOrder: 'sequential',
       levelFilter: null,
+      retentionPercent: 90,
+      learningSteps: '1m 10m',
+      relearningSteps: '10m',
+      buttonCount: 3,
     });
-    await setBookSettings(ctx, words, { newPerDay: 5, reviewsPerDay: 200, newCardOrder: 'mixed', levelFilter: ['C1', 'B2'] });
+    await setBookSettings(ctx, words, {
+      newPerDay: 5,
+      reviewsPerDay: 200,
+      newCardOrder: 'mixed',
+      levelFilter: ['C1', 'B2'],
+      retentionPercent: 120,
+      learningSteps: '5m, 1h',
+      relearningSteps: '15m',
+      buttonCount: 4,
+    });
     const changed = (await getDeck(ctx.db, words))!;
     expect(changed.config_id).not.toBe(configId);
     expect(await getBookSettings(ctx.db, changed)).toEqual({
@@ -257,7 +278,19 @@ describe('Bibliothek Oberflaeche', () => {
       reviewsPerDay: 200,
       newCardOrder: 'mixed',
       levelFilter: ['B2', 'C1'],
+      retentionPercent: 99,
+      learningSteps: '5m 1h',
+      relearningSteps: '15m',
+      buttonCount: 4,
     });
+    const stored = await ctx.db.getFirstAsync<{ desired_retention: number; learning_steps: string; answer_buttons: number }>(
+      'SELECT desired_retention, learning_steps, answer_buttons FROM deck_configs WHERE id = ?',
+      [changed.config_id],
+    );
+    expect(stored).toEqual({ desired_retention: 0.99, learning_steps: '["5m","1h"]', answer_buttons: 4 });
+    await expect(
+      setBookSettings(ctx, words, { ...(await getBookSettings(ctx.db, changed)), learningSteps: '10x' }),
+    ).rejects.toThrow('invalid learning steps');
     // the other book keeps the shared config
     expect((await getBookSettings(ctx.db, (await getDeck(ctx.db, phrases))!)).newPerDay).toBe(20);
     expect((await getPensum(ctx.db, words))[0].newPerDay).toBe(5);
@@ -265,10 +298,32 @@ describe('Bibliothek Oberflaeche', () => {
     expect(levelFilterText([])).toBe('[]');
   });
 
-  it('Schreibtisch-Reihenfolge je Geraet, Standard nacheinander', async () => {
-    expect(await loadDeskOrder()).toBe('sequential');
-    await saveDeskOrder('alternate');
-    expect(await loadDeskOrder()).toBe('alternate');
+  it('Lernschritte: Einheiten m, h, d; ungueltig = null', () => {
+    expect(parseSteps('1m 10m')).toEqual(['1m', '10m']);
+    expect(parseSteps(' 30m,2h ; 1d ')).toEqual(['30m', '2h', '1d']);
+    expect(parseSteps('')).toBeNull();
+    expect(parseSteps('10')).toBeNull();
+    expect(parseSteps('0m')).toBeNull();
+    expect(parseSteps('1.5m')).toBeNull();
+    expect(stepsText('["1m","10m"]')).toBe('1m 10m');
+    expect(stepsText('kaputt')).toBe('');
+    expect(clampRetention(50)).toBe(RETENTION_MIN);
+    expect(clampRetention(100)).toBe(RETENTION_MAX);
+  });
+
+  it('Gesamtlimit neuer Karten, frueherer Geraetewert, Standard 0 = keins', async () => {
+    expect(await loadDeviceNewTotalLimit()).toBe(0);
+    await AsyncStorage.setItem(DEVICE_NEW_TOTAL_LIMIT_KEY, '30');
+    expect(await loadDeviceNewTotalLimit()).toBe(30);
+    expect(parseNewTotalLimit('abc')).toBe(0);
+    expect(parseNewTotalLimit('-4')).toBe(0);
+    expect(parseNewTotalLimit('12.4')).toBe(12);
+  });
+
+  it('Schreibtisch-Reihenfolge, frueherer Geraetewert, Standard nacheinander', async () => {
+    expect(await loadDeviceDeskOrder()).toBe('sequential');
+    await AsyncStorage.setItem(DEVICE_DESK_ORDER_KEY, 'alternate');
+    expect(await loadDeviceDeskOrder()).toBe('alternate');
     expect(parseDeskOrder('unknown')).toBe('sequential');
   });
 });

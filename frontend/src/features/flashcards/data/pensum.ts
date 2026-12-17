@@ -175,7 +175,17 @@ export async function setDeckLimits(ctx: DataContext, deckId: string, limits: Li
 }
 
 export type DeckConfigValues = Partial<
-  Pick<LocalRow, 'new_per_day' | 'reviews_per_day' | 'new_card_order' | 'level_filter'>
+  Pick<
+    LocalRow,
+    | 'new_per_day'
+    | 'reviews_per_day'
+    | 'new_card_order'
+    | 'level_filter'
+    | 'desired_retention'
+    | 'learning_steps'
+    | 'relearning_steps'
+    | 'answer_buttons'
+  >
 >;
 
 /** Change config values of a deck (with an own copy when the config is shared with other decks). */

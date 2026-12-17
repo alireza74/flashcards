@@ -4,10 +4,12 @@
 // - created_at steigt je Notiz um 1 ms: neue Karten kommen in der Reihenfolge der Anki-Datei dran.
 // - source = 'anki', external_guid = Anki-guid (erkennt einen zweiten Import derselben Notizen).
 
+import { syncArticleCards } from '../data/article-cards';
 import type { DataContext } from '../data/context';
 import { createDeck, type DeckKind } from '../data/decks';
-import type { Level } from '../data/notes';
+import { cardTemplateOrds, type Level } from '../data/notes';
 import type { SyncedTable } from '../db/schema';
+import { SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
 import { saveRows } from '../sync/local-write';
 import type { LocalRow } from '../sync/table-specs';
 import type { ImportPlan, PlannedNote } from './import-plan';
@@ -80,16 +82,10 @@ export async function runImport(
   }
   const { deckIds, created } = await ensureSubdecks(ctx, target, [...usedPaths.values()]);
 
+  // vocabulary article cards only for nouns: created after the notes (syncArticleCards)
   const templateOrds = new Map<string, number[]>();
   for (const noteTypeId of new Set(selected.map((note) => note.noteTypeId))) {
-    const rows = await ctx.db.getAllAsync<{ ord: number }>(
-      'SELECT ord FROM card_templates WHERE note_type_id = ? AND deleted_at IS NULL ORDER BY ord',
-      [noteTypeId],
-    );
-    templateOrds.set(
-      noteTypeId,
-      rows.map((row) => row.ord),
-    );
+    templateOrds.set(noteTypeId, await cardTemplateOrds(ctx.db, noteTypeId));
   }
 
   const start = ctx.now();
@@ -153,6 +149,11 @@ export async function runImport(
     });
     await saveRows(ctx.db, items, now);
     await onProgress?.(Math.min(offset + IMPORT_BATCH_NOTES, selected.length), selected.length);
+  }
+
+  if (selected.some((note) => note.noteTypeId === SYSTEM_NOTE_TYPE_IDS.vocabulary)) {
+    const articles = await syncArticleCards(ctx);
+    cards += articles.created + articles.restored;
   }
 
   return { notes: selected.length, cards, decksCreated: created };

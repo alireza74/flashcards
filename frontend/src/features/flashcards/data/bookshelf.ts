@@ -109,18 +109,28 @@ export type OutlineEntry = {
 type CardCountRow = { deck_id: string; total: number; learned: number; fresh: number };
 type LessonRow = { id: string; deck_id: string; title: string; read_at: number | null };
 
-/** Outline below rootId (depth first, sorted by position), with progress per entry. */
-export async function getOutline(db: LocalDb, rootId: string): Promise<OutlineEntry[]> {
-  const decks = await listAllDecks(db);
-  const counts = await db.getAllAsync<CardCountRow>(
-    `SELECT deck_id, count(*) AS total, coalesce(sum(state <> 0), 0) AS learned, coalesce(sum(state = 0), 0) AS fresh
-     FROM cards WHERE deleted_at IS NULL AND suspended = 0 GROUP BY deck_id`,
-    [],
-  );
-  const lessons = await db.getAllAsync<LessonRow>(
-    'SELECT id, deck_id, title, read_at FROM lessons WHERE deleted_at IS NULL',
-    [],
-  );
+/** What getOutline reads: all decks, card counts per deck, all lessons. */
+export type OutlineData = { decks: Deck[]; counts: CardCountRow[]; lessons: LessonRow[] };
+
+/**
+ * Reads the outline data once, for screens that build several outlines (desk: one per book, improvement 45).
+ * decks: the caller's list of all decks, when it already has it.
+ */
+export async function loadOutlineData(db: LocalDb, decks?: Deck[]): Promise<OutlineData> {
+  return {
+    decks: decks ?? (await listAllDecks(db)),
+    counts: await db.getAllAsync<CardCountRow>(
+      `SELECT deck_id, count(*) AS total, coalesce(sum(state <> 0), 0) AS learned, coalesce(sum(state = 0), 0) AS fresh
+       FROM cards WHERE deleted_at IS NULL AND suspended = 0 GROUP BY deck_id`,
+      [],
+    ),
+    lessons: await db.getAllAsync<LessonRow>('SELECT id, deck_id, title, read_at FROM lessons WHERE deleted_at IS NULL', []),
+  };
+}
+
+/** Outline below rootId (depth first, sorted by position), with progress per entry. data: from loadOutlineData. */
+export async function getOutline(db: LocalDb, rootId: string, data?: OutlineData): Promise<OutlineEntry[]> {
+  const { decks, counts, lessons } = data ?? (await loadOutlineData(db));
   return buildOutline(rootId, decks, counts, lessons);
 }
 
@@ -267,20 +277,62 @@ export type BookSettings = {
   newCardOrder: NewCardOrder;
   /** null = all levels */
   levelFilter: string[] | null;
+  // advanced (FSRS), apply to every card of the book (study/queue.ts effectiveConfigId)
+  /** desired retention in percent, RETENTION_MIN..RETENTION_MAX */
+  retentionPercent: number;
+  /** learning steps as typed, e.g. "1m 10m" (parseSteps) */
+  learningSteps: string;
+  relearningSteps: string;
+  /** 3 = Nochmal/Gewusst/Einfach, 4 = with Schwer (deck_configs.answer_buttons 2 / 4) */
+  buttonCount: 3 | 4;
 };
+
+/** Range of the desired retention: like Anki's deck options (0.70 to 0.99). */
+export const RETENTION_MIN = 70;
+export const RETENTION_MAX = 99;
 
 type ConfigRow = {
   new_per_day: number;
   reviews_per_day: number;
   new_card_order: string | null;
   level_filter: string | null;
+  desired_retention: number;
+  learning_steps: string;
+  relearning_steps: string;
+  answer_buttons: number;
 };
+
+/**
+ * Typed steps -> stored list, e.g. "1m 10m" -> ["1m", "10m"]; units m, h, d (as ts-fsrs).
+ * null if a step is invalid or none is given.
+ */
+export function parseSteps(text: string): string[] | null {
+  const steps = text.split(/[\s,;]+/).filter(Boolean);
+  if (steps.length === 0) return null;
+  return steps.every((step) => /^\d+[mhd]$/.test(step) && parseInt(step, 10) > 0) ? steps : null;
+}
+
+/** Stored list -> text for the input ("1m 10m"). */
+export function stepsText(stored: string | null | undefined): string {
+  try {
+    const steps: unknown = JSON.parse(stored ?? '');
+    if (Array.isArray(steps)) return steps.filter((step) => typeof step === 'string').join(' ');
+  } catch {
+    // fall through to empty
+  }
+  return '';
+}
+
+export function clampRetention(percent: number): number {
+  return Math.min(RETENTION_MAX, Math.max(RETENTION_MIN, Math.round(Number.isFinite(percent) ? percent : 90)));
+}
 
 export async function getBookSettings(db: LocalDb, book: Deck): Promise<BookSettings> {
   const config = book.config_id
     ? await db.getFirstAsync<ConfigRow>(
-        `SELECT new_per_day, reviews_per_day, new_card_order, level_filter FROM deck_configs
-         WHERE id = ? AND deleted_at IS NULL`,
+        `SELECT new_per_day, reviews_per_day, new_card_order, level_filter, desired_retention, learning_steps,
+                relearning_steps, answer_buttons
+         FROM deck_configs WHERE id = ? AND deleted_at IS NULL`,
         [book.config_id],
       )
     : null;
@@ -289,6 +341,10 @@ export async function getBookSettings(db: LocalDb, book: Deck): Promise<BookSett
     reviewsPerDay: config?.reviews_per_day ?? DEFAULT_CONFIG.reviews_per_day,
     newCardOrder: config?.new_card_order === 'mixed' ? 'mixed' : 'sequential',
     levelFilter: parseLevelFilter(config?.level_filter),
+    retentionPercent: Math.round((config?.desired_retention ?? DEFAULT_CONFIG.desired_retention) * 100),
+    learningSteps: stepsText(config?.learning_steps ?? DEFAULT_CONFIG.learning_steps),
+    relearningSteps: stepsText(config?.relearning_steps ?? DEFAULT_CONFIG.relearning_steps),
+    buttonCount: (config?.answer_buttons ?? DEFAULT_CONFIG.answer_buttons) === 4 ? 4 : 3,
   };
 }
 
@@ -312,9 +368,16 @@ export function levelFilterText(levels: string[] | null): string | null {
   return chosen.length === LEVELS.length ? null : JSON.stringify(chosen);
 }
 
-/** Saves the book settings (own config copy when shared, like the study load page). */
+/** Saves the book settings (own config copy when shared, like the study load page). Throws on invalid steps. */
 export async function setBookSettings(ctx: DataContext, bookId: string, settings: BookSettings): Promise<void> {
+  const learningSteps = parseSteps(settings.learningSteps);
+  const relearningSteps = parseSteps(settings.relearningSteps);
+  if (!learningSteps || !relearningSteps) throw new Error('invalid learning steps');
   await setDeckConfig(ctx, bookId, {
+    desired_retention: clampRetention(settings.retentionPercent) / 100,
+    learning_steps: JSON.stringify(learningSteps),
+    relearning_steps: JSON.stringify(relearningSteps),
+    answer_buttons: settings.buttonCount === 4 ? 4 : 2,
     new_per_day: Math.min(MAX_PER_DAY, Math.max(0, Math.round(settings.newPerDay))),
     reviews_per_day: Math.min(MAX_PER_DAY, Math.max(0, Math.round(settings.reviewsPerDay))),
     new_card_order: settings.newCardOrder,

@@ -16,6 +16,7 @@ export function deckRow(id: string, organizationId: string, name = 'Deck'): Loca
     tier: null,
     on_desk: 0,
     is_open: 1,
+    paused_at: null,
     created_at: null,
     updated_at: null,
     deleted_at: null,

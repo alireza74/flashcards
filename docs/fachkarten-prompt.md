@@ -34,6 +34,9 @@ Erstelle aus der Lektion dieser Sitzung Fachkarten für meine Karteikarten-App.
 | Ort im System | Wo pflegt man X (Customizing-Pfad / Tabelle)? | Pfad oder Tabelle |
 | Technik | Welche Tabelle / Klasse / Methode nimmt man für X? | Name |
 | Code | Was macht diese Zeile? / Was fehlt hier? (Lücke als `...`) | kurz |
+| Erklären (Zeile `Art: erklären`) | Erkläre in eigenen Worten, warum TM eine Freight Unit bildet. | Musterantwort, 3-5 Sätze |
+
+- Je Lektion ein bis zwei Erklärkarten zum Kern der Lektion (Zusammenhang, Warum), nicht zu Einzelfakten. Sie prüfen Verständnis statt Wiedererkennen; die App zeigt dazu den Hinweis, erst selbst zu erklären und dann ehrlich zu bewerten.
 
 ## Regeln für gute Karten
 
@@ -71,7 +74,7 @@ Erstelle aus der Lektion dieser Sitzung Fachkarten für meine Karteikarten-App.
 - **Bilder** (Lektionstext und Kartenfelder): eigene Zeile `![Bildunterschrift](bilder/name.png)`, Pfad relativ zur Lektionsdatei, Bilder in `lektionen/bilder/`. Erlaubt: png, jpg/jpeg, webp, höchstens 2 MB. **Nur eigene Screenshots** (z. B. aus U20) - keine Bilder aus dem Internet oder aus SAP-Dokumenten; Adressen (`https://...`) werden als Fehler gemeldet. Die Bildunterschrift ist auch der Text für Bildschirmleser - beschreibt, was zu sehen ist. `cards:send` lädt die Bilder in den privaten Speicher der Organisation hoch; in der App: Antippen = Vollbild mit Zoom.
 - **Prüfen vor dem Senden** (im Ordner `frontend`, ohne Anmeldung): `npm run cards:check -- ../lektionen/<datei>.md` - zeigt Lektion, Nummer, Zahl der Karten und Quizfragen, Bilder (Größe, Typ) und Probleme; Rückgabewert 1 bei Problemen.
 - **Tageslektion** (aus den Lernpunkten des Tages, Skill `tageslektion`): `nummer: D` + Datum `JJJJMMTT` (z. B. `D20261203`), `stufe` entfällt, `bereich: Tageslektionen`. Jede Karte darf mit `Bereich:` in ihrem eigenen Thema landen (z. B. `SAP GTT`, `SAP MDK > Regeln`); die Lektion schaltet trotzdem alle ihre Karten frei. Nur SAP-Themen, andere nur nach ausdrücklicher Freigabe (Liste im Skill `merken`). Vor dem Schreiben zeigt der Skill eine Auswahlliste (bis 20 Kandidaten, 10 empfohlen) und wartet auf die Freigabe; je gewähltem Punkt 2-3 Sätze und 1 Karte (höchstens 2).
-- Jede Karte beginnt mit `## Karte`. Felder: `Frage:`, `Antwort:`, `Erklärung:`, `Quelle:` - jeweils am Zeilenanfang, Inhalt in derselben Zeile oder in den Zeilen darunter. Erklärung darf fehlen.
+- Jede Karte beginnt mit `## Karte`. Felder: `Frage:`, `Antwort:`, `Erklärung:`, `Quelle:` - jeweils am Zeilenanfang, Inhalt in derselben Zeile oder in den Zeilen darunter. Erklärung darf fehlen. Erklärkarte: zusätzlich die Zeile `Art: erklären` (anderer Wert = Fehler beim Senden). Keine andere Zeile darf mit `Art:` beginnen.
 - Dateiname: `fachkarten-JJJJ-MM-TT-<kurzer-lektionsname>.md`.
 - Kannst du Dateien anlegen: lege die Datei in `C:\Users\alh\Documents\MY-APPS\flashcards\lektionen\` an. Sonst gib den ganzen Inhalt in EINEM Block aus, eingefasst mit vier Backticks (````), damit innere Codeblöcke erhalten bleiben.
 

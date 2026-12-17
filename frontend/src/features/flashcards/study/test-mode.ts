@@ -7,21 +7,33 @@
 //   Kartenauswahl beim Lernen, Tageslimits und Fortschrittsring zaehlen nur is_test = 0.
 // - Rueckgaengig: solange der Eintrag noch nicht gesendet ist (wie beim Lernen).
 // - "Nicht gewusste neu lernen": bewusst eine echte Antwort "Nochmal" (is_test = 0) - die Karten kommen
-//   dann wie vergessene Karten bald wieder.
+//   dann wie vergessene Karten bald wieder. Nur fuer schon gelernte Karten: eine neue Karte bliebe sonst als
+//   "heute neu gelernt" auf dem Tageslimit (Entscheidung 17.12.2026, Punkt 2 a); sie kommt regulaer als neue.
+// - Karten ungelesener Lektionen kommen nicht in den Test (study/lesson-lock.ts).
+// - Artikel-Karten der Vokabeln (Vorlage ord 2) kommen nicht in den Test: sie fragen den Artikel ab, das macht das
+//   Artikel-Spiel mit voller Bewertung (data/article-cards.ts).
+// - Fehlerheft (Punkt 26): optional nur Karten mit einer Antwort "Nochmal"/"nicht gewusst" (rating 1, aus Lernen,
+//   Test oder Spiel) seit Beginn des Lerntags bzw. der letzten 7 Lerntage.
 
 import type { BoxFilter } from '../data/card-browser';
 import { MATURE_DAYS } from '../data/stats';
 import type { Level } from '../data/notes';
 import type { LocalDb, SqlValue } from '../db/local-db-types';
+import { ARTICLE_TEMPLATE_ORD, SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
 import { writeTransaction } from '../db/transactions';
 import { saveRows } from '../sync/local-write';
 import { getDeckTreeIds } from '../data/decks';
 import type { DataContext } from '../data/context';
+import { unlockedCardSql } from './lesson-lock';
+import { startOfStudyDay } from './study-day';
 import { DEFAULT_CONFIG, loadStudyCardById, type DeckConfig, type StudyCard } from './queue';
 import { answerCard, schedulerConfigOf } from './review';
 
 export type TestScope = 'all' | 'learned' | BoxFilter;
 export type TestDirection = 'cards' | 'forward' | 'reverse';
+/** Fehlerheft: all cards, or only cards answered wrong today / in the last 7 study days. */
+export type MistakeWindow = 'all' | 'today' | 'week';
+export const MISTAKE_WINDOWS: MistakeWindow[] = ['all', 'today', 'week'];
 
 export type TestOptions = {
   deckId: string;
@@ -30,7 +42,17 @@ export type TestOptions = {
   scope: TestScope;
   level: Level | null;
   direction: TestDirection;
+  /** Missing = all */
+  mistakes?: MistakeWindow;
 };
+
+/** Start of the window: today = start of the study day, week = start of the study day 6 days earlier. */
+export function mistakesSince(window: MistakeWindow, now: number): number | null {
+  if (window === 'all') return null;
+  const start = new Date(startOfStudyDay(now));
+  if (window === 'week') start.setDate(start.getDate() - 6);
+  return start.getTime();
+}
 
 export type TestCard = { id: string; note_id: string; template_ord: number };
 
@@ -57,6 +79,7 @@ export async function pickTestCards(
   db: LocalDb,
   options: TestOptions,
   random: () => number = Math.random,
+  now: number = Date.now(),
 ): Promise<TestCard[]> {
   const deckIds = await getDeckTreeIds(db, options.deckId);
   if (deckIds.length === 0) return [];
@@ -65,13 +88,20 @@ export async function pickTestCards(
     'c.suspended = 0',
     'n.deleted_at IS NULL',
     `c.deck_id IN (${deckIds.map(() => '?').join(', ')})`,
+    unlockedCardSql('c'),
+    'NOT (n.note_type_id = ? AND c.template_ord = ?)',
   ];
-  const params: SqlValue[] = [...deckIds];
+  const params: SqlValue[] = [...deckIds, SYSTEM_NOTE_TYPE_IDS.vocabulary, ARTICLE_TEMPLATE_ORD];
   const scope = SCOPE_CONDITIONS[options.scope];
   if (scope) parts.push(scope);
   if (options.level) {
     parts.push('n.level = ?');
     params.push(options.level);
+  }
+  const since = mistakesSince(options.mistakes ?? 'all', now);
+  if (since !== null) {
+    parts.push('EXISTS (SELECT 1 FROM review_logs r WHERE r.card_id = c.id AND r.rating = 1 AND r.reviewed_at >= ?)');
+    params.push(since);
   }
   if (options.direction === 'forward') parts.push('c.template_ord = 0');
   if (options.direction === 'reverse') parts.push('c.template_ord = 1');
@@ -156,7 +186,10 @@ export async function undoTestAnswer(db: LocalDb, answer: TestAnswer): Promise<b
   });
 }
 
-/** "Nicht gewusste neu lernen": echte Antwort "Nochmal" je Karte (mit den Lernoptionen ihres Decks). */
+/**
+ * "Nicht gewusste neu lernen": echte Antwort "Nochmal" je schon gelernter Karte (Lernoptionen ihres Buches
+ * bzw. Decks). Neue Karten bleiben unveraendert. Liefert die Zahl der geaenderten Karten.
+ */
 export async function relearnCards(ctx: DataContext, cardIds: string[]): Promise<number> {
   const configs = new Map(
     (await ctx.db.getAllAsync<DeckConfig & { id: string }>('SELECT * FROM deck_configs', [])).map((c) => [c.id, c]),
@@ -164,7 +197,7 @@ export async function relearnCards(ctx: DataContext, cardIds: string[]): Promise
   let count = 0;
   for (const cardId of cardIds) {
     const card: StudyCard | null = await loadStudyCardById(ctx.db, cardId);
-    if (!card) continue;
+    if (!card || card.state === 0) continue;
     const config = (card.config_id && configs.get(card.config_id)) || null;
     await answerCard(ctx.db, {
       card,

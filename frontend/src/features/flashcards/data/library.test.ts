@@ -5,7 +5,7 @@
 // order of new cards, level filter, pensum per book.
 
 import { SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
-import { loadStudyCards } from '../study/queue';
+import { loadStudyCardById, loadStudyCards } from '../study/queue';
 import { createMigratedTestDb, type TestDb } from '../test-helpers/node-local-db';
 import type { DataContext } from './context';
 import { createConfig, createDeck, getDeckTreeIds, type DeckTier } from './decks';
@@ -218,5 +218,29 @@ describe('Bibliothek: Lernlogik', () => {
       bookAConfig,
     ]);
     expect((await getPensum(ctx.db, bookA))[0].waitingNew).toBe(2);
+  });
+});
+
+describe('Block 4: Gesamtlimit und Lernoptionen je Buch', () => {
+  it('Gesamtlimit neuer Karten ueber alle Buecher (0 = keins), auch fuer "neu heute"', async () => {
+    const { ctx, chapter1, bookB, chapterB } = await setup();
+    await ctx.db.runAsync('UPDATE decks SET on_desk = 1 WHERE id = ?', [bookB]);
+    await addCards(ctx, chapter1, 6, 'a');
+    await addCards(ctx, chapterB, 6, 'b');
+    expect(await study(ctx, null)).toHaveLength(10); // 5 + 5 per book
+    const all = (await ctx.db.getAllAsync<{ id: string }>('SELECT id FROM decks', [])).map((d) => d.id);
+    expect((await loadStudyCards(ctx.db, all, null, NOW, { newTotalLimit: 7 })).queue).toHaveLength(7);
+    // "neu heute" on the desk uses the same limit
+    expect((await getTodayCounts(ctx.db, NOW, undefined, 3)).newToday).toBe(3);
+  });
+
+  it('Karten in Kapiteln nutzen die Lernoptionen des Buches, auch mit eigener config_id', async () => {
+    const { ctx, chapter1, bookAConfig } = await setup();
+    const other = await createConfig(ctx, 'Alt');
+    await ctx.db.runAsync('UPDATE decks SET config_id = ? WHERE id = ?', [other, chapter1]);
+    await addCards(ctx, chapter1, 1, 'a');
+    const [card] = await study(ctx, chapter1);
+    expect(card.config_id).toBe(bookAConfig);
+    expect((await loadStudyCardById(ctx.db, card.id))!.config_id).toBe(bookAConfig);
   });
 });

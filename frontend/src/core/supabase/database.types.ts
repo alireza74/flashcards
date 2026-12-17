@@ -345,6 +345,7 @@ export type Database = {
           on_desk: boolean;
           organization_id: string;
           parent_id: string | null;
+          paused_at: string | null;
           position: number;
           server_updated_at: string;
           tier: string | null;
@@ -363,6 +364,7 @@ export type Database = {
           on_desk?: boolean;
           organization_id: string;
           parent_id?: string | null;
+          paused_at?: string | null;
           position?: number;
           server_updated_at?: string;
           tier?: string | null;
@@ -380,6 +382,7 @@ export type Database = {
           on_desk?: boolean;
           organization_id?: string;
           parent_id?: string | null;
+          paused_at?: string | null;
           position?: number;
           server_updated_at?: string;
           tier?: string | null;
@@ -985,6 +988,51 @@ export type Database = {
             foreignKeyName: "roles_organization_id_fkey";
             columns: ["organization_id"];
             isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      study_settings: {
+        Row: {
+          catch_up_until: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          desk_order: string;
+          id: string;
+          new_total_limit: number;
+          organization_id: string;
+          server_updated_at: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          catch_up_until?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          desk_order?: string;
+          id: string;
+          new_total_limit?: number;
+          organization_id: string;
+          server_updated_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          catch_up_until?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          desk_order?: string;
+          id?: string;
+          new_total_limit?: number;
+          organization_id?: string;
+          server_updated_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "study_settings_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: true;
             referencedRelation: "organizations";
             referencedColumns: ["id"];
           },

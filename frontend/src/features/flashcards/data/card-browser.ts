@@ -2,18 +2,24 @@
 //
 // Filter: Suchtext, Niveau, Kartei-Box-Fach. Das Fach ist eine Eigenschaft der KARTE; eine Notiz passt,
 // wenn mindestens eine ihrer Karten in dem Fach liegt (Vokabel = zwei Karten, je Richtung eine).
+// Zusaetzlich "Oft vergessen" (leech): mindestens eine Karte mit lapses >= 8; "Markiert": Notiz beim Lernen
+// markiert (Schlagwort, data/notes.ts MARKED_TAG).
 
 import type { LocalDb, SqlValue } from '../db/local-db-types';
+import { LEECH_SQL } from '../study/leech';
 import { richTextToPlain } from '../study/rich-text';
 import { saveRows } from '../sync/local-write';
 import type { LocalRow } from '../sync/table-specs';
 import type { DataContext } from './context';
 import { getDeckTreeIds } from './decks';
-import { getNoteTypeFields, type Level, type NoteTypeField } from './notes';
+import { getNoteTypeFields, MARKED_TAG, noteHasTagSql, type Level, type NoteTypeField } from './notes';
 import { MATURE_DAYS } from './stats';
 
 export type BoxFilter = 'new' | 'learning' | 'young' | 'mature';
 export const BOX_FILTERS: BoxFilter[] = ['new', 'learning', 'young', 'mature'];
+/** Card list filter: a box, "Oft vergessen" (leech, study/leech.ts) or "Markiert" (note tag). */
+export type BrowseBox = BoxFilter | 'leech' | 'marked';
+export const BROWSE_BOXES: BrowseBox[] = [...BOX_FILTERS, 'leech', 'marked'];
 export const NO_LEVEL = 'none';
 
 export type NoteFilter = {
@@ -21,7 +27,7 @@ export type NoteFilter = {
   search: string;
   /** null = alle, 'none' = ohne Niveau */
   level: Level | typeof NO_LEVEL | null;
-  box: BoxFilter | null;
+  box: BrowseBox | null;
 };
 
 export type BrowseItem = {
@@ -32,7 +38,8 @@ export type BrowseItem = {
   deckId: string;
 };
 
-const BOX_CONDITIONS: Record<BoxFilter, string> = {
+const BOX_CONDITIONS: Record<Exclude<BrowseBox, 'marked'>, string> = {
+  leech: LEECH_SQL,
   new: 'c.state = 0',
   learning: 'c.state IN (1, 3)',
   young: `c.state = 2 AND c.scheduled_days < ${MATURE_DAYS}`,
@@ -53,7 +60,8 @@ async function whereClause(db: LocalDb, filter: NoteFilter): Promise<{ sql: stri
     parts.push('n.level = ?');
     params.push(filter.level);
   }
-  if (filter.box) {
+  if (filter.box === 'marked') parts.push(noteHasTagSql(MARKED_TAG));
+  else if (filter.box) {
     parts.push(
       `EXISTS (SELECT 1 FROM cards c WHERE c.note_id = n.id AND c.deleted_at IS NULL AND ${BOX_CONDITIONS[filter.box]})`,
     );

@@ -36,6 +36,8 @@ export async function answerCard(
     now: number;
     durationMs: number;
     isTest?: boolean;
+    /** review_logs.source: null = learning, 'game:<id>' = a game that rates the card fully */
+    source?: string | null;
     config: SchedulerConfig;
     newId: () => string;
     organizationId: string;
@@ -62,6 +64,7 @@ export async function answerCard(
           reviewed_at: now,
           duration_ms: Math.max(0, Math.min(Math.round(params.durationMs), 86_400_000)),
           is_test: params.isTest ? 1 : 0,
+          source: params.source ?? null,
           created_at: null,
         },
       },

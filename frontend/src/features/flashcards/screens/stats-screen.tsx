@@ -20,8 +20,9 @@ import { LevelBars } from '../components/level-bars';
 import { ProgressRing } from '../components/progress-ring';
 import { listDesk, unsortedTopDecks } from '../data/bookshelf';
 import { getDeckTreeIds, listAllDecks } from '../data/decks';
-import { getStatistics, type Statistics, type WeekDay } from '../data/statistics';
+import { BELOW_TARGET_POINTS, getStatistics, isBelowTarget, type Statistics, type WeekDay } from '../data/statistics';
 import { getDeckCounts, getTodayCounts, getTodayProgress } from '../data/stats';
+import { loadStudySettings } from '../data/study-settings';
 import { useLocalQuery } from '../data/use-local-data';
 
 const ALL = 'all';
@@ -39,7 +40,10 @@ export function StatsScreen() {
   });
   const stats = useLocalQuery(['stats', scope], async (db) => {
     const now = Date.now();
-    const counts = deckId ? await getDeckCounts(db, deckId, now) : await getTodayCounts(db, now);
+    const newTotalLimit = (await loadStudySettings(db)).newTotalLimit;
+    const counts = deckId
+      ? await getDeckCounts(db, deckId, now, newTotalLimit)
+      : await getTodayCounts(db, now, undefined, newTotalLimit);
     const progress = await getTodayProgress(
       db,
       now,
@@ -72,7 +76,14 @@ export function StatsScreen() {
         {scopeOptions.length > 1 ? <ChipSelect value={scope} onChange={setScope} options={scopeOptions} /> : null}
         {stats.isPending ? <LoadingState /> : null}
         {stats.isError ? <ErrorState message={t('common.error')} onRetry={() => void stats.refetch()} /> : null}
-        {stats.data ? <StatsBody stats={stats.data} formatDate={formatDate} locale={locale} /> : null}
+        {stats.data ? (
+          <StatsBody
+            stats={stats.data}
+            formatDate={formatDate}
+            locale={locale}
+            targetHint={deckId !== null && isBelowTarget(stats.data.retention)}
+          />
+        ) : null}
       </ScrollView>
     </Screen>
   );
@@ -82,10 +93,13 @@ function StatsBody({
   stats,
   formatDate,
   locale,
+  targetHint,
 }: {
   stats: Statistics;
   formatDate: (dayStart: number) => string;
   locale: string;
+  /** a book (or area) is selected and its hit rate is clearly below the target (improvement 31) */
+  targetHint: boolean;
 }) {
   const { t } = useTranslation();
   const palette = usePalette();
@@ -154,6 +168,15 @@ function StatsBody({
           <Tile value={percent(stats.retention.target)} label={t('flashcards.stats.target')} />
           <Tile value={percent(stats.test.ratio)} label={t('flashcards.stats.tests', { count: stats.test.answers })} />
         </View>
+        {targetHint ? (
+          <AppText variant="caption" tone="secondary">
+            {t('flashcards.stats.belowTarget', {
+              ratio: Math.round((stats.retention.ratio ?? 0) * 100),
+              target: Math.round(stats.retention.target * 100),
+              points: BELOW_TARGET_POINTS,
+            })}
+          </AppText>
+        ) : null}
       </Card>
     </>
   );

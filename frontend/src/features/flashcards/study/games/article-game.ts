@@ -1,4 +1,6 @@
-// Game "Artikel": the noun without its article ("Pest"), buttons der / die / das.
+// Game "Artikel": the noun without its article ("Pest"), buttons der / die / das. Asks and rates the note's own
+// card "Artikel" (template ord 2, data/article-cards.ts): der/die/das is the whole answer space, so the game rates
+// it fully (right = Gut, wrong = Nochmal). The card exists only for notes that fit the rule below.
 //
 // Reads the structured fields of the note (study/vocabulary-fields.ts). Old notes without them (everything in
 // "word" and "meaning") are split on the fly with the same rule as the conversion
@@ -10,6 +12,7 @@
 // - notes with several articles ("der/die Angestellte"; decision Alireza 10.12.2026),
 // - nouns that appear with more than one article among all vocabulary notes ("der See" / "die See").
 
+import { ARTICLE_TEMPLATE_ORD } from '../../db/system-note-types';
 import { convertLegacyVocabulary } from '../vocabulary-convert';
 import { parseArticles, PLURAL_ONLY } from '../vocabulary-fields';
 import type { Fields, Game, GameNote, GameQuestion } from './game';
@@ -77,6 +80,8 @@ export function articleQuestion(note: GameNote, ambiguous: Set<string>): GameQue
 
 export const articleGame: Game = {
   id: 'articles',
+  templateOrd: ARTICLE_TEMPLATE_ORD,
+  rating: 'full',
   questions(notes, allVocabulary) {
     const ambiguous = ambiguousNouns(allVocabulary);
     return notes.map((note) => articleQuestion(note, ambiguous)).filter((q): q is GameQuestion => q !== null);

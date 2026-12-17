@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/core/auth/auth-provider';
+import { reportError } from '@/core/monitoring/error-sink';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 import { ChipSelect } from '@/shared/ui/chip-select';
@@ -203,7 +204,7 @@ export function GameScreen() {
           <AppText variant="label">{t('flashcards.games.matching', { count: matching.data })}</AppText>
         ) : null}
         <AppText variant="caption" tone="secondary">
-          {t('flashcards.games.effect')}
+          {t(`flashcards.games.${gameId}.effect`)}
         </AppText>
         {phase.message ? <FormMessage tone="info" text={phase.message} /> : null}
       </ScrollView>
@@ -245,11 +246,12 @@ function GameRun({
     setMessage(null);
     const right = option === current.correct;
     const wait = new Promise((resolve) => setTimeout(resolve, right ? RIGHT_DELAY_MS : WRONG_DELAY_MS));
-    let answer: GameAnswer = { question: current, chosen: option, right };
+    let answer: GameAnswer = { question: current, chosen: option, right, relearned: false };
     try {
-      const [saved] = await Promise.all([recordGameAnswer(ctx, gameId, current, option, Date.now() - shownAt), wait]);
+      const [saved] = await Promise.all([recordGameAnswer(ctx, getGame(gameId), current, option, Date.now() - shownAt), wait]);
       answer = saved;
-    } catch {
+    } catch (error) {
+      reportError(error, { context: { source: 'flashcards game answer' } });
       await wait;
       if (mounted.current) setMessage(t('common.error'));
     }
@@ -353,6 +355,7 @@ function GameResult({
   const boxColors = useBoxColors();
   const right = answers.filter((a) => a.right).length;
   const wrong = answers.filter((a) => !a.right);
+  const relearnedCount = wrong.filter((a) => a.relearned).length;
   const percent = answers.length ? Math.round((right / answers.length) * 100) : 0;
   const score = t('flashcards.games.score', {
     right,
@@ -384,9 +387,11 @@ function GameResult({
         {wrong.length > 0 ? (
           <View style={styles.wrongList}>
             <AppText variant="heading">{t('flashcards.games.wrongTitle')}</AppText>
-            <AppText variant="caption" tone="secondary">
-              {t('flashcards.games.wrongToLearning', { count: wrong.length })}
-            </AppText>
+            {relearnedCount > 0 ? (
+              <AppText variant="caption" tone="secondary">
+                {t('flashcards.games.wrongToLearning', { count: relearnedCount })}
+              </AppText>
+            ) : null}
             {wrong.map((answer) => (
               <View key={answer.question.cardId} style={[styles.wrongRow, { borderColor: palette.border }]}>
                 <AppText variant="label">{answer.question.solution}</AppText>

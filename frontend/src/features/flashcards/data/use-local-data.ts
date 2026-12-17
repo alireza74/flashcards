@@ -2,10 +2,13 @@
 // - Lesen: useLocalQuery - Cache-Schluessel beginnt mit ['local', userId], damit nie Daten zweier Nutzer
 //   vermischt werden und alles auf einmal neu geladen werden kann.
 // - Schreiben: useLocalMutation - danach wird ['local', userId] neu geladen und ein Abgleich angestossen.
+//   Only queries of the focused screen refetch right away (subscribed = focused, improvement 13); hidden screens
+//   (other tabs, screens below in the stack) are only marked stale and refetch when focused again.
 // - Nach einem Abgleich, der lokal etwas geaendert hat, laedt SyncTriggers ['local', userId] ebenfalls neu.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
+import { useIsFocused } from 'expo-router';
 
 import { useAuth } from '@/core/auth/auth-provider';
 
@@ -22,9 +25,13 @@ export function localQueryKey(userId: string | undefined, ...parts: unknown[]) {
 export function useLocalQuery<T>(parts: unknown[], read: (db: LocalDb) => Promise<T>, enabled = true) {
   const { session } = useAuth();
   const userId = session?.user.id;
+  // Hidden screens do not observe the cache: an invalidation only marks their queries stale, and they
+  // refetch when the screen is focused again (stale query + new subscriber = refetch on mount).
+  const focused = useIsFocused();
   return useQuery({
     queryKey: localQueryKey(userId, ...parts),
     enabled: enabled && userId !== undefined,
+    subscribed: focused,
     queryFn: async () => {
       const db = await getLocalDb(userId!);
       return withStage(`read ${String(parts[0])}`, () => read(db));

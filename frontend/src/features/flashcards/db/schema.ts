@@ -51,7 +51,7 @@ function systemNoteTypeSql(migration: number): string {
       }
     }
     for (const template of type.templates) {
-      if (type.migration === migration) {
+      if ((template.migration ?? type.migration) === migration) {
         const old = template.changed && template.changed.migration > migration ? template.changed : null;
         rows.push(
           `${insert} card_templates (id, organization_id, note_type_id, ord, name, front_template, back_template,
@@ -334,6 +334,37 @@ const MIGRATION_9 = systemNoteTypeSql(9);
 // the vocabulary card shows them. Server migration 20261210110000_vocabulary_extra_fields.sql.
 const MIGRATION_10 = systemNoteTypeSql(10);
 
+// Migration 11 (17.12.2026): index for "learned today" queries without a card (study/queue.ts, data/statistics.ts,
+// data/stats.ts filter on reviewed_at only). Device only, the server does not need it for sync.
+const MIGRATION_11 = `
+CREATE INDEX IF NOT EXISTS review_logs_reviewed_idx ON review_logs (reviewed_at);
+`;
+
+// Migration 12 (17.12.2026): start of a pause (improvement 18). Set when a book/chapter/section is paused, cleared
+// when it is resumed; the desk counts "x overdue since the pause" from it. Server migration
+// 20261217090000_deck_paused_at.sql.
+const MIGRATION_12 = `
+ALTER TABLE decks ADD COLUMN paused_at INTEGER;
+`;
+
+// Migration 13 (17.12.2026): vocabulary template "Artikel" (improvement 14). Cards are created by the app only for
+// fitting nouns (data/article-cards.ts), also for existing notes. Server migration
+// 20261217100000_vocabulary_article_template.sql.
+const MIGRATION_13 = systemNoteTypeSql(13);
+
+// Migration 14 (17.12.2026): learning settings synced between devices (improvements 44 and 30), one row per
+// organization (id = organization_id; data/study-settings.ts). Server migration 20261217110000_study_settings.sql.
+const MIGRATION_14 = `
+CREATE TABLE study_settings (
+  id              TEXT PRIMARY KEY NOT NULL,
+  organization_id TEXT NOT NULL,
+  desk_order      TEXT NOT NULL DEFAULT 'sequential' CHECK (desk_order IN ('sequential', 'alternate')),
+  new_total_limit INTEGER NOT NULL DEFAULT 0,
+  catch_up_until  INTEGER,
+  ${SYNC_COLUMNS}
+);
+`;
+
 /** Migrationen in Reihenfolge; Index + 1 = Versionsnummer in PRAGMA user_version. */
 export const LOCAL_DB_MIGRATIONS: readonly string[] = [
   MIGRATION_1,
@@ -346,6 +377,10 @@ export const LOCAL_DB_MIGRATIONS: readonly string[] = [
   MIGRATION_8,
   MIGRATION_9,
   MIGRATION_10,
+  MIGRATION_11,
+  MIGRATION_12,
+  MIGRATION_13,
+  MIGRATION_14,
 ];
 
 /** Versionsnummern der Migrationen, die mit ausgeschalteten Fremdschluesseln laufen (Tabelle neu anlegen). */
@@ -362,6 +397,7 @@ export const SYNCED_TABLES = [
   'notes',
   'cards',
   'review_logs',
+  'study_settings',
 ] as const;
 
 export type SyncedTable = (typeof SYNCED_TABLES)[number];

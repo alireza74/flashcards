@@ -14,6 +14,7 @@
 //   ...                         alles zwischen Kopf und der ersten "## Karte"
 //   ## Karte                    je Karte; Felder Bereich (optional), Frage, Antwort, Erklaerung, Quelle
 //   Frage: ...                  Inhalt in derselben Zeile und/oder den Zeilen darunter
+//   Art: erklaeren              optional: Erklaerkarte (Schlagwort "erklaeren", Punkt 29); sonst normale Fachkarte
 // Feldnamen und "## Karte" in Codebloecken zaehlen nicht (```...```).
 // Ohne Lektionstext: nur Karten, wie vor dem Baustein "Lektionen".
 // Vokabeldatei (Kopf "art: vokabel", optional "sprache: de"; "lektion" entfaellt): je Karte Wort, Niveau,
@@ -36,7 +37,7 @@ export type LessonCard = {
   source: string;
   /** Niveau A1-C2 (only vocabulary files), null = none */
   level: string | null;
-  /** Schlagwoerter (only vocabulary files), without spaces */
+  /** Schlagwoerter without spaces: vocabulary files; knowledge files only "erklaeren" (line "Art: erklaeren") */
   tags: string[];
   /**
    * Vocabulary card in the new format: note fields (article, word, word_class, sense1_translation, ...);
@@ -81,7 +82,10 @@ export type LessonFile = {
 };
 
 const CARD_START = /^##\s*Karte\b/i;
-const FIELD = /^(Bereich|Frage|Antwort|Erkl(?:ä|ae)rung|Quelle)\s*:\s?(.*)$/i;
+const FIELD = /^(Bereich|Frage|Antwort|Erkl(?:ä|ae)rung|Quelle|Art)\s*:\s?(.*)$/i;
+// "Art" of a knowledge card: only explain cards (tag EXPLAIN_TAG in data/notes.ts)
+const EXPLAIN_KIND = /^erkl(?:ä|ae)ren$/i;
+const EXPLAIN_TAG = 'erklaeren';
 // Vocabulary files (art: vokabel): Wort -> question, Bedeutung -> answer, Beispiel -> explanation
 const VOCABULARY_FIELD =
   /^(Bereich|Artikel|Wort|Wortart|Plural|Formen|Rektion|Stil|Synonyme|Merkhilfe|Niveau|Bedeutung|Beispiel|Schlagw(?:ö|oe)rter)\s*:\s?(.*)$/i;
@@ -103,12 +107,13 @@ function isRealDate(year: number, month: number, day: number): boolean {
 const END_OF_CARDS = /^\*\*(Nicht aufgenommen|Anzahl)/i;
 
 // new vocabulary labels keep their lowercase label as name ('artikel', 'wortart', ...)
-type FieldName = 'area' | 'question' | 'answer' | 'explanation' | 'source' | 'level' | 'tags' | string;
+type FieldName = 'area' | 'question' | 'answer' | 'explanation' | 'source' | 'level' | 'tags' | 'kind' | string;
 
 function fieldName(label: string): FieldName {
   const lower = label.toLowerCase();
   if (NEW_FORMAT_LABELS.includes(lower)) return lower;
   if (lower === 'bereich') return 'area';
+  if (lower === 'art') return 'kind';
   if (lower === 'wort') return 'question';
   if (lower === 'bedeutung') return 'answer';
   if (lower === 'beispiel') return 'explanation';
@@ -217,13 +222,20 @@ export function parseLessonFile(text: string): LessonFile {
       explanation: get('explanation'),
       source: get('source'),
       level: get('level').toUpperCase() || null,
-      tags: get('tags')
-        .split(',')
-        .map((tag) => tag.trim().replace(/\s+/g, '_'))
-        .filter((tag) => tag !== ''),
+      tags: vocabulary
+        ? get('tags')
+            .split(',')
+            .map((tag) => tag.trim().replace(/\s+/g, '_'))
+            .filter((tag) => tag !== '')
+        : EXPLAIN_KIND.test(get('kind'))
+          ? [EXPLAIN_TAG]
+          : [],
       vocabularyFields,
       areaText: areaText || null,
     };
+    const kindText = get('kind');
+    if (kindText && !vocabulary && !EXPLAIN_KIND.test(kindText))
+      problems.push(`Karte Zeile ${current.line}: Art "${kindText}" ungueltig (nur erklaeren)`);
     if (!card.question) problems.push(`Karte Zeile ${card.line}: ${questionLabel} fehlt`);
     if (vocabularyFields) {
       const hasTranslation = Array.from({ length: MAX_SENSES }, (_, i) => vocabularyFields![senseKey(i + 1, 'translation')]);
@@ -467,17 +479,39 @@ export function planSend(
     return created.id;
   };
 
-  // Bereich nach Pfad suchen (Name ohne Gross/Klein), fehlende Stufen anlegen. The first name is looked for
-  // on the top level, then on the library levels (START_ORDER); only if nothing matches it becomes a new area.
+  // The first name of an area path is looked for on the top level, then on the library levels (START_ORDER).
+  const findStart = (name: string) =>
+    START_ORDER.map((tier) =>
+      decks.find((deck) => sameName(deck, name) && (tier === null ? deck.parent_id === null : deck.tier === tier)),
+    ).find((deck) => deck !== undefined);
+
+  // An unknown first name would become a new area outside the library (e.g. a typo like "SAP FI"):
+  // stop before anything is planned and name all unknown areas with their lesson.
+  const unknownAreas = new Map<string, Set<string>>();
+  for (const file of files) {
+    const paths = [file.info?.areaPath ?? [], ...file.cards.map((card) => card.areaPath)];
+    for (const path of paths) {
+      if (path.length === 0 || findStart(path[0])) continue;
+      const lessons = unknownAreas.get(path[0]) ?? new Set<string>();
+      lessons.add(file.lesson);
+      unknownAreas.set(path[0], lessons);
+    }
+  }
+  if (unknownAreas.size > 0) {
+    const list = [...unknownAreas].map(([name, lessons]) => `"${name}" (${[...lessons].join(', ')})`).join('; ');
+    throw new Error(
+      `Unbekannter Bereich: ${list}. Der erste Name in "Bereich:" muss in der Bibliothek stehen ` +
+        '(Abteilung, Regal, Buch, Kapitel oder Abschnitt). Namen korrigieren oder erst in der App anlegen. ' +
+        'Nichts gesendet.',
+    );
+  }
+
+  // Bereich nach Pfad suchen (Name ohne Gross/Klein), fehlende Stufen unterhalb des ersten Namens anlegen.
   const deckFor = (path: string[]): string => {
     let parent: string | null = null;
     path.forEach((name, depth) => {
       const found =
-        depth === 0
-          ? START_ORDER.map((tier) =>
-              decks.find((deck) => sameName(deck, name) && (tier === null ? deck.parent_id === null : deck.tier === tier)),
-            ).find((deck) => deck !== undefined)
-          : decks.find((deck) => deck.parent_id === parent && sameName(deck, name));
+        depth === 0 ? findStart(name) : decks.find((deck) => deck.parent_id === parent && sameName(deck, name));
       parent = found ? found.id : addDeck(parent, name, path.slice(0, depth + 1));
     });
     return parent!;

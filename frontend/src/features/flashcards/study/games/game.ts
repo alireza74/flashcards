@@ -1,13 +1,19 @@
 // Games built from vocabulary cards (route /games?deck=<id>, screens/game-screen.tsx).
 //
+// Rule (improvement 14): a game changes only the card whose knowledge it asks.
 // Frame shared by every game:
-// - Selection: deck with subdecks, notes of type Vokabel, their card "Wort -> Bedeutung" (template ord 0),
+// - Selection: deck with subdecks, notes of type Vokabel, the card of the game's template (Game.templateOrd),
 //   optional scope (learned / box) and level, random order, requested count.
 // - Each game is a small rule (Game.questions): which notes fit, what is shown, the answer buttons and the
 //   correct answer. Notes that do not fit are skipped.
-// - Answers: like the test mode a review_logs entry with is_test = 1 (card unchanged) and source
-//   'game:<id>' (gameSource). A wrong answer is additionally a real answer "Nochmal" on that card
-//   (relearnCards), so it comes back soon when learning. Inside the game the card is not asked again.
+// - Answers, by Game.rating:
+//   - 'full': the game asks everything the card asks (article game, its own card "Artikel", data/article-cards.ts).
+//     A real answer like in learning: right = "Gut", wrong = "Nochmal" (is_test = 0, source 'game:<id>'); it counts
+//     as learning, also for new cards.
+//   - 'practice': like the test mode a review_logs entry with is_test = 1 (card unchanged) and source
+//     'game:<id>'. A wrong answer on an already learned card is additionally a real answer "Nochmal"
+//     (relearnCards); new cards stay new (no daily new limit used).
+//   Inside the game the card is not asked again. Cards of unread lessons are left out (study/lesson-lock.ts).
 // - History filter: cards of this game not played yet / played / last answer wrong (review_logs.source).
 
 import { getDeckTreeIds } from '../../data/decks';
@@ -15,6 +21,9 @@ import type { DataContext } from '../../data/context';
 import type { Level } from '../../data/notes';
 import type { LocalDb, SqlValue } from '../../db/local-db-types';
 import { SYSTEM_NOTE_TYPE_IDS } from '../../db/system-note-types';
+import { unlockedCardSql } from '../lesson-lock';
+import { DEFAULT_CONFIG, loadStudyCardById, type DeckConfig } from '../queue';
+import { answerCard, schedulerConfigOf } from '../review';
 import { recordTestAnswer, relearnCards, SCOPE_CONDITIONS, shuffle, type TestScope } from '../test-mode';
 import { articleGame } from './article-game';
 
@@ -22,7 +31,7 @@ export type GameId = 'articles';
 
 export type Fields = Record<string, string>;
 
-/** A vocabulary note offered to a game: its forward card and its fields. */
+/** A vocabulary note offered to a game: its card of the game's template and its fields. */
 export type GameNote = { cardId: string; noteId: string; fields: Fields };
 
 export type GameQuestion = {
@@ -39,6 +48,10 @@ export type GameQuestion = {
 
 export type Game = {
   id: GameId;
+  /** template of the vocabulary card the game asks (and rates) */
+  templateOrd: number;
+  /** 'full' = real answer Gut/Nochmal on that card; 'practice' = test entry, wrong learned card "Nochmal" */
+  rating: 'full' | 'practice';
   /**
    * Questions for the selected notes. `allVocabulary` holds the fields of every vocabulary note of the user
    * (all decks), for rules that must look beyond the selection (e.g. the same word with two articles).
@@ -116,12 +129,13 @@ export async function pickGameQuestions(
   const parts = [
     'c.deleted_at IS NULL',
     'c.suspended = 0',
-    'c.template_ord = 0',
+    'c.template_ord = ?',
     'n.deleted_at IS NULL',
     'n.note_type_id = ?',
     `c.deck_id IN (${deckIds.map(() => '?').join(', ')})`,
+    unlockedCardSql('c'),
   ];
-  const params: SqlValue[] = [SYSTEM_NOTE_TYPE_IDS.vocabulary, ...deckIds];
+  const params: SqlValue[] = [game.templateOrd, SYSTEM_NOTE_TYPE_IDS.vocabulary, ...deckIds];
   const scope = SCOPE_CONDITIONS[options.scope];
   if (scope) parts.push(scope);
   if (options.level) {
@@ -165,18 +179,43 @@ export type GameAnswer = {
   question: GameQuestion;
   chosen: string;
   right: boolean;
+  /** wrong answer that set the card to "Nochmal" (full rating: always; practice: only learned cards) */
+  relearned: boolean;
 };
 
-/** Save one answer: test log (is_test = 1, source game:<id>); a wrong answer also counts as "Nochmal". */
+/** Save one answer according to the game's rating (see top of file). */
 export async function recordGameAnswer(
   ctx: DataContext,
-  gameId: GameId,
+  game: Game,
   question: GameQuestion,
   chosen: string,
   durationMs: number,
 ): Promise<GameAnswer> {
   const right = chosen === question.correct;
-  await recordTestAnswer(ctx, question.cardId, right, durationMs, gameSource(gameId));
-  if (!right) await relearnCards(ctx, [question.cardId]);
-  return { question, chosen, right };
+  if (game.rating === 'full') {
+    await rateCard(ctx, question.cardId, right, durationMs, gameSource(game.id));
+    return { question, chosen, right, relearned: !right };
+  }
+  await recordTestAnswer(ctx, question.cardId, right, durationMs, gameSource(game.id));
+  const relearned = right ? false : (await relearnCards(ctx, [question.cardId])) > 0;
+  return { question, chosen, right, relearned };
+}
+
+/** Real answer "Gut" or "Nochmal" with the learning options of the card's book or deck (like learning). */
+async function rateCard(ctx: DataContext, cardId: string, right: boolean, durationMs: number, source: string) {
+  const card = await loadStudyCardById(ctx.db, cardId);
+  if (!card) throw new Error('card not found');
+  const config = card.config_id
+    ? await ctx.db.getFirstAsync<DeckConfig>('SELECT * FROM deck_configs WHERE id = ?', [card.config_id])
+    : null;
+  await answerCard(ctx.db, {
+    card,
+    rating: right ? 3 : 1,
+    now: ctx.now(),
+    durationMs,
+    source,
+    config: schedulerConfigOf(config ?? DEFAULT_CONFIG),
+    newId: ctx.newId,
+    organizationId: ctx.organizationId,
+  });
 }

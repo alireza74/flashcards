@@ -134,7 +134,6 @@ function RootNavigator() {
           <Stack.Screen name="cards/[noteId]" />
           <Stack.Screen name="study" />
           <Stack.Screen name="import" />
-          <Stack.Screen name="pensum" />
           <Stack.Screen name="browse" />
           <Stack.Screen name="quiz" />
           <Stack.Screen name="games" />

@@ -18,6 +18,10 @@
 // Page per level (improvement 39, 17.12.2026): section = lesson, pause, card box, button "Karten"; chapter = pause,
 // contents, button "Karten"; book = continue at, button row, contents, the rest (state, card box, book settings,
 // card count) under the foldable "Verwalten". Decks outside book/chapter/section keep the full page.
+// Block 5 (17.12.2026): Testen and Spielen under the heading "Ueben" (does not count as learning, improvement 23);
+// the Lernpensum page is gone (improvement 24): settings live in the profile (device) and in the book settings,
+// areas without library have no settings row any more. The book settings show the expected answers of the next
+// 7 days for the chosen "neue pro Tag" (improvement 32, data/review-forecast.ts).
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -48,6 +52,9 @@ import {
   getOutline,
   groupOutline,
   hasLevelNotes,
+  parseSteps,
+  RETENTION_MAX,
+  RETENTION_MIN,
   setBookSettings,
   type BookSettings,
   type BookState,
@@ -66,8 +73,11 @@ import {
   setDeckFlag,
 } from '../data/decks';
 import { MAX_PER_DAY } from '../data/pensum';
+import { answersFromNewCards, getReviewForecastBase } from '../data/review-forecast';
 import { hasVocabularyCards } from '../study/games/game';
+import { loadStudySnapshot } from '../study/queue';
 import { getDeckCounts } from '../data/stats';
+import { loadStudySettings } from '../data/study-settings';
 import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 
 type SheetMode = 'rename' | 'subdeck' | 'settings' | null;
@@ -91,13 +101,16 @@ export function DeckScreen() {
     const deck = await getDeck(db, id);
     if (!deck) return null;
     const now = Date.now();
+    const newTotalLimit = (await loadStudySettings(db)).newTotalLimit;
+    // one snapshot for the deck and all its children (improvement 15)
+    const snapshot = await loadStudySnapshot(db, now);
     const inBook = deck.tier === 'book' || deck.tier === 'chapter' || deck.tier === 'section';
     const children = [];
     if (!inBook) {
       for (const child of await listChildDecks(db, id)) {
         children.push({
           deck: child,
-          counts: await getDeckCounts(db, child.id, now),
+          counts: await getDeckCounts(db, child.id, now, newTotalLimit, snapshot),
         });
       }
     }
@@ -110,7 +123,7 @@ export function DeckScreen() {
     return {
       deck,
       path: await getDeckPath(db, id),
-      counts: await getDeckCounts(db, id, now),
+      counts: await getDeckCounts(db, id, now, newTotalLimit, snapshot),
       noteCount: await countNotes(db, { deckId: id, search: '', level: null, box: null }),
       children,
       outline,
@@ -142,6 +155,23 @@ export function DeckScreen() {
   const setOpen = useLocalMutation((ctx, on: boolean) => setDeckFlag(ctx, id, 'is_open', on));
   const setState = useLocalMutation((ctx, state: BookState) => setBookState(ctx, id, state));
   const saveSettings = useLocalMutation((ctx, values: BookSettings) => setBookSettings(ctx, id, values));
+  // expected answers of the next 7 days (improvement 32); recomputed only when the learning options change
+  const forecastSteps = settings ? [parseSteps(settings.learningSteps), parseSteps(settings.relearningSteps)] : null;
+  const forecast = useLocalQuery(
+    ['reviewForecast', id, settings?.retentionPercent, forecastSteps],
+    (db) =>
+      getReviewForecastBase(
+        db,
+        id,
+        {
+          retentionPercent: settings!.retentionPercent,
+          learningSteps: forecastSteps![0]!,
+          relearningSteps: forecastSteps![1]!,
+        },
+        Date.now(),
+      ),
+    sheet === 'settings' && forecastSteps !== null && forecastSteps[0] !== null && forecastSteps[1] !== null,
+  );
 
   if (details.isPending) {
     return (
@@ -188,21 +218,26 @@ export function DeckScreen() {
   // area without library level, shelf or department: the old full page
   const outsideBook = !isBook && !canClose;
 
+  // practice (improvement 23): does not count as learning; chapter and section: none (on the book)
+  const practiceModes = canClose
+    ? []
+    : [
+        {
+          key: 'test',
+          label: t('flashcards.deck.test'),
+          onPress: () => router.push({ pathname: '/quiz', params: { deck: id } }),
+        },
+        ...(hasVocabulary
+          ? [
+              {
+                key: 'games',
+                label: t('flashcards.deck.play'),
+                onPress: () => router.push({ pathname: '/games', params: { deck: id } }),
+              },
+            ]
+          : []),
+      ];
   const modes = [
-    {
-      key: 'test',
-      label: t('flashcards.deck.test'),
-      onPress: () => router.push({ pathname: '/quiz', params: { deck: id } }),
-    },
-    ...(hasVocabulary
-      ? [
-          {
-            key: 'games',
-            label: t('flashcards.deck.play'),
-            onPress: () => router.push({ pathname: '/games', params: { deck: id } }),
-          },
-        ]
-      : []),
     {
       key: 'stats',
       label: t('flashcards.deck.stats'),
@@ -214,9 +249,8 @@ export function DeckScreen() {
       onPress: () => router.push({ pathname: '/browse', params: { deck: id } }),
     },
   ];
-  // chapter and section: only "Karten"; test, games and statistics on the book
+  // chapter and section: only "Karten"; statistics on the book
   const visibleModes = canClose ? modes.filter((mode) => mode.key === 'cards') : modes;
-  const openPensum = () => router.push({ pathname: '/pensum', params: { deck: id } });
 
   function openSheet(mode: SheetMode) {
     setSheetName(mode === 'rename' ? deck.name : '');
@@ -224,10 +258,13 @@ export function DeckScreen() {
     setSheet(mode);
   }
 
+  const learningStepsValid = settings === null || parseSteps(settings.learningSteps) !== null;
+  const relearningStepsValid = settings === null || parseSteps(settings.relearningSteps) !== null;
+
   function saveSheet() {
     const options = { onSuccess: () => setSheet(null) };
     if (sheet === 'settings') {
-      if (settings) saveSettings.mutate(settings, options);
+      if (settings && learningStepsValid && relearningStepsValid) saveSettings.mutate(settings, options);
       return;
     }
     const name = sheetName.trim();
@@ -312,6 +349,22 @@ export function DeckScreen() {
             subtitle={t('flashcards.library.progress', { learned: bookmark.learned, total: bookmark.total })}
             onPress={() => openDeck(bookmark.deck.id)}
           />
+        ) : null}
+
+        {practiceModes.length > 0 ? (
+          <View style={styles.section}>
+            <AppText variant="label">{t('flashcards.deck.practice')}</AppText>
+            <AppText variant="caption" tone="secondary">
+              {t('flashcards.deck.practiceHint')}
+            </AppText>
+            <View style={styles.modes}>
+              {practiceModes.map((mode) => (
+                <View key={mode.key} style={styles.mode}>
+                  <Button variant="secondary" title={mode.label} onPress={mode.onPress} />
+                </View>
+              ))}
+            </View>
+          </View>
         ) : null}
 
         <View style={styles.modes}>
@@ -460,12 +513,7 @@ export function DeckScreen() {
             ) : null}
           </View>
         ) : null}
-        {outsideBook ? (
-          <>
-            <ListRow title={t('flashcards.deck.pensum')} onPress={openPensum} />
-            {cardCount}
-          </>
-        ) : null}
+        {outsideBook ? cardCount : null}
       </ScrollView>
 
       <BottomSheet
@@ -477,7 +525,9 @@ export function DeckScreen() {
             title={t('flashcards.deck.save')}
             onPress={saveSheet}
             loading={rename.isPending || addSubdeck.isPending || saveSettings.isPending}
-            disabled={sheet !== 'settings' && !sheetName.trim()}
+            disabled={
+              sheet === 'settings' ? !learningStepsValid || !relearningStepsValid : !sheetName.trim()
+            }
           />
         }
       >
@@ -492,6 +542,18 @@ export function DeckScreen() {
               decreaseLabel={t('flashcards.pensum.decrease')}
               increaseLabel={t('flashcards.pensum.increase')}
             />
+            {forecast.data ? (
+              <AppText variant="caption" tone="secondary">
+                {(() => {
+                  const fromNew = answersFromNewCards(forecast.data, settings.newPerDay);
+                  return t('flashcards.book.forecast', {
+                    existing: forecast.data.existing,
+                    answers: fromNew.answers,
+                    cards: fromNew.cards,
+                  });
+                })()}
+              </AppText>
+            ) : null}
             <NumberStepper
               label={t('flashcards.pensum.reviewsPerDay')}
               value={settings.reviewsPerDay}
@@ -522,6 +584,48 @@ export function DeckScreen() {
                 </AppText>
               </>
             ) : null}
+            <AppText variant="heading">{t('flashcards.book.advanced')}</AppText>
+            <NumberStepper
+              label={t('flashcards.book.retention')}
+              value={settings.retentionPercent}
+              onChange={(retentionPercent) => setSettings({ ...settings, retentionPercent })}
+              step={1}
+              min={RETENTION_MIN}
+              max={RETENTION_MAX}
+              decreaseLabel={t('flashcards.pensum.decrease')}
+              increaseLabel={t('flashcards.pensum.increase')}
+            />
+            <AppText variant="caption" tone="secondary">
+              {t('flashcards.book.retentionHint', { min: RETENTION_MIN, max: RETENTION_MAX })}
+            </AppText>
+            <TextField
+              label={t('flashcards.book.learningSteps')}
+              value={settings.learningSteps}
+              onChangeText={(learningSteps) => setSettings({ ...settings, learningSteps })}
+              autoCapitalize="none"
+              hint={t('flashcards.book.stepsHint')}
+              error={learningStepsValid ? undefined : t('flashcards.book.stepsInvalid')}
+            />
+            <TextField
+              label={t('flashcards.book.relearningSteps')}
+              value={settings.relearningSteps}
+              onChangeText={(relearningSteps) => setSettings({ ...settings, relearningSteps })}
+              autoCapitalize="none"
+              hint={t('flashcards.book.stepsHint')}
+              error={relearningStepsValid ? undefined : t('flashcards.book.stepsInvalid')}
+            />
+            <SegmentedControl
+              label={t('flashcards.book.buttonsLabel')}
+              options={[
+                { value: '3', label: t('flashcards.book.buttons3') },
+                { value: '4', label: t('flashcards.book.buttons4') },
+              ]}
+              value={String(settings.buttonCount)}
+              onChange={(value) => setSettings({ ...settings, buttonCount: value === '4' ? 4 : 3 })}
+            />
+            <AppText variant="caption" tone="secondary">
+              {t('flashcards.book.advancedHint')}
+            </AppText>
           </View>
         ) : (
           <TextField

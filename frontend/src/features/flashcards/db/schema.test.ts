@@ -50,7 +50,7 @@ describe('lokales Datenbankschema', () => {
     const templates = db
       .prepare('SELECT count(*) AS n FROM card_templates WHERE note_type_id = ?')
       .get(SYSTEM_NOTE_TYPE_IDS.vocabulary) as { n: number };
-    expect(templates.n).toBe(2);
+    expect(templates.n).toBe(3); // Wort -> Bedeutung, Bedeutung -> Wort, Artikel (migration 13)
   });
 
   it('prueft Fremdschluessel (Notiz ohne Deck wird abgelehnt)', () => {
@@ -235,7 +235,7 @@ describe('lokales Datenbankschema', () => {
     // E'...' || E'...' der Vorlagen zusammensetzen
     const literal = (part: string) =>
       [...part.matchAll(/E'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\n/g, '\n')).join('');
-    for (const template of vocabulary.templates) {
+    for (const template of vocabulary.templates.filter((t) => t.changed?.migration === 9)) {
       const start = sql.indexOf('update public.card_templates', sql.indexOf(`-- ${template.ord === 0 ? 'Vorwaerts' : 'Rueckwaerts'}`));
       const block = sql.slice(start, sql.indexOf(`where id = '${template.id}'`, start));
       const [front, back] = block.split('back_template');

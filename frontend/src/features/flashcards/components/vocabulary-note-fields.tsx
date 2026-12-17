@@ -47,9 +47,11 @@ function pluralKind(value: string): PluralKind {
 type Props = {
   fields: Record<string, string>;
   onChange: (key: string, value: string) => void;
+  /** Editor items shown even if hidden in the settings (e.g. "mnemonic" from the leech hint). */
+  alwaysShown?: readonly string[];
 };
 
-export function VocabularyNoteFields({ fields, onChange }: Props) {
+export function VocabularyNoteFields({ fields, onChange, alwaysShown }: Props) {
   const { t } = useTranslation();
   const [senseCount, setSenseCount] = useState(() => usedSenseCount(fields));
   const [showOldMeaning] = useState(() => (fields.meaning ?? '').trim() !== '');
@@ -63,7 +65,7 @@ export function VocabularyNoteFields({ fields, onChange }: Props) {
     };
   }, []);
   const shown = (itemKey: string, fieldKey?: string) =>
-    isEditorItemShown(hiddenItems, itemKey, initialFields, fieldKey);
+    (alwaysShown?.includes(itemKey) ?? false) || isEditorItemShown(hiddenItems, itemKey, initialFields, fieldKey);
 
   const value = (key: string) => fields[key] ?? '';
   const wordClass = value('word_class');

@@ -1,4 +1,4 @@
-// Kartenliste (/browse?deck=<id>&box=<fach>): suchen, nach Niveau und Kartei-Box-Fach filtern,
+// Kartenliste (/browse?deck=<id>&box=<fach>): suchen, nach Niveau und Kartei-Box-Fach (oder "Oft vergessen") filtern,
 // in Stuecken zu 50 laden, alle gefilterten Karten in ein anderes Deck verschieben.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -19,11 +19,12 @@ import { spacing } from '@/shared/ui/theme';
 
 import {
   BOX_FILTERS,
+  BROWSE_BOXES,
   browseNotes,
   countNotes,
   moveNotes,
   NO_LEVEL,
-  type BoxFilter,
+  type BrowseBox,
   type NoteFilter,
 } from '../data/card-browser';
 import { getDeck, getDeckPath } from '../data/decks';
@@ -33,7 +34,7 @@ import { useLocalMutation, useLocalQuery } from '../data/use-local-data';
 const PAGE_SIZE = 50;
 const ALL = 'all';
 type LevelChoice = Level | typeof NO_LEVEL | typeof ALL;
-type BoxChoice = BoxFilter | typeof ALL;
+type BoxChoice = BrowseBox | typeof ALL;
 
 export function BrowseScreen() {
   const { t } = useTranslation();
@@ -43,7 +44,7 @@ export function BrowseScreen() {
   const [search, setSearch] = useState('');
   const [level, setLevel] = useState<LevelChoice>(ALL);
   const [box, setBox] = useState<BoxChoice>(
-    BOX_FILTERS.includes(params.box as BoxFilter) ? (params.box as BoxFilter) : ALL,
+    BROWSE_BOXES.includes(params.box as BrowseBox) ? (params.box as BrowseBox) : ALL,
   );
   const [pages, setPages] = useState(1);
   const [moveOpen, setMoveOpen] = useState(false);
@@ -118,6 +119,8 @@ export function BrowseScreen() {
           options={[
             { value: ALL, label: t('flashcards.browse.all') },
             ...BOX_FILTERS.map((value) => ({ value, label: t(`flashcards.box.${value}`) })),
+            { value: 'leech', label: t('flashcards.browse.leech') },
+            { value: 'marked', label: t('flashcards.browse.marked') },
           ]}
         />
         <ChipSelect<LevelChoice>

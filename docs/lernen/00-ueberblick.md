@@ -37,8 +37,9 @@ In M0 gibt es diese Verbindung noch nicht; die App zeigt nur ihren Namen.
 | `frontend/src/shared/lib/version.ts` | Versionsvergleich (fuer Mindestversion in M5), mit Test daneben |
 | `frontend/src/README.md` | Regeln fuer die Ordner |
 
-Wie eine Seite entsteht: `src/app/index.tsx` ist die Route `/`. Sie enthaelt keinen
-eigenen Code, sondern gibt nur `HomeScreen` aus `src/core/home/home-screen.tsx` weiter.
+Wie eine Seite entsteht: `src/app/(tabs)/index.tsx` ist die Route `/`. Sie enthaelt keinen
+eigenen Code, sondern gibt nur `TodayScreen` aus `src/features/flashcards/screens/today-screen.tsx` weiter
+(die Startseite `core/home/home-screen.tsx` der Basis wurde am 17.12.2026 entfernt).
 So bleiben Routen austauschbar und der eigentliche Code liegt geordnet in `src/`.
 
 ## Backend: wichtige Dateien

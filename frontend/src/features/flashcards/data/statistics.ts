@@ -83,6 +83,30 @@ export function computeStreak(activeDays: Set<number>, now: number): { current: 
   return { current, best: Math.max(best, current) };
 }
 
+/**
+ * Current streak over everything (desk, improvement 18): same days as the statistics with "Alle" (learning
+ * answers without test, within the streak window).
+ */
+export async function getCurrentStreak(db: LocalDb, now: number): Promise<number> {
+  const windowStart = studyDaysBack(now, STREAK_WINDOW_DAYS).at(-1)!;
+  const rows = await db.getAllAsync<{ reviewed_at: number }>(
+    `SELECT r.reviewed_at FROM review_logs r JOIN cards c ON c.id = r.card_id
+     WHERE r.is_test = 0 AND r.reviewed_at >= ?`,
+    [windowStart],
+  );
+  return computeStreak(new Set(rows.map((row) => startOfStudyDay(row.reviewed_at))), now).current;
+}
+
+/** Hint "quote clearly below the target" (improvement 31, decision 17.12.2026): 10 points, 30 reviews. */
+export const BELOW_TARGET_POINTS = 10;
+export const BELOW_TARGET_MIN_REVIEWS = 30;
+
+/** True when the hit rate of the last 30 days lies at least 10 percentage points below the target retention. */
+export function isBelowTarget(retention: Statistics['retention']): boolean {
+  if (retention.ratio === null || retention.reviews < BELOW_TARGET_MIN_REVIEWS) return false;
+  return Math.round(retention.ratio * 100) <= Math.round(retention.target * 100) - BELOW_TARGET_POINTS;
+}
+
 function deckFilter(deckIds: string[] | null, column = 'c.deck_id') {
   if (!deckIds) return { sql: '', params: [] as string[] };
   return { sql: `AND ${column} IN (${deckIds.map(() => '?').join(', ') || 'NULL'})`, params: deckIds };

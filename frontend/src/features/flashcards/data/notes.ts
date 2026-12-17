@@ -1,8 +1,10 @@
 // Notizen: anlegen (mit Karten je Vorlage), bearbeiten, suchen, Duplikate finden.
 
 import type { LocalDb } from '../db/local-db-types';
+import { ARTICLE_TEMPLATE_ORD, SYSTEM_NOTE_TYPE_IDS } from '../db/system-note-types';
 import { markDeleted, saveRow } from '../sync/local-write';
 import type { LocalRow } from '../sync/table-specs';
+import { syncArticleCards } from './article-cards';
 import type { DataContext } from './context';
 import { normalizeDedupeKey } from './dedupe-key';
 import { getDeckPath } from './decks';
@@ -14,6 +16,35 @@ export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export type Level = (typeof LEVELS)[number];
 
 export type NoteTypeField = { field_key: string; name: string; ord: number };
+
+// Tags with a meaning in the app (notes.tags, JSON list of strings, synced):
+// - MARKED_TAG: marked as unclear/faulty during study (improvement 28); card list filter "Markiert"
+// - EXPLAIN_TAG: explain card (improvement 29); study shows the hint "explain in your own words first"
+export const MARKED_TAG = 'markiert';
+export const EXPLAIN_TAG = 'erklaeren';
+
+/** SQL condition: note n has the tag (tags hold plain words, so the quoted word is unique in the JSON text). */
+export function noteHasTagSql(tag: string, alias = 'n'): string {
+  return `${alias}.tags LIKE '%"${tag.replace(/[^a-z0-9_]/gi, '')}"%'`;
+}
+
+export function parseTags(json: string | null | undefined): string[] {
+  try {
+    const value = JSON.parse(json ?? '[]') as unknown;
+    return Array.isArray(value) ? value.filter((tag): tag is string => typeof tag === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Set or remove the mark of a note (improvement 28). The learning state stays. */
+export async function setNoteMarked(ctx: DataContext, id: string, marked: boolean): Promise<void> {
+  const row = await ctx.db.getFirstAsync<LocalRow>('SELECT * FROM notes WHERE id = ?', [id]);
+  if (!row) throw new Error('note not found');
+  const tags = parseTags(row.tags as string | null).filter((tag) => tag !== MARKED_TAG);
+  if (marked) tags.push(MARKED_TAG);
+  await saveRow(ctx.db, 'notes', { ...row, tags: JSON.stringify(tags) }, ctx.now());
+}
 
 export async function getNoteTypeFields(db: LocalDb, noteTypeId: string): Promise<NoteTypeField[]> {
   return db.getAllAsync<NoteTypeField>(
@@ -60,13 +91,24 @@ function firstFieldValue(fields: Record<string, string>, order: NoteTypeField[])
   return first ? (fields[first] ?? '') : '';
 }
 
-/** Legt die Notiz und je Kartenvorlage eine neue Karte an (sofort faellig). */
+/** Ords of the templates that get a card for every note; the vocabulary article card only for nouns. */
+export async function cardTemplateOrds(db: LocalDb, noteTypeId: string): Promise<number[]> {
+  const rows = await db.getAllAsync<{ ord: number }>(
+    'SELECT ord FROM card_templates WHERE note_type_id = ? AND deleted_at IS NULL ORDER BY ord',
+    [noteTypeId],
+  );
+  return rows
+    .map((row) => row.ord)
+    .filter((ord) => noteTypeId !== SYSTEM_NOTE_TYPE_IDS.vocabulary || ord !== ARTICLE_TEMPLATE_ORD);
+}
+
+/**
+ * Legt die Notiz und je Kartenvorlage eine neue Karte an (sofort faellig). Vokabel: die Artikel-Karte nur fuer
+ * ein passendes Nomen (data/article-cards.ts).
+ */
 export async function createNote(ctx: DataContext, input: NoteInput): Promise<string> {
   const fieldOrder = await getNoteTypeFields(ctx.db, input.noteTypeId);
-  const templates = await ctx.db.getAllAsync<{ ord: number }>(
-    'SELECT ord FROM card_templates WHERE note_type_id = ? AND deleted_at IS NULL ORDER BY ord',
-    [input.noteTypeId],
-  );
+  const templates = (await cardTemplateOrds(ctx.db, input.noteTypeId)).map((ord) => ({ ord }));
   const now = ctx.now();
   const noteId = ctx.newId();
 
@@ -118,6 +160,7 @@ export async function createNote(ctx: DataContext, input: NoteInput): Promise<st
       now,
     );
   }
+  if (input.noteTypeId === SYSTEM_NOTE_TYPE_IDS.vocabulary) await syncArticleCards(ctx);
   return noteId;
 }
 
@@ -128,6 +171,7 @@ export type NoteForEdit = {
   fields: Record<string, string>;
   level: Level | null;
   lang: string | null;
+  tags: string[];
 };
 
 export async function getNote(db: LocalDb, id: string): Promise<NoteForEdit | null> {
@@ -138,11 +182,20 @@ export async function getNote(db: LocalDb, id: string): Promise<NoteForEdit | nu
     fields: string;
     level: Level | null;
     lang: string | null;
-  }>('SELECT id, deck_id, note_type_id, fields, level, lang FROM notes WHERE id = ? AND deleted_at IS NULL', [id]);
-  return row ? { ...row, fields: JSON.parse(row.fields) as Record<string, string> } : null;
+    tags: string | null;
+  }>(
+    'SELECT id, deck_id, note_type_id, fields, level, lang, tags FROM notes WHERE id = ? AND deleted_at IS NULL',
+    [id],
+  );
+  return row
+    ? { ...row, fields: JSON.parse(row.fields) as Record<string, string>, tags: parseTags(row.tags) }
+    : null;
 }
 
-/** Inhalt und Niveau aendern. Der Lernstand der Karten bleibt unveraendert. */
+/**
+ * Inhalt und Niveau aendern. Der Lernstand der Karten bleibt unveraendert. Vokabel: Artikel-Karte anlegen bzw.
+ * loeschen, wenn die Notiz (k)ein passendes Nomen mehr ist.
+ */
 export async function updateNote(
   ctx: DataContext,
   id: string,
@@ -163,6 +216,7 @@ export async function updateNote(
     },
     ctx.now(),
   );
+  if (row.note_type_id === SYSTEM_NOTE_TYPE_IDS.vocabulary) await syncArticleCards(ctx);
 }
 
 /** Notiz und ihre Karten als geloescht markieren. */
@@ -174,6 +228,8 @@ export async function deleteNote(ctx: DataContext, id: string): Promise<void> {
   );
   for (const card of cards) await markDeleted(ctx.db, 'cards', card.id, now);
   await markDeleted(ctx.db, 'notes', id, now);
+  // a noun that had two articles may be unambiguous now
+  await syncArticleCards(ctx);
 }
 
 export type NoteListItem = {

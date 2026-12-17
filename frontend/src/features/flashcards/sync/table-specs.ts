@@ -52,6 +52,7 @@ export const TABLE_COLUMNS: Record<SyncedTable, Columns> = {
     tier: 'text',
     on_desk: 'bool',
     is_open: 'bool',
+    paused_at: 'time',
     ...SYNC_COLUMNS,
   },
   note_types: {
@@ -150,6 +151,14 @@ export const TABLE_COLUMNS: Record<SyncedTable, Columns> = {
     is_test: 'bool',
     source: 'text',
     created_at: 'time',
+  },
+  study_settings: {
+    id: 'text',
+    organization_id: 'text',
+    desk_order: 'text',
+    new_total_limit: 'number',
+    catch_up_until: 'time',
+    ...SYNC_COLUMNS,
   },
 };
 

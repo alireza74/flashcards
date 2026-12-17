@@ -1,4 +1,5 @@
 // Zahl mit - und + (Schrittweite waehlbar) oder direkt eintippen.
+// min gilt fuer - und +; beim Tippen sind Zwischenwerte ab 0 erlaubt (der Aufrufer begrenzt beim Speichern).
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/shared/ui/app-text';
@@ -10,19 +11,30 @@ type NumberStepperProps = {
   onChange: (value: number) => void;
   step: number;
   max: number;
+  /** lowest value reachable with the buttons (default 0) */
+  min?: number;
   decreaseLabel: string;
   increaseLabel: string;
 };
 
-export function NumberStepper({ label, value, onChange, step, max, decreaseLabel, increaseLabel }: NumberStepperProps) {
+export function NumberStepper({
+  label,
+  value,
+  onChange,
+  step,
+  max,
+  min = 0,
+  decreaseLabel,
+  increaseLabel,
+}: NumberStepperProps) {
   const palette = usePalette();
-  const set = (next: number) => onChange(Math.min(max, Math.max(0, next)));
+  const set = (next: number, lowest = 0) => onChange(Math.min(max, Math.max(lowest, next)));
   const button = (text: string, a11y: string, next: number, disabled: boolean) => (
     <Pressable
       role="button"
       aria-label={a11y}
       disabled={disabled}
-      onPress={() => set(next)}
+      onPress={() => set(next, min)}
       style={[styles.button, { borderColor: palette.border, opacity: disabled ? 0.4 : 1 }]}
     >
       <AppText variant="heading">{text}</AppText>
@@ -32,7 +44,7 @@ export function NumberStepper({ label, value, onChange, step, max, decreaseLabel
   return (
     <View style={styles.row}>
       <AppText style={styles.label}>{label}</AppText>
-      {button('−', decreaseLabel, value - step, value <= 0)}
+      {button('−', decreaseLabel, value - step, value <= min)}
       <TextInput
         aria-label={label}
         value={String(value)}

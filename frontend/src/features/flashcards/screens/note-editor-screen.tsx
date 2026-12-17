@@ -35,7 +35,9 @@ import {
   getNote,
   getNoteTypeFields,
   LEVELS,
+  MARKED_TAG,
   normalizeDedupeKey,
+  setNoteMarked,
   updateNote,
   type Level,
   type NoteForEdit,
@@ -62,7 +64,8 @@ function noteTypeForDeck(deck: Deck, kind: CardKind): string {
 
 export function NoteEditorScreen() {
   const { t } = useTranslation();
-  const params = useLocalSearchParams<{ noteId?: string; deck?: string; from?: string }>();
+  // show: editor item shown even if hidden in the settings (e.g. "mnemonic" from the leech hint while studying)
+  const params = useLocalSearchParams<{ noteId?: string; deck?: string; from?: string; show?: string }>();
   const editingId = params.noteId;
 
   const existing = useLocalQuery(['note', editingId], (db) => getNote(db, editingId!), editingId !== undefined);
@@ -114,6 +117,7 @@ export function NoteEditorScreen() {
       initialDeckId={initialDeckId}
       deckOptions={params.deck || note ? null : decks.data}
       allowDelete={params.from !== 'study'}
+      alwaysShown={params.show ? [params.show] : undefined}
     />
   );
 }
@@ -126,9 +130,11 @@ type NoteFormProps = {
   deckOptions: DeckOption[] | null;
   /** false while studying: deleting would leave the running study queue pointing at a missing card */
   allowDelete: boolean;
+  /** vocabulary editor items shown even if hidden in the settings */
+  alwaysShown?: readonly string[];
 };
 
-function NoteForm({ title, note, initialDeckId, deckOptions, allowDelete }: NoteFormProps) {
+function NoteForm({ title, note, initialDeckId, deckOptions, allowDelete, alwaysShown }: NoteFormProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const editingId = note?.id;
@@ -178,6 +184,9 @@ function NoteForm({ title, note, initialDeckId, deckOptions, allowDelete }: Note
     }
   });
   const remove = useLocalMutation((ctx) => deleteNote(ctx, editingId!));
+  // mark set during study (improvement 28); removing it here saves at once
+  const [marked, setMarked] = useState(note?.tags.includes(MARKED_TAG) ?? false);
+  const unmark = useLocalMutation((ctx) => setNoteMarked(ctx, editingId!, false));
 
   function submit(next: boolean) {
     if (!firstValue.trim()) {
@@ -258,6 +267,7 @@ function NoteForm({ title, note, initialDeckId, deckOptions, allowDelete }: Note
           {isVocabulary ? (
             <VocabularyNoteFields
               fields={fields}
+              alwaysShown={alwaysShown}
               onChange={(key, text) => setFields((current) => ({ ...current, [key]: text }))}
             />
           ) : null}
@@ -312,6 +322,18 @@ function NoteForm({ title, note, initialDeckId, deckOptions, allowDelete }: Note
         ) : null}
 
         {message ? <FormMessage tone={message.tone} text={message.text} /> : null}
+
+        {editingId && marked ? (
+          <View>
+            <AppText tone="secondary">{t('flashcards.note.marked')}</AppText>
+            <Button
+              variant="link"
+              title={t('flashcards.study.unmark')}
+              onPress={() => unmark.mutate(undefined, { onSuccess: () => setMarked(false) })}
+              disabled={unmark.isPending}
+            />
+          </View>
+        ) : null}
 
         {editingId && allowDelete ? (
           <ConfirmButton

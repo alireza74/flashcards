@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/core/auth/auth-provider';
+import { reportError } from '@/core/monitoring/error-sink';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 import { ChipSelect } from '@/shared/ui/chip-select';
@@ -36,6 +37,8 @@ import {
   type TestAnswer,
   type TestCard,
   type TestDirection,
+  MISTAKE_WINDOWS,
+  type MistakeWindow,
   type TestOptions,
   type TestScope,
 } from '../study/test-mode';
@@ -65,6 +68,7 @@ export function TestScreen() {
   const [scope, setScope] = useState<TestScope>('learned');
   const [level, setLevel] = useState<LevelChoice>(ALL);
   const [direction, setDirection] = useState<TestDirection>('cards');
+  const [mistakes, setMistakes] = useState<MistakeWindow>('all');
 
   // Beim Verlassen: Anzeige neu laden und Testantworten senden
   useEffect(() => {
@@ -99,6 +103,7 @@ export function TestScreen() {
     scope,
     level: level === ALL ? null : level,
     direction,
+    mistakes,
   };
 
   if (phase.kind === 'run') {
@@ -138,6 +143,24 @@ export function TestScreen() {
           onChange={setCount}
           options={COUNTS.map((value) => ({ value, label: value === ALL ? t('flashcards.browse.all') : value }))}
         />
+        <ChipSelect<MistakeWindow>
+          label={t('flashcards.test.mistakes')}
+          value={mistakes}
+          onChange={(value) => {
+            setMistakes(value);
+            // wrong new cards stay new (Punkt 2 a), so "Schon gelernt" would hide them
+            if (value !== 'all') setScope('all');
+          }}
+          options={MISTAKE_WINDOWS.map((value) => ({
+            value,
+            label: t(`flashcards.test.mistakes${value === 'all' ? 'All' : value === 'today' ? 'Today' : 'Week'}`),
+          }))}
+        />
+        {mistakes !== 'all' ? (
+          <AppText variant="caption" tone="secondary">
+            {t('flashcards.test.mistakesHint')}
+          </AppText>
+        ) : null}
         <ChipSelect<TestScope>
           label={t('flashcards.test.scope')}
           value={scope}
@@ -225,7 +248,8 @@ function TestRun({
       setIndex(index + 1);
       setRevealed(false);
       setShownAt(Date.now());
-    } catch {
+    } catch (error) {
+      reportError(error, { context: { source: 'flashcards test answer' } });
       setMessage(t('common.error'));
     } finally {
       setBusy(false);
@@ -364,10 +388,15 @@ function TestResult({
   const wrongCards = cards.filter((c) => wrongIds.has(c.id));
 
   const wrongTexts = useLocalQuery(['test-wrong', [...wrongIds].join(',')], async (db) => {
-    const result: { id: string; front: string; back: string }[] = [];
+    const result: { id: string; front: string; back: string; learned: boolean }[] = [];
     for (const card of wrongCards) {
-      const row = await db.getFirstAsync<{ fields: string; front_template: string; back_template: string }>(
-        `SELECT n.fields, t.front_template, t.back_template FROM cards c
+      const row = await db.getFirstAsync<{
+        fields: string;
+        front_template: string;
+        back_template: string;
+        state: number;
+      }>(
+        `SELECT n.fields, t.front_template, t.back_template, c.state FROM cards c
          JOIN notes n ON n.id = c.note_id
          JOIN card_templates t ON t.note_type_id = n.note_type_id AND t.ord = c.template_ord
          WHERE c.id = ?`,
@@ -379,10 +408,14 @@ function TestResult({
         // In der Liste nur reiner Text: erste Zeile der Antwort, ohne Formatzeichen
         front: richTextToPlain(renderTemplate(row?.front_template ?? '', fields)),
         back: richTextToPlain(renderTemplate(row?.back_template ?? '', fields)).split('\n')[0],
+        // new cards are not set to "Nochmal" (relearnCards), so they do not count here
+        learned: (row?.state ?? 0) !== 0,
       });
     }
     return result;
   });
+
+  const learnedWrong = wrongTexts.data?.filter((item) => item.learned).length ?? 0;
 
   async function relearn() {
     setBusy(true);
@@ -436,9 +469,10 @@ function TestResult({
               <>
                 <Button
                   variant="secondary"
-                  title={t('flashcards.test.relearn', { count: wrongCards.length })}
+                  title={t('flashcards.test.relearn', { count: learnedWrong })}
                   onPress={() => void relearn()}
                   loading={busy}
+                  disabled={learnedWrong === 0}
                 />
                 <AppText variant="caption" tone="secondary">
                   {t('flashcards.test.relearnHint')}

@@ -21,7 +21,7 @@ import { ErrorState, LoadingState } from '@/shared/ui/states';
 import { TextField } from '@/shared/ui/text-field';
 import { spacing } from '@/shared/ui/theme';
 
-import { bookStateOf, getOutline, unsortedTopDecks } from '../data/bookshelf';
+import { bookStateOf, getOutline, loadOutlineData, unsortedTopDecks } from '../data/bookshelf';
 import { CreateMenu } from '../components/create-menu';
 import { createDeck, getDeck, listAllDecks, type Deck } from '../data/decks';
 import { countUnreadLessons } from '../data/lessons';
@@ -47,7 +47,7 @@ export function LibraryScreen() {
       return { department: null, departments, unsorted: unsortedTopDecks(decks), shelves: [], lessons };
 
     const department = await getDeck(db, departmentId);
-    const outline = department ? await getOutline(db, department.id) : [];
+    const outline = department ? await getOutline(db, department.id, await loadOutlineData(db, decks)) : [];
     const shelves = outline
       .filter((entry) => entry.depth === 0 && entry.deck.tier === 'shelf')
       .map((shelf) => ({

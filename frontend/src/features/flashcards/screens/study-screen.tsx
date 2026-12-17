@@ -2,6 +2,8 @@
 // Oben Fortschritt und Rueckgaengig, Mitte die Karte (Tippen deckt auf), unten die Bewertungsknoepfe
 // (zwei Zeilen: Bewertung, darunter der naechste Termin). Vokabelkarten (Vorlage 0) zeigen
 // components/vocabulary-card.tsx, alle anderen die Kartenvorlage; ausgeblendete Teile: study/card-parts.ts. Am Ende ein Abschlussbildschirm.
+// Kopfzeile: Markieren (Notiz bekommt das Schlagwort "markiert", Kartenliste filtert danach), Bearbeiten,
+// Rueckgaengig. Erklaerkarten (Schlagwort "erklaeren") zeigen vor dem Aufdecken einen Hinweis.
 // Waehrend der Sitzung kein Abgleich (sonst ginge Rueckgaengig nicht mehr) - erst beim Verlassen.
 //
 // Aufbau: StudyScreen laedt die Karten einmal, StudyRun haelt die Sitzung (Startwerte ohne Effekte).
@@ -13,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/core/auth/auth-provider';
+import { reportError } from '@/core/monitoring/error-sink';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 import { FormMessage } from '@/shared/ui/form-message';
@@ -25,6 +28,7 @@ import type { DataContext } from '../data/context';
 import { getDeckTreeIds } from '../data/decks';
 import { localQueryKey, useDataContext, useLocalQuery } from '../data/use-local-data';
 import { parseDeskOrder } from '../data/desk-order';
+import { EXPLAIN_TAG, MARKED_TAG, parseTags, setNoteMarked } from '../data/notes';
 import {
   loadStudyCards,
   StudySession,
@@ -37,11 +41,15 @@ import { answerCard, schedulerConfigOf, undoAnswer, type AnswerRecord } from '..
 import { previewDue, type Rating } from '../study/scheduler';
 import { startOfNextStudyDay } from '../study/study-day';
 import { readVocabulary } from '../study/vocabulary-fields';
+import { nounOf } from '../study/games/article-game';
+import { ARTICLE_TEMPLATE_ORD } from '../db/system-note-types';
 import { RichText } from '../components/rich-text';
 import { VocabularyBack, VocabularyFront } from '../components/vocabulary-card';
 import { loadHiddenCardParts } from '../data/card-part-settings';
+import { loadStudySettings } from '../data/study-settings';
 import { visibleFields, type HiddenCardParts } from '../study/card-parts';
 import { beginSyncPause, requestSync } from '../sync/sync-triggers';
+import { isLeechWarning } from '../study/leech';
 
 export function StudyScreen() {
   const { t } = useTranslation();
@@ -60,7 +68,8 @@ export function StudyScreen() {
             (d) => d.id,
           );
       // lesson: nur die Karten dieser Lektion (Knopf "Karten lernen" auf dem Lesebildschirm)
-      const filter: StudyFilter = { deskOrder: parseDeskOrder(order) };
+      const { newTotalLimit } = await loadStudySettings(db);
+      const filter: StudyFilter = { deskOrder: parseDeskOrder(order), newTotalLimit };
       if (lesson) filter.lessonId = lesson;
       return { deckIds, load: await loadStudyCards(db, deckIds, deck ?? null, Date.now(), filter) };
     },
@@ -96,6 +105,11 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
   const [busy, setBusy] = useState(false);
   const [lastAnswer, setLastAnswer] = useState<AnswerRecord | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // card just answered "Nochmal" that became a leech (study/leech.ts); hint with mnemonic / edit button
+  const [leech, setLeech] = useState<{ noteId: string; vocabulary: boolean; lapses: number } | null>(null);
+  // marks changed in this session, by note id (the card query does not reload for a tag change)
+  const [marks, setMarks] = useState<Record<string, boolean>>({});
+  const [markHint, setMarkHint] = useState(false);
   const [hiddenParts, setHiddenParts] = useState<HiddenCardParts>({});
   useEffect(() => {
     let active = true;
@@ -111,10 +125,11 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
     startedAt: Date.now(),
   }));
 
-  // Termine nach den Lernoptionen des Decks der Karte (jedes Deck kann eigene haben)
-  const configFor = (card: StudyCard) =>
-    schedulerConfigOf((card.config_id && initial.configs[card.config_id]) || initial.config);
-  const buttons: Rating[] = initial.config.answer_buttons === 4 ? [1, 2, 3, 4] : [1, 3, 4];
+  // Termine und Antwortknoepfe nach den Lernoptionen der Karte (in einem Buch die des Buches, queue.ts)
+  const deckConfigFor = (card: StudyCard) => (card.config_id && initial.configs[card.config_id]) || initial.config;
+  const configFor = (card: StudyCard) => schedulerConfigOf(deckConfigFor(card));
+  const buttons: Rating[] =
+    current && deckConfigFor(current).answer_buttons === 4 ? [1, 2, 3, 4] : [1, 3, 4];
 
   // Inhalt und Termine der aktuellen Karte
   const view = useLocalQuery(
@@ -122,13 +137,14 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
     async (db) => {
       const row = await db.getFirstAsync<{
         fields: string;
+        tags: string | null;
         level: string | null;
         type_key: string | null;
         template_ord: number;
         front_template: string;
         back_template: string;
       }>(
-        `SELECT n.fields, n.level, nt.key AS type_key, c.template_ord, t.front_template, t.back_template
+        `SELECT n.fields, n.tags, n.level, nt.key AS type_key, c.template_ord, t.front_template, t.back_template
          FROM cards c
          JOIN notes n ON n.id = c.note_id
          JOIN note_types nt ON nt.id = n.note_type_id
@@ -140,14 +156,22 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
       const typeKey = row?.type_key ?? null;
       const shown = visibleFields(fields, typeKey, hiddenParts);
       const now = Date.now();
+      const tags = parseTags(row?.tags);
+      // article card (improvement 14): noun in front, article + noun on the back; old notes split on the fly
+      const article =
+        typeKey === 'vocabulary' && row?.template_ord === ARTICLE_TEMPLATE_ORD ? nounOf(fields) : null;
       return {
+        marked: tags.includes(MARKED_TAG),
+        explain: tags.includes(EXPLAIN_TAG),
+        article: article !== null,
         // vocabulary word in front: built from its parts; the reverse direction keeps the template
         vocabulary:
           typeKey === 'vocabulary' && row?.template_ord === 0
             ? { view: readVocabulary(fields), level: row.level, example: fields.example ?? '' }
             : null,
-        front: renderTemplate(row?.front_template ?? '', shown),
-        back: renderTemplate(row?.back_template ?? '', shown),
+        typeKey,
+        front: article ? article.noun : renderTemplate(row?.front_template ?? '', shown),
+        back: article ? `${article.article} ${article.noun}` : renderTemplate(row?.back_template ?? '', shown),
         due: await previewDue(configFor(current!), current!.id, current!, now),
         now,
       };
@@ -169,6 +193,8 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
     if (!current || busy) return;
     setBusy(true);
     setMessage(null);
+    setLeech(null);
+    setMarkHint(false);
     try {
       const now = Date.now();
       const record = await answerCard(ctx.db, {
@@ -181,6 +207,9 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
         organizationId: ctx.organizationId,
       });
       session.answered(record.updatedCard, now);
+      const lapses = record.updatedCard.lapses;
+      if (lapses > current.lapses && isLeechWarning(lapses))
+        setLeech({ noteId: current.note_id, vocabulary: view.data?.typeKey === 'vocabulary', lapses });
       setStats((s) => {
         const isFirst = !s.firstSeen.has(current.id);
         const firstSeen = new Set(s.firstSeen).add(current.id);
@@ -195,7 +224,27 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
       setCurrent(session.next(Date.now()));
       setRevealed(false);
       setShownAt(Date.now());
-    } catch {
+    } catch (error) {
+      reportError(error, { context: { source: 'flashcards study answer' } });
+      setMessage(t('common.error'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const marked = current ? (marks[current.note_id] ?? view.data?.marked ?? false) : false;
+
+  async function toggleMark() {
+    if (!current || busy || !view.data) return;
+    const noteId = current.note_id;
+    const next = !marked;
+    setBusy(true);
+    try {
+      await setNoteMarked(ctx, noteId, next);
+      setMarks((m) => ({ ...m, [noteId]: next }));
+      setMarkHint(next);
+    } catch (error) {
+      reportError(error, { context: { source: 'flashcards study mark' } });
       setMessage(t('common.error'));
     } finally {
       setBusy(false);
@@ -213,6 +262,7 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
       }
       const restored = { ...lastAnswer.updatedCard, ...pickCardState(lastAnswer.previousCardRow) };
       session.undo(restored);
+      setLeech(null);
       setStats((s) => ({ ...s, answered: Math.max(0, s.answered - 1) }));
       setLastAnswer(null);
       setCurrent(session.next(Date.now()));
@@ -250,6 +300,13 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
   // invalidated 'study-card' query shows the new text. The learning state of the card stays as it is.
   const header = (
     <View style={styles.headerRow}>
+      <IconButton
+        icon="flag"
+        label={t(marked ? 'flashcards.study.unmark' : 'flashcards.study.mark')}
+        onPress={() => void toggleMark()}
+        active={marked}
+        disabled={!current || busy || !view.data}
+      />
       <IconButton
         icon="edit"
         label={t('flashcards.study.edit')}
@@ -316,6 +373,16 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
         style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}
       >
         <ScrollView contentContainerStyle={styles.cardContent}>
+          {view.data?.explain && !revealed ? (
+            <AppText variant="caption" tone="secondary">
+              {t('flashcards.study.explainHint')}
+            </AppText>
+          ) : null}
+          {view.data?.article && !revealed ? (
+            <AppText variant="caption" tone="secondary">
+              {t('flashcards.study.articleHint')}
+            </AppText>
+          ) : null}
           {view.data?.vocabulary ? (
             <VocabularyFront view={view.data.vocabulary.view} level={view.data.vocabulary.level} hidden={hiddenParts} />
           ) : (
@@ -340,6 +407,26 @@ function StudyRun({ initial, deckIds, ctx }: { initial: StudyLoad; deckIds: stri
         </ScrollView>
       </Pressable>
 
+      {markHint ? <FormMessage tone="info" text={t('flashcards.study.markedHint')} /> : null}
+      {leech ? (
+        <View style={styles.leech}>
+          <FormMessage tone="info" text={t('flashcards.study.leech', { count: leech.lapses })} />
+          <Button
+            variant="link"
+            title={t(leech.vocabulary ? 'flashcards.study.leechMnemonic' : 'flashcards.study.leechEdit')}
+            onPress={() =>
+              router.push({
+                pathname: '/cards/[noteId]',
+                params: {
+                  noteId: leech.noteId,
+                  from: 'study',
+                  ...(leech.vocabulary ? { show: 'mnemonic' } : {}),
+                },
+              })
+            }
+          />
+        </View>
+      ) : null}
       {message ? <FormMessage tone="error" text={message} /> : null}
     </Screen>
   );
@@ -407,6 +494,7 @@ const styles = StyleSheet.create({
   divider: { height: 1, alignSelf: 'stretch' },
   answerRow: { flexDirection: 'row', gap: spacing.sm },
   answerButton: { flex: 1 },
+  leech: { gap: spacing.xs },
   summary: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.lg },
   bigNumber: { fontSize: 64, fontWeight: '700', lineHeight: 72 },
 });

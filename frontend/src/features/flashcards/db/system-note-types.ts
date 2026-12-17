@@ -10,6 +10,12 @@ export const SYSTEM_NOTE_TYPE_IDS = {
   knowledge: '00000000-0000-4000-8000-000000000104',
 } as const;
 
+/**
+ * Vocabulary template "Artikel" (migration 13): only nouns with one article get this card, so it is not
+ * created for every template like the others (data/article-cards.ts).
+ */
+export const ARTICLE_TEMPLATE_ORD = 2;
+
 /** Rueckseite der Fachkarte - dieselbe Zeichenkette steht in der Supabase-Migration. */
 export const KNOWLEDGE_BACK = '{{answer}}\n\n---\n\n{{explanation}}\n\n{{#source}}Quelle: {{source}}{{/source}}';
 
@@ -30,6 +36,8 @@ type SystemField = {
 type SystemTemplate = {
   id: string;
   ord: number;
+  /** template added later (default: the type's migration) */
+  migration?: number;
   name: string;
   front: string;
   back: string;
@@ -196,6 +204,15 @@ export const SYSTEM_NOTE_TYPES: SystemNoteType[] = [
         front: VOCABULARY_REVERSE_FRONT,
         back: VOCABULARY_REVERSE_BACK,
         changed: { migration: 9, previousFront: '{{meaning}}', previousBack: '{{word}}\n\n{{example}}' },
+      },
+      // migration 13: article of a noun, created only for fitting nouns (data/article-cards.ts)
+      {
+        id: '00000000-0000-4000-8000-000000000307',
+        ord: ARTICLE_TEMPLATE_ORD,
+        name: 'Artikel',
+        front: '{{word}}',
+        back: '{{article}} {{word}}',
+        migration: 13,
       },
     ],
   },

@@ -1,16 +1,17 @@
 /**
  * @jest-environment node
  */
-// Games: article rule, selection, answers (wrong = "Nochmal" when learning).
+// Games: article rule, selection of the article card, answers (article game: full rating; practice games:
+// test entry, wrong learned card "Nochmal").
 
 import { createArea } from '../../data/areas';
 import type { DataContext } from '../../data/context';
 import { listChildDecks } from '../../data/decks';
 import { createNote } from '../../data/notes';
-import { SYSTEM_NOTE_TYPE_IDS } from '../../db/system-note-types';
+import { ARTICLE_TEMPLATE_ORD, SYSTEM_NOTE_TYPE_IDS } from '../../db/system-note-types';
 import { createMigratedTestDb, type TestDb } from '../../test-helpers/node-local-db';
 import { ambiguousNouns, articleGame, nounOf } from './article-game';
-import { hasVocabularyCards, pickGameQuestions, recordGameAnswer, type GameHistory } from './game';
+import { hasVocabularyCards, pickGameQuestions, recordGameAnswer, type Game, type GameHistory } from './game';
 import { recordTestAnswer } from '../test-mode';
 
 const NOW = new Date(2026, 11, 10, 12, 0, 0).getTime();
@@ -127,7 +128,7 @@ describe('Spiele - Buch mit Vokabeln', () => {
 });
 
 describe('Spiele - Auswahl und Antworten', () => {
-  it('nur Vorwaertskarten passender Vokabeln, Anzahl, Mehrdeutigkeit ueber alle Decks', async () => {
+  it('nur Artikel-Karten passender Vokabeln, Anzahl, Mehrdeutigkeit ueber alle Decks', async () => {
     const { ctx, rootId, vocabularyId } = await setup();
     await word(ctx, vocabularyId, 'die Pest');
     await word(ctx, vocabularyId, 'das Kraftwerk');
@@ -156,7 +157,7 @@ describe('Spiele - Auswahl und Antworten', () => {
       const card = await ctx.db.getFirstAsync<{ template_ord: number }>('SELECT template_ord FROM cards WHERE id = ?', [
         q.cardId,
       ]);
-      expect(card?.template_ord).toBe(0);
+      expect(card?.template_ord).toBe(ARTICLE_TEMPLATE_ORD);
     }
     expect(await pickGameQuestions(ctx.db, articleGame, { ...base, count: 2 })).toHaveLength(2);
     expect(
@@ -167,7 +168,7 @@ describe('Spiele - Auswahl und Antworten', () => {
     ).toHaveLength(0);
   });
 
-  it('richtig: nur Testeintrag; falsch: Testeintrag und echte Antwort Nochmal', async () => {
+  it('Artikel-Spiel: volle Bewertung der Artikel-Karte, Bedeutungskarte bleibt unveraendert', async () => {
     const { ctx, rootId, vocabularyId } = await setup();
     await word(ctx, vocabularyId, 'die Pest');
     await word(ctx, vocabularyId, 'das Kraftwerk');
@@ -180,28 +181,76 @@ describe('Spiele - Auswahl und Antworten', () => {
     const pest = questions.find((q) => q.prompt === 'Pest')!;
     const kraftwerk = questions.find((q) => q.prompt === 'Kraftwerk')!;
 
-    const right = await recordGameAnswer(ctx, 'articles', pest, 'die', 1000);
-    expect(right.right).toBe(true);
-    const wrong = await recordGameAnswer(ctx, 'articles', kraftwerk, 'der', 1000);
-    expect(wrong.right).toBe(false);
+    const right = await recordGameAnswer(ctx, articleGame, pest, 'die', 1000);
+    expect(right).toMatchObject({ right: true, relearned: false });
+    const wrong = await recordGameAnswer(ctx, articleGame, kraftwerk, 'der', 1000);
+    expect(wrong).toMatchObject({ right: false, relearned: true });
 
-    const logs = await ctx.db.getAllAsync<{
-      card_id: string;
-      rating: number;
-      is_test: number;
-      source: string | null;
-    }>('SELECT card_id, rating, is_test, source FROM review_logs ORDER BY id', []);
+    const logs = await ctx.db.getAllAsync<{ card_id: string; rating: number; is_test: number; source: string | null }>(
+      'SELECT card_id, rating, is_test, source FROM review_logs ORDER BY id',
+      [],
+    );
+    expect(logs).toEqual([
+      { card_id: pest.cardId, rating: 3, is_test: 0, source: 'game:articles' },
+      { card_id: kraftwerk.cardId, rating: 1, is_test: 0, source: 'game:articles' },
+    ]);
+    const cards = await ctx.db.getAllAsync<{ id: string; template_ord: number; state: number; reps: number }>(
+      'SELECT id, template_ord, state, reps FROM cards WHERE deleted_at IS NULL',
+      [],
+    );
+    for (const card of cards) {
+      if (card.id === pest.cardId || card.id === kraftwerk.cardId) {
+        expect(card.template_ord).toBe(ARTICLE_TEMPLATE_ORD);
+        expect(card.state).toBe(1); // new -> learning
+        expect(card.reps).toBe(1);
+      } else {
+        expect(card).toMatchObject({ state: 0, reps: 0 }); // meaning cards untouched
+      }
+    }
+  });
+
+  it('Uebungsspiel (rating practice): Testeintrag, bei gelernter Karte zusaetzlich Nochmal', async () => {
+    const { ctx, rootId, vocabularyId } = await setup();
+    const practice: Game = { ...articleGame, templateOrd: 0, rating: 'practice' };
+    await word(ctx, vocabularyId, 'die Pest');
+    await word(ctx, vocabularyId, 'das Kraftwerk');
+    await word(ctx, vocabularyId, 'der Kreislauf');
+    const questions = await pickGameQuestions(ctx.db, practice, {
+      deckId: rootId,
+      count: null,
+      scope: 'all',
+      level: null,
+    });
+    const pest = questions.find((q) => q.prompt === 'Pest')!;
+    const kraftwerk = questions.find((q) => q.prompt === 'Kraftwerk')!;
+    const kreislauf = questions.find((q) => q.prompt === 'Kreislauf')!;
+    // Kreislauf already learned (review card); Kraftwerk stays new
+    await ctx.db.runAsync(
+      'UPDATE cards SET state = 2, scheduled_days = 30, stability = 30, stability_fast = 30, difficulty = 5, reps = 4, last_review_at = ?, due_at = ? WHERE id = ?',
+      [NOW - 30 * 86_400_000, NOW + 5 * 86_400_000, kreislauf.cardId],
+    );
+
+    expect((await recordGameAnswer(ctx, practice, pest, 'die', 1000)).right).toBe(true);
+    expect(await recordGameAnswer(ctx, practice, kraftwerk, 'der', 1000)).toMatchObject({ right: false, relearned: false });
+    expect(await recordGameAnswer(ctx, practice, kreislauf, 'die', 1000)).toMatchObject({ right: false, relearned: true });
+
+    const logs = await ctx.db.getAllAsync<{ card_id: string; rating: number; is_test: number; source: string | null }>(
+      'SELECT card_id, rating, is_test, source FROM review_logs ORDER BY id',
+      [],
+    );
     expect(logs).toEqual([
       { card_id: pest.cardId, rating: 3, is_test: 1, source: 'game:articles' },
       { card_id: kraftwerk.cardId, rating: 1, is_test: 1, source: 'game:articles' },
-      { card_id: kraftwerk.cardId, rating: 1, is_test: 0, source: null },
+      { card_id: kreislauf.cardId, rating: 1, is_test: 1, source: 'game:articles' },
+      { card_id: kreislauf.cardId, rating: 1, is_test: 0, source: null },
     ]);
     const states = await ctx.db.getAllAsync<{ id: string; state: number }>(
-      'SELECT id, state FROM cards WHERE id IN (?, ?)',
-      [pest.cardId, kraftwerk.cardId],
+      'SELECT id, state FROM cards WHERE id IN (?, ?, ?)',
+      [pest.cardId, kraftwerk.cardId, kreislauf.cardId],
     );
-    expect(states.find((c) => c.id === pest.cardId)?.state).toBe(0); // unchanged
-    expect(states.find((c) => c.id === kraftwerk.cardId)?.state).not.toBe(0); // now in learning
+    expect(states.find((c) => c.id === pest.cardId)?.state).toBe(0);
+    expect(states.find((c) => c.id === kraftwerk.cardId)?.state).toBe(0);
+    expect(states.find((c) => c.id === kreislauf.cardId)?.state).toBe(3);
   });
 
   it('Spielverlauf: noch nicht gespielt / schon gespielt / zuletzt falsch', async () => {
@@ -230,8 +279,8 @@ describe('Spiele - Auswahl und Antworten', () => {
     const byPrompt = (prompt: string) => all.find((q) => q.prompt === prompt)!;
 
     expect(await prompts('unplayed')).toEqual(['Kraftwerk', 'Kreislauf', 'Pest']);
-    await recordGameAnswer(ctx, 'articles', byPrompt('Pest'), 'die', 1000);
-    await recordGameAnswer(ctx, 'articles', byPrompt('Kraftwerk'), 'der', 1000);
+    await recordGameAnswer(ctx, articleGame, byPrompt('Pest'), 'die', 1000);
+    await recordGameAnswer(ctx, articleGame, byPrompt('Kraftwerk'), 'der', 1000);
     // a test answer is not a game answer
     await recordTestAnswer(ctx, byPrompt('Kreislauf').cardId, false, 1000);
 
@@ -242,7 +291,7 @@ describe('Spiele - Auswahl und Antworten', () => {
 
     // right again later: no longer "last answer wrong"
     const later = ctx.now() + 60_000;
-    await recordGameAnswer({ ...ctx, now: () => later }, 'articles', byPrompt('Kraftwerk'), 'das', 1000);
+    await recordGameAnswer({ ...ctx, now: () => later }, articleGame, byPrompt('Kraftwerk'), 'das', 1000);
     expect(await prompts('wrong')).toEqual([]);
   });
 });

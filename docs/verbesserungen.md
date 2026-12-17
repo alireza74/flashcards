@@ -361,3 +361,256 @@ Umgesetzt am 17.12.2026, Block 2 (am Geraet noch nicht geprueft; tsc, eslint ohn
 3. Punkt 36 - der Schreibtisch zeigt, warum keine neuen Karten kommen.
 4. Punkt 40 - ein Ort fuer die Buch-Einstellungen, eine Seite weniger.
 5. Punkt 2/14 - Entscheidung zur Wirkung der Spiele, vor jedem weiteren Spiel.
+
+## Blockplan fuer alle offenen Punkte (17.12.2026, von Alireza bestaetigt)
+
+Je Block eine neue Sitzung, nacheinander (nie parallel). Vor dem Bau kurzer Plan, nach dem Bau tsc, eslint, jest
+im Ordner frontend, Stand hier nachtragen, Alireza sagen, was er pruefen soll. Build, Deploy macht Alireza.
+Erledigt bzw. ersetzt: 19 (durch 39), 21 (durch 36; Lektionsliste bleibt), 22 (durch 35), 24 teilweise (durch 40),
+34-41, 43.
+
+Entscheidungen 17.12.2026:
+- Punkt 2: Variante (a). Falsche Antwort in Test/Spiel setzt bei NEUEN Karten kein "Nochmal" (kein Tageslimit
+  verbraucht); schon gelernte Karten weiter "Nochmal"; gesperrte Lektionskarten aus Test und Spiel ausfiltern.
+- Punkt 14: ja, eigene Artikel-Karte je Nomen (neue Vorlage, Migration Server + App).
+- Punkt 6: spaeter, nicht in diesen Bloecken.
+- cards:send: bei unbekanntem ersten Namen in "Bereich:" abbrechen statt Bereich ohne Bibliothek anzulegen
+  (Anlass: "SAP FI" aus fachkarten-p087).
+
+| Block | Punkte | Hinweis |
+|---|---|---|
+| 3 Daten und Texte | 1 (mit Zusatz aus 16: alle abgelehnten Zeilen zugleich zuruecksetzen), 3, 7, 9, 10, 11, cards:send-Abbruch | klein |
+| 4 Lernmethodik | 2 (a), 5, 27, 4 mit 42, 17 | 4/5: Anki-Doku vorher pruefen (Zielquote-Bereich, Leech-Aktion) |
+| 5 Uebersicht | 20, 23, 24 (Rest), 18, 31, 32 | 18 paused_at braucht Migration Server + App |
+| 6 Ueben | 26, 28, 29 | |
+| 7 Artikel-Karte | 14 | Migration Server + App, Karten fuer vorhandene Nomen |
+| 8 Performance | 13, 15, 45 | erst nach Messung am Geraet durch Alireza |
+| 9 Rest | 30, 33, 16, 44, 8 | |
+| spaeter | 6 | |
+| nebenbei | 12, 25 | nur wenn ohnehin an der Datei gearbeitet wird |
+
+## Stand Block 3 (17.12.2026, umgesetzt, nicht committet, am Geraet noch nicht geprueft)
+
+- 1 + Zusatz 16: `sync/sync-engine.ts` `retryFailedChanges()` setzt alle Zeilen mit `failed = 1` zugleich auf 0;
+  `updateCounts` liest den letzten `last_error` (`failedError` in `sync/sync-status.ts`).
+  `components/sync-notice.tsx` zeigt "Letzter Fehler: ..." und Knopf "Erneut senden" (danach `requestSync()`;
+  bei offener Lernsitzung erst nach deren Ende). Neue Schluessel `flashcards.sync.lastError`, `.retry`.
+- 3: lokale Migration 11 `review_logs_reviewed_idx ON review_logs (reviewed_at)` (`db/schema.ts`).
+- 7: `offline` in de/en/fa: "Offline - wird abgeglichen, sobald wieder Netz da ist."
+- 9: study-, test-, game-screen melden den Fehler per `reportError` (Quelle `flashcards study/test/game answer`).
+- 10: `data/decks.ts` createConfig nutzt `DEFAULT_CONFIG` (`study/queue.ts`); new_card_order, level_filter,
+  require_reading bleiben dort, weil `DEFAULT_CONFIG` sie nicht kennt.
+- 11: `src/core/home/home-screen.tsx` entfernt (grep: nirgends importiert); `docs/lernen/00-ueberblick.md`
+  angepasst. i18n-Schluessel `home.*` bleiben. Beim naechsten Abgleich mit base-app beachten.
+- cards:send: `planSend` (`send/lesson-file.ts`) prueft vorab den ersten Namen jedes Bereichs (Kopf und Karten)
+  und bricht mit "Unbekannter Bereich: "<Name>" (<Lektion>) ... Nichts gesendet." ab. Tests angepasst, neuer
+  Test fuer den Abbruch.
+- Pruefung: `npx tsc --noEmit` ok, `npx expo lint` ok, `npx jest` 35 Suiten / 271 Tests ok.
+- Naechster Block: 4 (Lernmethodik).
+
+## Stand Block 4 (17.12.2026, umgesetzt, nicht committet, am Geraet noch nicht geprueft)
+
+Anki-Doku geprueft: Zielquote im Anki-Quelltext (`ts/routes/deck-options/FsrsOptions.svelte`) min 0.70, max 0.99,
+Handbuch empfiehlt unter 97 %. Leech (Handbuch "Leeches"): Schwelle 8 Lapses, danach Warnung alle 4 (12, 16, ...),
+Standard markieren und aussetzen. ts-fsrs 6.0.1: Lernschritt-Einheiten m, h, d.
+
+- 2 (a): `relearnCards` (`study/test-mode.ts`) aendert nur Karten mit `state <> 0`; neue Karten bleiben neu (nur
+  Testeintrag `is_test = 1`, "zuletzt falsch" im Spiel geht weiter). `pickTestCards` und `pickGameQuestions` filtern
+  mit `unlockedCardSql('c')`. Testergebnis: Knopf zaehlt nur gelernte falsche Karten, Hinweistext ergaenzt.
+- 4 + 42: Buch-Einstellungen, Bereich "Fortgeschritten": Zielquote 70-99 %, Lernschritte, Lernschritte vergessener
+  Karten (Text "1m 10m", `parseSteps` in `data/bookshelf.ts`, ungueltig = Speichern gesperrt), Antwortknoepfe 3/4.
+  Keine Migration. Befund: Kapitel haben eigene `config_id`, die beim Kopieren der Buch-Konfiguration alt bleibt.
+  Darum `effectiveConfigId` (`study/queue.ts`): in einem Buch gelten die Lernoptionen des Buches fuer Termine und
+  Knoepfe, ausserhalb die des Decks; `StudyCard.config_id` traegt diesen Wert (auch `loadStudyCardById`).
+  42: Knopfzahl je aktueller Karte (`study-screen.tsx`).
+- 5: `study/leech.ts` (Schwelle 8, Warnung bei 8, 12, 16 ...). Kein automatisches Aussetzen (keine Oberflaeche zum
+  Wieder-Einsetzen; Entscheidung 17.12.2026). Kartenliste: Filter "Oft vergessen" (`lapses >= 8`). Lernen: Hinweis
+  nach einem "Nochmal", das die Schwelle erreicht.
+- 27: im Hinweis Knopf "Eselsbruecke notieren" (Vokabel: Editor mit `show=mnemonic`, Feld auch wenn in den
+  Einstellungen ausgeblendet) bzw. "Karte bearbeiten".
+- 17: Gesamtlimit neue Karten pro Tag in den Lerneinstellungen (Karte Schreibtisch), 0 = aus, je Geraet
+  (`data/new-total-limit.ts`, AsyncStorage; abgeglichen erst mit Punkt 44). `loadStudyCards` nimmt es ueber
+  `StudyFilter.newTotalLimit`; Lernen, Lektion, Schreibtisch, Buchseite und Statistik geben es mit.
+- Pruefung: `npx tsc --noEmit` ok, `npx expo lint` ok, `npx jest` 36 Suiten / 278 Tests ok.
+- Naechster Block: 5 (Uebersicht).
+
+## Stand Block 5 (17.12.2026, umgesetzt, nicht committet, am Geraet noch nicht geprueft)
+
+Entscheidungen 17.12.2026: Wiederholungen "Termin, dann zufaellig"; Hinweis Zielquote ab 10 Prozentpunkten und
+30 Wiederholungen; Prognose mit ts-fsrs (Annahme "Gut"); Pensum-Seite streichen.
+
+- 20: Schreibtisch (`screens/today-screen.tsx`): Ring/Kopf nicht mehr antippbar, darunter "Lernserie: x Tage in
+  Folge" (18). Ein Hauptknopf "Alles lernen"; je Regal nur noch die Ueberschrift (Regal lernen gibt es in der
+  Bibliothek); je Buch ein Start-Symbol (`IconButton`, neues Icon `play` in `shared/ui/icons.tsx`) rechts neben der
+  Zeile statt der Link-Zeile "Lernen". `shared/ui/list-row.tsx` unveraendert. Beim Abgleich mit base-app: Icon `play`.
+- 23: Buchseite: Testen und Spielen unter "Ueben" mit Hinweis "zaehlt nicht als Lernen ..." (`deck.practice`,
+  `deck.practiceHint`). Spiele-Texte an Block 4 angepasst (neue Karten bleiben neu); Ergebnis zeigt "x Karten kommen
+  bald wieder" nur fuer falsche, schon gelernte Karten (`GameAnswer.relearned`, `study/games/game.ts`).
+- 24 Rest: Pensum-Seite entfernt (`screens/pensum-screen.tsx`, `app/pensum.tsx`, Stack-Eintrag). Zwei Orte: Profil >
+  Lerneinstellungen (Geraet) und Buch-Einstellungen. Bereiche ohne Bibliothek haben keine Einstellungszeile mehr.
+  i18n: `pensum.*` bis auf newPerDay, reviewsPerDay, decrease, increase entfernt, `deck.pensum` und `stats.open`
+  entfernt, `desk.learnShelf` entfernt, `desk.learnBook` = Beschriftung des Start-Symbols. `data/pensum.ts` bleibt
+  (`getPensum` fuer die Prognose und Tests, `setDeckConfig`, `MAX_PER_DAY`). Noch veraltet beschrieben in
+  `docs/lernen/15-lernpensum.md`, `docs/App-Ueberblick.md`, `docs/Karteikarten-Wissen.md` (nicht angepasst).
+- 18 paused_at: Server `backend/supabase/migrations/20261217090000_deck_paused_at.sql` (timestamptz), App Migration 12
+  (`db/schema.ts`), `sync/table-specs.ts` (time), `core/supabase/database.types.ts`, `Deck.paused_at`.
+  `setBookState` und `setDeckFlag('is_open')` setzen den Beginn beim Pausieren, behalten ihn, solange pausiert, und
+  leeren ihn beim Fortsetzen. "x ueberfaellig seit der Pause" = Karten in Lernen/Wiederholen mit Termin zwischen
+  paused_at und jetzt, ohne Tageslimit (`countDueSincePause`, `data/stats.ts`). Vor dem 17.12. pausierte Buecher
+  (paused_at leer) zaehlen wie bisher. Rollout: erst Server-Migration, dann App.
+- 18 Reihenfolge: Anki-Handbuch "Review Sort Order": Standard "Due date, then random", empfohlen ohne grossen
+  Rueckstand; bei grossem Rueckstand mit FSRS "Ascending retrievability". Umgesetzt: `sortReviews` (`study/queue.ts`)
+  - aeltere Lerntage zuerst, je Tag gemischt; die Mischung ist je Tag fest (Hash aus Karten-Id und Tag), damit
+  Zaehlung und Sitzung unter Tageslimits dieselben Karten waehlen.
+- 18 Lernserie: `getCurrentStreak` (`data/statistics.ts`), gleiche Tage wie die Statistik "Alle".
+- 31: Statistik bei gewaehltem Buch/Bereich: Hinweis, wenn die Trefferquote der letzten 30 Tage mindestens 10 Punkte
+  unter dem Ziel liegt und mindestens 30 Wiederholungen vorliegen (`isBelowTarget`, `stats.belowTarget`). Nur Befund,
+  keine Empfehlung im Text.
+- 32: Buch-Einstellungen unter "Neu pro Tag": "Naechste 7 Tage: x Wiederholungen faellig, dazu y Antworten durch z
+  neue Karten (gerechnet mit Gut ...)" (`data/review-forecast.ts`). x = Karten des Buches in Lernen/Wiederholen mit
+  Termin in den 7 Lerntagen, ohne Tageslimit; z = Tag fuer Tag min(neu pro Tag, wartende) mit den wartenden aus
+  `getPensum`; y = Simulation mit ts-fsrs, Lernoptionen aus dem Blatt, ohne Fuzz. Nicht beruecksichtigt: Gesamtlimit
+  je Geraet, Nochmal/Schwer. Befund: mit den Standardgewichten springt eine Karte nach dem zweiten "Gut" auf etwa
+  10 Tage (Lernschritte 1m 10m), daher bringt jede neue Karte in 7 Tagen nur 1 weitere Antwort (y = z).
+- Tests: neue Datei `data/block5.test.ts` (paused_at, Zaehlung seit Pause, sortReviews, isBelowTarget, Prognose),
+  `games.test.ts` um `relearned` ergaenzt.
+- Pruefung: `npx tsc --noEmit` ok, `npx expo lint` ok, `npx jest` 37 Suiten / 285 Tests ok.
+- Naechster Block: 6 (Ueben: 26, 28, 29).
+
+## Stand Block 6 (17.12.2026, umgesetzt, nicht committet, am Geraet noch nicht geprueft)
+
+Entscheidungen 17.12.2026 (Alireza: "mach du, was logischer ist"): Erklaerkarte = Fachkarte mit Schlagwort statt
+eigenem Notiztyp (keine Migration); nur Hinweis, kein Textfeld; Fehlerheft nur im Test (Schreibtisch bleibt schlank).
+Keine Migration in diesem Block.
+
+- 26 Fehlerheft: Test-Seite (`screens/test-screen.tsx`) Auswahl "Fehlerheft: Alle / Heute falsch / Letzte 7 Tage
+  falsch". `TestOptions.mistakes`, `mistakesSince` (`study/test-mode.ts`): Karte mit `review_logs.rating = 1` (Lernen,
+  Test oder Spiel) seit Beginn des Lerntags bzw. 6 Lerntage davor. Waehlt man einen Zeitraum, springt "Karten" auf
+  "Alle", weil falsche neue Karten neu bleiben (Block 4, Punkt 2 a). Zaehlt wie jeder Test nicht als Lernen.
+- 28 Markieren: Lernen, Kopfzeile Symbol Fahne (neues Icon `flag`, `shared/ui/icons.tsx`; beim Abgleich mit base-app
+  beachten). Tippen setzt/entfernt Schlagwort `markiert` in `notes.tags` (`setNoteMarked`, `data/notes.ts`; abgeglichen),
+  Hinweis "Markiert. Du findest die Karte ...". Kartenliste: Filter "Markiert" (`BrowseBox 'marked'`,
+  `data/card-browser.ts`). Editor: bei markierter Notiz Text "Markiert ..." und Knopf "Markierung entfernen".
+  `getNote` liefert jetzt `tags`.
+- 29 Erklaerkarten: Fachkarte mit Schlagwort `erklaeren`. Lernen zeigt vor dem Aufdecken "Erklaerkarte: erst in
+  eigenen Worten erklaeren ..., dann aufdecken und ehrlich bewerten"; Bewertung mit den normalen Knoepfen.
+  Lektionsdatei: Zeile `Art: erklaeren` (auch `erklären`) je Karte (`send/lesson-file.ts`), anderer Wert = Fehler,
+  nichts gesendet. `scripts/send-cards.ts` schreibt `tags: [Lektions-Tag, ...card.tags]`. `docs/fachkarten-prompt.md`:
+  Kartenart "Erklaeren", je Lektion ein bis zwei. Schon gesendete Karten bleiben ohne Schlagwort.
+  Geprueft: in `lektionen/` steht "Art :" nur im Lektionstext von p019 (kein Kartenfeld, unkritisch).
+- i18n de/en/fa: `study.mark`, `.unmark`, `.markedHint`, `.explainHint`, `browse.marked`, `note.marked`,
+  `test.mistakes`, `.mistakesAll`, `.mistakesToday`, `.mistakesWeek`, `.mistakesHint`.
+- Tests: neue Datei `data/block6.test.ts` (Zeitraum, Fehlerauswahl, Markieren mit Filter und Outbox, Lektionsdatei).
+- Pruefung: `npx tsc --noEmit` ok, `npx expo lint` ok, `npx jest` 38 Suiten / 290 Tests ok.
+- Naechster Block: 7 (Artikel-Karte, Punkt 14; Migration Server + App, naechste lokale Nummer 13).
+
+## Stand Block 7 (17.12.2026, umgesetzt, nicht committet, am Geraet noch nicht geprueft)
+
+Entscheidung 17.12.2026: Artikel-Karten erscheinen auch beim normalen Lernen (wie jede Karte, Tageslimit neue
+Karten gilt). Grundregel: ein Spiel aendert nur die Karte, deren Wissen es abfragt.
+
+- Vorlage: Notiztyp Vokabel, dritte Vorlage ord 2 "Artikel" (ID ...307, vorne `{{word}}`, hinten
+  `{{article}} {{word}}`). Server `backend/supabase/migrations/20261217100000_vocabulary_article_template.sql`, App
+  Migration 13 (`db/system-note-types.ts`, `ARTICLE_TEMPLATE_ORD`; `SystemTemplate.migration` neu, damit
+  `systemNoteTypeSql` spaeter hinzugefuegte Vorlagen anlegt). Rollout: erst Server-Migration, dann App; alte
+  App-Versionen legen nach dem Abgleich fuer jede Vokabel eine Karte ord 2 an, also alle Geraete zeitnah aktualisieren.
+- Karten: `data/article-cards.ts` `syncArticleCards` - nur fuer passende Nomen (Regel des Spiels: ein Artikel, ein
+  Wort, nicht "nur Plural", nicht mehrdeutig ueber alle Vokabeln). Fehlt die Karte: anlegen (Deck der vorhandenen
+  Karte der Notiz); geloescht: wiederherstellen mit Lernstand; passt nicht mehr: als geloescht markieren.
+  Karten-ID aus der Notiz-ID abgeleitet (`articleCardId`, letzte 12 Stellen per XOR), damit zwei Geraete dieselbe
+  Karte erzeugen (Server `unique (note_id, template_ord)`); eine vorhandene Karte wird ueber (note_id, ord) gefunden.
+- Aufrufe: `createNote`, `updateNote`, `deleteNote` (Vokabel), Anki-Import (`run-import.ts`), Abgleich
+  (`sync/sync-engine.ts` `updateArticleCards`: nach jedem Abgleich mit geholten Zeilen und einmal fuer alle
+  vorhandenen Nomen, Merker `article_cards_checked` in `local_meta`). Neue Karten gehen mit dem naechsten Abgleich.
+  `createNote` und Import legen ord 2 nicht mehr pauschal an (`cardTemplateOrds`). `cards:send` unveraendert
+  (nur Karte 0); die Artikel-Karte entsteht beim Abgleich auf dem Geraet.
+- Spiel (`study/games/game.ts`): `Game.templateOrd` und `Game.rating`. Artikel-Spiel: Karte ord 2, `rating 'full'`:
+  richtig = "Gewusst", falsch = "Nochmal", echter Lerneintrag (is_test 0, source `game:articles`, `answerCard` hat
+  neuen Parameter `source`), zaehlt als Lernen, auch bei neuen Karten. Die Karte "Wort -> Bedeutung" bleibt
+  unberuehrt. `rating 'practice'` = bisheriges Verhalten (fuer spaetere Spiele mit Auswahlantworten).
+- Lernen (`screens/study-screen.tsx`): Artikel-Karte zeigt vorne das Nomen mit Hinweis "Artikel-Karte: Welcher
+  Artikel ...", hinten "die Pest"; alte Notizen werden wie im Spiel zerlegt.
+- Test: Artikel-Karten ausgeschlossen (`pickTestCards`).
+- i18n de/en/fa: `study.articleHint`, `games.articles.effect` neu; `games.effect` entfernt; `games.intro` und
+  `deck.practiceHint` angepasst.
+- Tests: neue Datei `data/block7.test.ts` (Vorlage gegen Server-Datei, ID, Regel beim Anlegen/Aendern/Loeschen,
+  vorhandene Notizen, Karte anderer ID, Test ohne Artikel-Karten); `games.test.ts` auf volle Bewertung umgestellt
+  (plus Fall `practice`); `schema.test.ts` drei Vorlagen.
+- Pruefung: `npx tsc --noEmit` ok, `npx expo lint` ok, `npx jest` 39 Suiten / 299 Tests ok.
+- Naechster Block: 8 (Performance: 13, 15, 45; erst nach Messung am Geraet durch Alireza).
+
+## Stand Block 8 (17.12.2026, umgesetzt, nicht committet, am Geraet noch nicht geprueft)
+
+Entscheidung 17.12.2026: ohne vorherige Messung am Geraet gebaut (Alireza). Zahlen und Verhalten bleiben gleich,
+nur weniger Abfragen.
+
+- Punkt 13 (`data/use-local-data.ts`): `useLocalQuery` setzt `subscribed: useIsFocused()` (TanStack Query 5.108,
+  `useIsFocused` aus expo-router). Nach einer Schreibaktion oder einem Abgleich laden sofort nur die Abfragen des
+  sichtbaren Bildschirms neu; verdeckte Bildschirme (andere Tabs, Stapel darunter) sind nur als veraltet markiert
+  und laden beim Zurueckkehren (veraltet + neuer Beobachter = neu laden). Invalidierung selbst unveraendert.
+- Punkt 15 (`study/queue.ts`): `StudySnapshot` / `loadStudySnapshot(db, now)` - Deckbaum, Lernoptionen, heutige
+  Antworten (Gegenrichtung) und heute gelernt je Deck einmal lesen. `loadStudyCards` hat neuen letzten Parameter
+  `snapshot`; ohne ihn liest es wie bisher alles selbst. Neue Karten je Deck werden im Schnappschuss gehalten
+  (laengste gelesene Menge je Deck; kuerzere Grenze = Anfang davon; nicht bei Lektionsfilter). Anderer Zeitpunkt
+  als der des Schnappschusses -> Fehler. `loadConfig` (2 Abfragen) ersetzt durch `configOf` im Speicher.
+  `data/stats.ts`: `getDeckCounts` (neu `snapshot`, `deckIds`), `getTodayCounts`, `getTodayProgress` (Baum aus dem
+  Schnappschuss) nehmen ihn mit. Schreibtisch (`screens/today-screen.tsx`): ein Schnappschuss je Aufbau fuer
+  Gesamtzahl, alle Buch-, Regal-, Bereichszeilen und pausierte Buecher; Deckbaum-IDs je Zeile nur noch einmal.
+  Buchseite (`screens/deck-screen.tsx`): ein Schnappschuss fuer Deck und Unterdecks.
+- Punkt 45 (`data/bookshelf.ts`): `loadOutlineData` (alle Decks, Kartenzahlen, Lektionen) einmal lesen,
+  `getOutline(db, rootId, data?)`. Schreibtisch: einmal je Aufbau statt je Buch; Bibliothek nutzt die schon
+  gelesene Deckliste. Karteneditor-Pfad: war schon eine rekursive Abfrage (kein Handlungsbedarf).
+- Nicht gemacht: neue Karten in einer einzigen SQL-Abfrage statt Schleife je Deck (der Zwischenspeicher deckt
+  die Wiederholung ueber mehrere Zaehlungen ab; die erste Zaehlung fragt weiter je Deck).
+- Tests: neue Datei `data/block8.test.ts` (Zaehlungen und Ring mit/ohne Schnappschuss gleich, mit Lernkarten,
+  Antworten von heute und Tageslimit; Lernstapel-Reihenfolge gleich nach vorheriger kleinerer Grenze; falscher
+  Zeitpunkt; Gliederung aus gemeinsamen Daten gleich).
+- Pruefung: `npx tsc --noEmit` ok, `npx expo lint` ok, `npx jest` 40 Suiten / 303 Tests ok.
+- Naechster Block: 9 (Rest: 30, 33, 16, 44, 8).
+
+## Stand Block 9 (17.12.2026, umgesetzt, nicht committet, am Geraet noch nicht geprueft)
+
+Plan von Alireza bestaetigt (17.12.2026). Kleine Gestaltung selbst entschieden: Aufholmodus 7 Lerntage, Angebot
+ab 30 ueberfaelligen Wiederholungen, CSV mit Semikolon, kein Anki-Format.
+
+- 44 Lerneinstellungen abgeglichen: neue Tabelle `study_settings`, eine Zeile je Organisation (`id =
+  organization_id`, Server prueft das), Spalten `desk_order`, `new_total_limit`, `catch_up_until`. Server
+  `backend/supabase/migrations/20261217110000_study_settings.sql` (Trigger, Index, RLS wie die anderen Tabellen),
+  App Migration 14 (`db/schema.ts`), `SYNCED_TABLES` (zuletzt gesendet), `sync/table-specs.ts`,
+  `core/supabase/database.types.ts`. Lesen/Schreiben: `data/study-settings.ts` (`loadStudySettings`,
+  `saveStudySettings`). `data/desk-order.ts` und `data/new-total-limit.ts` haben nur noch Parser und den alten
+  AsyncStorage-Wert; `adoptDeviceSettings` uebernimmt ihn einmal nach dem ersten vollstaendigen Abgleich
+  (`sync/sync-engine.ts`, Merker `device_settings_adopted`), nur wenn er vom Standard abweicht und noch keine Zeile
+  da ist. Lerneinstellungen-Seite speichert ueber `useLocalMutation` (braucht die Organisation, also einmal
+  abgeglichen). Schreibtisch liest die Reihenfolge mit den Zaehlungen. Rollout: erst Server-Migration, dann App.
+  Nicht ergaenzt: `export_my_data` (Server) enthaelt `study_settings` nicht (auch `lessons` fehlt dort bisher).
+  Je Geraet bleiben: Felder im Editor, Kartenteile.
+- 30 Aufholmodus (`study/queue.ts` `loadCatchUp`, `CatchUp`, `countOverdueReviews`, `catchUpDaysLeft`): aktiv,
+  solange `catch_up_until` nach dem Beginn des Lerntags liegt und ueberfaellige Wiederholungen (Termin vor heute,
+  Decks wie bei "Alles lernen") da sind. Dann keine neuen Karten; heute faellige Wiederholungen zuerst und wie
+  bisher; ueberfaellige nur bis zum Tagesanteil = ceil((ueberfaellig jetzt + heute schon beantwortete
+  ueberfaellige) / verbleibende Lerntage), aelteste zuerst. "Heute beantwortete ueberfaellige" aus `review_logs`
+  (`state = 2`, `due_at` = Termin vor der Antwort, im Test geprueft). Der Anteil gilt ueber alle Decks; die
+  Zaehlung je Buch zeigt jeweils bis zum ganzen Anteil (Summe der Buchzeilen kann groesser sein als "Alles").
+  Schreibtisch: ab 30 ueberfaelligen Hinweis mit Knopf "Ueber 7 Tage aufholen" (`catchUpEnd`); laeuft der Modus,
+  Zeile "Aufholmodus bis ...: heute noch x von y ..." mit "Aufholen beenden". Ist der Rueckstand weg, ruht der
+  Modus bis zum Enddatum (kommt bei neuem Rueckstand wieder), kein automatisches Loeschen.
+- 33 Export (`data/export-csv.ts`, `data/export-file.ts`): Lerneinstellungen, Bereich "Export", Knoepfe "Karten
+  exportieren" (Zeile je Karte: Deckpfad, Notiztyp, Vorlage, alle Felder als Spalten, Schlagwoerter, Niveau,
+  Lernstand, Termin, Intervall, Stabilitaet, Schwierigkeit, reps, lapses, ausgesetzt) und "Lernhistorie
+  exportieren" (Zeile je review_logs-Eintrag). Aus der lokalen Datenbank, auch offline. UTF-8 mit BOM, Semikolon,
+  Zeiten ISO (UTC). Browser = Download, Handy = Teilen-Dialog. Dateien `karten-<Datum>.csv`,
+  `lernhistorie-<Datum>.csv`.
+- 16 nur Zaehlung (`sync/answer-conflicts.ts` `countAnswersNotInCards`): Lerneintraege (`is_test = 0`) neuer als
+  `cards.last_review_at`. Nach jedem Abgleich in `updateCounts` (`SyncStatus.answersNotInCards`); Abgleich-Hinweis
+  zeigt "x Antworten von einem anderen Geraet sind im Kartenstand nicht beruecksichtigt", nur wenn > 0. Keine
+  Neuberechnung, keine Abkuerzung beim ersten Abgleich (nicht gemessen).
+- 8 Einfuehrung: `config/onboarding.ts` Seiten `desk`, `study`, `sync`, `start` (Datenschutz-Satz in `sync`).
+  Texte de/en/fa unter `onboarding.pages`; `welcome`, `privacy` entfernt. Beim Abgleich mit base-app beachten.
+- i18n de/en/fa: `flashcards.desk.catchUpOffer`, `.catchUpStart`, `.catchUpActive`, `.catchUpEnd`,
+  `flashcards.cardSettings.exportTitle`, `.exportHint`, `.exportCards`, `.exportHistory`, `.exportError`,
+  `flashcards.sync.answersNotInCards`; `cardSettings.intro` und `desk.newTotalLimitHint` ohne "nur dieses Geraet".
+- Tests: neue Datei `data/block9.test.ts`; `bookshelf.test.ts` auf die alten Geraetewerte umgestellt;
+  `block7.test.ts` Migrationszahl mindestens 13.
+- Pruefung: `npx tsc --noEmit` ok, `npx expo lint` ok, `npx jest` 41 Suiten / 313 Tests ok.
+- Offen danach: Punkt 6 (spaeter), nebenbei 12, 25.
